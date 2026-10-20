@@ -41,19 +41,19 @@ class StreakFlameWidgetProvider : AppWidgetProvider() {
             try {
                 val views = RemoteViews(context.packageName, R.layout.widget_streak_flame)
 
-                val dayNumber = widgetData.getIntSafe("streak_day", 1)
-                val isBroken = widgetData.getBoolean("streak_broken", false)
-                val completed = widgetData.getIntSafe("streak_completed", 0)
+                val current = widgetData.getIntSafe("streak_current", 0)
+                val best = widgetData.getIntSafe("streak_best", 0)
 
-                views.setTextViewText(R.id.tv_streak_day, "$dayNumber")
-
-                if (isBroken) {
-                    views.setTextViewText(R.id.tv_streak_status, "CHAIN BROKEN • RESET")
-                    views.setTextColor(R.id.tv_streak_day, Color.parseColor("#FF4444"))
-                } else {
-                    views.setTextViewText(R.id.tv_streak_status, "DAY $dayNumber OF 21  •  $completed LOGGED")
-                    views.setTextColor(R.id.tv_streak_day, Color.parseColor("#FF6B35"))
-                }
+                views.setTextViewText(R.id.tv_streak_day, "$current")
+                views.setTextViewText(
+                    R.id.tv_streak_status,
+                    if (current == 0) "FINISH BOTH PEAKS TO START  •  BEST $best"
+                    else "DAY RUN  •  BEST $best"
+                )
+                views.setTextColor(
+                    R.id.tv_streak_day,
+                    Color.parseColor(if (current == 0) "#888888" else "#FF6B35")
+                )
 
                 // Tap to open app
                 val intent = Intent(context, MainActivity::class.java)

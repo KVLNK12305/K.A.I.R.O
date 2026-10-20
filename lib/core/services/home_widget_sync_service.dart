@@ -100,7 +100,7 @@ class HomeWidgetSyncService {
     }
   }
 
-  /// Syncs Daily Peaks and cascades updates to TaskPulse, EnergyArc, and 24H Audit
+  /// Syncs Daily Peaks and cascades updates to TaskPulse, EnergyArc, 24H Audit and Streak
   static Future<void> syncDailyPeaks({
     required String peak1,
     required bool peak1Done,
@@ -111,6 +111,7 @@ class HomeWidgetSyncService {
       await syncTaskPulseData();
       await syncEnergyArcData();
       await syncDailyAuditData();
+      await syncStreakData();
     } catch (e) {
       debugPrint('Error syncing Daily Peaks to home widget: $e');
     }
@@ -293,18 +294,15 @@ class HomeWidgetSyncService {
     }
   }
 
-  /// 5. Streak Flame Widget: Active Discipline Chain
+  /// 5. Streak Flame Widget: consecutive days with both Peaks completed
   static Future<void> syncStreakData() async {
     try {
       final service = StreakService();
-      final dayNumber = await service.getDayNumber();
-      final isBroken = await service.isStreakBroken();
-      final completedDays = await service.getCompletedDays();
+      final current = await service.getCurrentStreak();
+      final best = await service.getBestStreak();
 
-      await HomeWidget.saveWidgetData<int>('streak_day', dayNumber);
-      await HomeWidget.saveWidgetData<bool>('streak_broken', isBroken);
-      await HomeWidget.saveWidgetData<int>('streak_completed', completedDays.length);
-      await HomeWidget.saveWidgetData<int>('streak_total', 21);
+      await HomeWidget.saveWidgetData<int>('streak_current', current);
+      await HomeWidget.saveWidgetData<int>('streak_best', best);
 
       await HomeWidget.updateWidget(
         name: 'StreakFlameWidgetProvider',
