@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
-import '../models/liar_goal.dart';
 import 'daily_plan_service.dart';
 import 'notification_service.dart';
 
@@ -32,37 +31,6 @@ class AccountabilityService {
       }
     } catch (e) {
       debugPrint('Notice: Accountability peak check failed: $e');
-    }
-
-    // 2. Check for LiarGoal breaches (flat lead metrics or disconnected lever)
-    try {
-      final activeLiarGoals = await isar.liarGoals
-          .filter()
-          .liarsChartActiveEqualTo(true)
-          .findAll();
-
-      for (final goal in activeLiarGoals) {
-        String? breachReason;
-
-        if (goal.isLeadFlat()) {
-          breachReason = 'Lead metric "${goal.leadMetricLabel}" has been flat for 3+ cycles';
-        } else if (goal.isLeverDisconnected()) {
-          breachReason = 'Lead metric rising but lag metric "${goal.lagMetricLabel}" shows zero movement';
-        }
-
-        if (breachReason != null) {
-          observations.add('Liar Goal "${goal.title}": $breachReason');
-          await notifier.showAccountabilityNukeAlert(
-            goalTitle: goal.title,
-            reason: breachReason,
-            contactEmail: goal.accountabilityContact.isNotEmpty
-                ? goal.accountabilityContact
-                : null,
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('Notice: Accountability liar goal check failed: $e');
     }
 
     return observations;

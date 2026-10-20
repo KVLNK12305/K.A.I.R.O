@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import '../models/sleep_log.dart';
-import '../models/psychosomatic_scan.dart';
+import '../models/daily_plan.dart';
 import '../../main.dart';
 import 'home_widget_sync_service.dart';
 
@@ -66,7 +66,7 @@ class SleepIntelligenceService {
       return const SleepCorrelationReport(
         averageHoursSlept: 7.0,
         averageQuality: 3.0,
-        correlationInsight: "No sleep logs recorded yet. Log tonight's sleep to activate correlation analysis.",
+        correlationInsight: "No sleep logs recorded yet. Log your sleep on the Today page to see how it relates to Peak completion.",
         recommendedBedTime: "23:00",
       );
     }
@@ -74,43 +74,41 @@ class SleepIntelligenceService {
     final avgHours = logs.fold<double>(0.0, (sum, l) => sum + l.hoursSlept) / logs.length;
     final avgQuality = logs.fold<int>(0, (sum, l) => sum + l.qualityRating) / logs.length;
 
-    // Cross-reference with PsychosomaticScans over the same dates
-    final scans = await isar.psychosomaticScans.where().findAll();
-    final scanMap = {for (var s in scans) DateTime(s.date.year, s.date.month, s.date.day): s};
+    // Cross-reference with Peak completion on the same days
+    final plans = await isar.dailyPlans.where().findAll();
+    final planMap = {for (final p in plans) DateTime(p.date.year, p.date.month, p.date.day): p};
 
-    double stressLowSleep = 0.0;
-    int countLowSleep = 0;
-    double stressNormalSleep = 0.0;
-    int countNormalSleep = 0;
+    int peaksSetLow = 0, peaksDoneLow = 0;
+    int peaksSetRested = 0, peaksDoneRested = 0;
 
     for (final l in logs) {
-      final dateKey = DateTime(l.date.year, l.date.month, l.date.day);
-      final scan = scanMap[dateKey];
-      if (scan != null) {
-        // Calculate somatic stress
-        final stress = (scan.muscleTension + scan.headStomachDisturbance + scan.jawClench + scan.skinReaction) / 4.0;
-        if (l.hoursSlept < 6.5) {
-          stressLowSleep += stress;
-          countLowSleep++;
-        } else {
-          stressNormalSleep += stress;
-          countNormalSleep++;
-        }
+      final plan = planMap[DateTime(l.date.year, l.date.month, l.date.day)];
+      if (plan == null) continue;
+      int set = 0, done = 0;
+      if (plan.peak1Title.trim().isNotEmpty) {
+        set++;
+        if (plan.peak1Completed) done++;
+      }
+      if (plan.peak2Title.trim().isNotEmpty) {
+        set++;
+        if (plan.peak2Completed) done++;
+      }
+      if (l.hoursSlept < 6.5) {
+        peaksSetLow += set;
+        peaksDoneLow += done;
+      } else {
+        peaksSetRested += set;
+        peaksDoneRested += done;
       }
     }
 
-    String insight = "Sleep duration has averaged ${avgHours.toStringAsFixed(1)}h over the last ${logs.length} days.";
-    if (countLowSleep > 0 && countNormalSleep > 0) {
-      final avgStressLow = stressLowSleep / countLowSleep;
-      final avgStressNormal = stressNormalSleep / countNormalSleep;
-      if (avgStressLow > avgStressNormal) {
-        final diffPercent = ((avgStressLow - avgStressNormal) / (avgStressNormal == 0 ? 1 : avgStressNormal) * 100).round();
-        insight = "When you sleep under 6.5h, your somatic stress score jumps +$diffPercent% higher than when well-rested.";
-      } else {
-        insight = "Sleep discipline is currently stabilizing somatic stress across your daily cycles.";
-      }
+    String insight = "Sleep duration has averaged ${avgHours.toStringAsFixed(1)}h over the last ${logs.length} logged nights.";
+    if (peaksSetLow > 0 && peaksSetRested > 0) {
+      final lowRate = (peaksDoneLow / peaksSetLow * 100).round();
+      final restedRate = (peaksDoneRested / peaksSetRested * 100).round();
+      insight = "After nights under 6.5h you completed $lowRate% of Peaks, vs $restedRate% when rested.";
     } else if (avgHours < 6.5) {
-      insight = "Warning: Chronic sleep deficit detected (${avgHours.toStringAsFixed(1)}h avg). System recovery bandwidth is compromised.";
+      insight = "Sleep has averaged ${avgHours.toStringAsFixed(1)}h — below 6.5h, which tends to cut into focus capacity.";
     }
 
     return SleepCorrelationReport(

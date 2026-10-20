@@ -101,6 +101,12 @@ class DailyPlanService {
     return PeakExecutionStats(committed: committed, completed: completed);
   }
 
+  /// Number of days on/after [start] with at least one Peak set.
+  Future<int> countPlannedDaysSince(DateTime start) async {
+    final plans = await isar.dailyPlans.filter().dateGreaterThan(start, include: true).findAll();
+    return plans.where((p) => p.peak1Title.trim().isNotEmpty || p.peak2Title.trim().isNotEmpty).length;
+  }
+
   /// Tasks committed from Needs / Project DNA that are not yet done.
   Future<List<Task>> getOpenTasks() async {
     return await isar.tasks
