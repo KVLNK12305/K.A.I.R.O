@@ -8,8 +8,6 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:isar/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
-import '../models/psychosomatic_scan.dart';
-import '../models/liar_goal.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -79,7 +77,8 @@ class NotificationService {
   Future<void> scheduleContextualNotifications(Isar isar) async {
     if (!_initialized) await init();
 
-    // Cancel stale daily static notifications (IDs 1-3) and contextual slots (IDs 10-13)
+    // Cancel stale daily static notifications (IDs 1-3) and contextual slots (IDs 10-13;
+    // 12 and 13 belonged to the retired scan / liar-goal checks and are cancelled for upgraders)
     // so old slots don't ghost when state changes between app launches
     for (final id in [1, 2, 3, 10, 11, 12, 13]) {
       await _notifications.cancel(id);
@@ -128,50 +127,6 @@ class NotificationService {
       }
     } catch (e) {
       debugPrint("Notice: Contextual peak query failed: $e");
-    }
-
-    // 3. Check Psychosomatic Nervous System Load
-    try {
-      final scans = await isar.psychosomaticScans
-          .where()
-          .sortByDateDesc()
-          .limit(1)
-          .findAll();
-
-      if (scans.isNotEmpty && scans.first.stressScore >= 60.0) {
-        final stress = scans.first.stressScore.toInt();
-        customizedSlots.add({
-          'id': 12,
-          'hour': 16,
-          'min': 30,
-          'title': 'K.A.I.R.O — 🧘 Tactical Decompression',
-          'body': 'Nervous system load is high ($stress%). Take a 10m pause to restore cognitive reserve.',
-        });
-      }
-    } catch (e) {
-      debugPrint("Notice: Contextual scan query failed: $e");
-    }
-
-    // 4. Check for Active Liar Goals
-    try {
-      final activeLiarGoals = await isar.liarGoals
-          .where()
-          .filter()
-          .liarsChartActiveEqualTo(true)
-          .findAll();
-
-      if (activeLiarGoals.isNotEmpty) {
-        final goal = activeLiarGoals.first;
-        customizedSlots.add({
-          'id': 13,
-          'hour': 20,
-          'min': 15,
-          'title': 'K.A.I.R.O — 👁️ Self-Honesty Checkpoint',
-          'body': 'Anti-delusion check: Have you compromised on "${goal.title}" today?',
-        });
-      }
-    } catch (e) {
-      debugPrint("Notice: Contextual liar goal query failed: $e");
     }
 
     // Fallback baseline slots if specific conditions aren't active
@@ -226,31 +181,6 @@ class NotificationService {
     }
   }
 
-  Future<void> show21DayStreakNotification(int currentDay) async {
-    if (!_initialized) await init();
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'kairo_streak_tracker_v2',
-        '21-Day Habit Streak',
-        channelDescription: 'Updates on your 21-day neurobiological rewiring streak',
-        importance: Importance.max,
-        priority: Priority.high,
-        icon: '@drawable/ic_notification',
-        largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
-        color: Color(0xFFE53935),
-      ),
-    );
-
-    await _notifications.show(
-      100,
-      "K.A.I.R.O — 🔥 Day $currentDay/21 • Habit Streak Active",
-      currentDay < 21
-          ? "You are rewiring your nervous system. Do not break the chain tomorrow."
-          : "🏆 21 Days Complete! Your discipline is now cybernetic instinct.",
-      details,
-    );
-  }
-
   Future<void> showInstantNotification(String title, String body, {int? id}) async {
     // Use time-based hash if no explicit ID provided to prevent silent overwrites on rapid calls
     id ??= DateTime.now().millisecondsSinceEpoch % 100000;
@@ -288,33 +218,6 @@ class NotificationService {
       200,
       "K.A.I.R.O — ⚡ Adaptive Alarm Adjustment",
       reason,
-      details,
-    );
-  }
-
-  Future<void> showAccountabilityNukeAlert({
-    required String goalTitle,
-    required String reason,
-    String? contactEmail,
-  }) async {
-    if (!_initialized) await init();
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'kairo_accountability_nuke',
-        'Accountability Nuke Alerts',
-        channelDescription: 'Automated accountability alerts when Liar goals or Crucibles fail',
-        importance: Importance.max,
-        priority: Priority.high,
-        icon: '@drawable/ic_notification',
-        largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
-        color: Color(0xFFFF0000),
-      ),
-    );
-    final contactStr = contactEmail != null && contactEmail.isNotEmpty ? ' Alerted: $contactEmail.' : '';
-    await _notifications.show(
-      300,
-      "K.A.I.R.O — 🚨 ACCOUNTABILITY NUKE TRIGGERED",
-      'Goal "$goalTitle" breached ($reason).$contactStr Protocol activated.',
       details,
     );
   }
