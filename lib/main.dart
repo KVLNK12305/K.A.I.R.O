@@ -34,7 +34,6 @@ import 'core/models/need.dart';
 import 'core/models/architecture_artifact.dart';
 import 'core/models/architecture_drift.dart';
 import 'core/services/notification_service.dart';
-import 'core/services/streak_service.dart';
 import 'core/services/google_api_service.dart';
 import 'core/services/alarm_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,10 +49,9 @@ Future<void> main() async {
   // 1. Ensure Flutter engine bindings are ready before doing async native disk tasks
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize notifications and habit streak tracking
+  // Initialize notifications
   try {
     await NotificationService().init();
-    await StreakService().initOrCheckStreak();
 
     final prefs = await SharedPreferences.getInstance();
     final adaptiveEnabled = prefs.getBool('kairo_adaptive_alarms_enabled') ?? true;
@@ -124,7 +122,7 @@ Future<void> main() async {
     debugPrint("Notice: Initial widget sync error: $e");
   });
 
-  // 6. Run accountability checks (LiarGoal breaches + execution rate alerts)
+  // 6. Run accountability checks (weekly peak execution rate)
   AccountabilityService(isar).runAccountabilityChecks().catchError((e) {
     debugPrint("Notice: Accountability check error: $e");
     return <String>[];
