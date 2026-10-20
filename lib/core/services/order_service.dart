@@ -77,6 +77,41 @@ class OrderService {
 
     return idea;
   }
+
+  static const List<String> decisionVerdicts = ['Successful', 'Flawed Assumption', 'Disastrous'];
+
+  Future<DecisionLog> logDecision({
+    required String title,
+    String context = '',
+    String expectedOutcome = '',
+    int confidence = 5,
+    int reviewInDays = 30,
+  }) async {
+    final now = DateTime.now();
+    final log = DecisionLog()
+      ..title = title.trim()
+      ..contextDescription = context.trim()
+      ..expectedOutcome = expectedOutcome.trim()
+      ..confidenceScore = confidence.clamp(1, 10)
+      ..madeAt = now
+      ..reviewDate = DateTime(now.year, now.month, now.day).add(Duration(days: reviewInDays));
+
+    await isar.writeTxn(() async {
+      await isar.decisionLogs.put(log);
+    });
+    return log;
+  }
+
+  /// Records what actually happened and closes the decision with a verdict.
+  Future<void> reviewDecision(int id, {required String actualOutcome, required String verdict}) async {
+    final log = await isar.decisionLogs.get(id);
+    if (log == null) return;
+    log.actualOutcome = actualOutcome.trim();
+    log.verdict = verdict;
+    await isar.writeTxn(() async {
+      await isar.decisionLogs.put(log);
+    });
+  }
 }
 
 final orderServiceProvider = Provider<OrderService>((ref) {

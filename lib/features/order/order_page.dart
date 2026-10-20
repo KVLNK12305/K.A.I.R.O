@@ -706,56 +706,328 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
     );
   }
 
-  Widget _buildDecisionLogsTab() {
-    return FutureBuilder<List<DecisionLog>>(
-      future: isar.decisionLogs.where().sortByMadeAtDesc().findAll(),
-      builder: (ctx, snap) {
-        final logs = snap.data ?? [];
-        if (logs.isEmpty) {
-          return const Center(
-            child: KairoEmptyState(
-              title: "NO DECISION LOGS",
-              description: "Audit high-impact strategic decisions and verify subsequent reality against original hypotheses.",
-            ),
-          );
-        }
+  InputDecoration _decisionFieldDecoration(String label, {String? hint}) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
+      hintText: hint,
+      hintStyle: const TextStyle(color: KairoTheme.textFaint),
+      filled: true,
+      fillColor: KairoTheme.surfaceElevated,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
+        borderSide: const BorderSide(color: KairoTheme.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
+        borderSide: const BorderSide(color: KairoTheme.border),
+      ),
+    );
+  }
 
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.sm, KairoTheme.xl, 100),
-          itemCount: logs.length,
-          itemBuilder: (context, index) {
-            final log = logs[index];
+  Widget _sheetHeader(BuildContext ctx, String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: KairoTheme.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'monospace',
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
+              onPressed: () => Navigator.pop(ctx),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+        const SizedBox(height: KairoTheme.xs),
+        Text(subtitle, style: const TextStyle(color: KairoTheme.textSecondary, fontSize: 11)),
+        const SizedBox(height: KairoTheme.md),
+      ],
+    );
+  }
+
+  void _showLogDecisionModal(BuildContext context) {
+    final titleCtrl = TextEditingController();
+    final contextCtrl = TextEditingController();
+    final outcomeCtrl = TextEditingController();
+    double confidence = 6;
+    int reviewInDays = 30;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: KairoTheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
+        side: BorderSide(color: KairoTheme.border, width: 1),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setModalState) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: KairoTheme.sm),
-              child: KairoCard(
-                padding: const EdgeInsets.all(KairoTheme.md),
+              padding: EdgeInsets.only(
+                left: KairoTheme.xl,
+                right: KairoTheme.xl,
+                top: KairoTheme.xl,
+                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + KairoTheme.xl,
+              ),
+              child: SingleChildScrollView(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    _sheetHeader(ctx, "LOG A DECISION", "Write down your prediction now so you can check it against what actually happens."),
+                    TextField(
+                      controller: titleCtrl,
+                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
+                      decoration: _decisionFieldDecoration("DECISION", hint: "e.g. Move KlaudTrace to a monorepo"),
+                    ),
+                    const SizedBox(height: KairoTheme.sm),
+                    TextField(
+                      controller: contextCtrl,
+                      maxLines: 2,
+                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
+                      decoration: _decisionFieldDecoration("CONTEXT (OPTIONAL)", hint: "Why now? What constraints apply?"),
+                    ),
+                    const SizedBox(height: KairoTheme.sm),
+                    TextField(
+                      controller: outcomeCtrl,
+                      maxLines: 2,
+                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
+                      decoration: _decisionFieldDecoration("EXPECTED OUTCOME", hint: "What do you predict will happen?"),
+                    ),
+                    const SizedBox(height: KairoTheme.md),
+                    Text(
+                      "CONFIDENCE: ${confidence.round()}/10",
+                      style: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
+                    ),
+                    Slider(
+                      value: confidence,
+                      min: 1,
+                      max: 10,
+                      divisions: 9,
+                      activeColor: KairoTheme.recommended,
+                      onChanged: (v) => setModalState(() => confidence = v),
+                    ),
+                    const Text(
+                      "REVIEW IN",
+                      style: TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
+                    ),
+                    const SizedBox(height: KairoTheme.xs),
+                    Wrap(
+                      spacing: KairoTheme.sm,
                       children: [
-                        Expanded(
-                          child: Text(
-                            log.title,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
+                        for (final days in const [7, 30, 90])
+                          ChoiceChip(
+                            label: Text("$days DAYS"),
+                            selected: reviewInDays == days,
+                            onSelected: (_) => setModalState(() => reviewInDays = days),
                           ),
-                        ),
-                        KairoStatus(
-                          label: log.verdict.toUpperCase(),
-                          type: log.verdict == 'Successful' ? KairoStatusType.success : KairoStatusType.recommended,
-                        ),
                       ],
                     ),
-                    if (log.expectedOutcome.isNotEmpty) ...[
-                      const SizedBox(height: KairoTheme.xs),
-                      Text("Hypothesis: ${log.expectedOutcome}", style: const TextStyle(color: KairoTheme.textMuted, fontSize: 11)),
-                    ],
+                    const SizedBox(height: KairoTheme.lg),
+                    KairoButton(
+                      text: "LOG DECISION",
+                      isPrimary: true,
+                      isFullWidth: true,
+                      onPressed: () async {
+                        if (titleCtrl.text.trim().isEmpty) return;
+                        await ref.read(orderServiceProvider).logDecision(
+                              title: titleCtrl.text,
+                              context: contextCtrl.text,
+                              expectedOutcome: outcomeCtrl.text,
+                              confidence: confidence.round(),
+                              reviewInDays: reviewInDays,
+                            );
+                        ref.invalidate(orderDiagnosticsProvider);
+                        setState(() {});
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                    ),
                   ],
                 ),
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  void _showReviewDecisionModal(BuildContext context, DecisionLog log) {
+    final actualCtrl = TextEditingController();
+    String verdict = OrderService.decisionVerdicts.first;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: KairoTheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
+        side: BorderSide(color: KairoTheme.border, width: 1),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: KairoTheme.xl,
+                right: KairoTheme.xl,
+                top: KairoTheme.xl,
+                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + KairoTheme.xl,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sheetHeader(
+                      ctx,
+                      "REVIEW DECISION",
+                      log.expectedOutcome.isNotEmpty
+                          ? "${log.title}\nYou predicted (${log.confidenceScore}/10): ${log.expectedOutcome}"
+                          : log.title,
+                    ),
+                    TextField(
+                      controller: actualCtrl,
+                      maxLines: 3,
+                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
+                      decoration: _decisionFieldDecoration("WHAT ACTUALLY HAPPENED"),
+                    ),
+                    const SizedBox(height: KairoTheme.md),
+                    Wrap(
+                      spacing: KairoTheme.sm,
+                      runSpacing: KairoTheme.xs,
+                      children: [
+                        for (final v in OrderService.decisionVerdicts)
+                          ChoiceChip(
+                            label: Text(v.toUpperCase()),
+                            selected: verdict == v,
+                            onSelected: (_) => setModalState(() => verdict = v),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: KairoTheme.lg),
+                    KairoButton(
+                      text: "CLOSE DECISION",
+                      isPrimary: true,
+                      isFullWidth: true,
+                      onPressed: () async {
+                        await ref.read(orderServiceProvider).reviewDecision(
+                              log.id,
+                              actualOutcome: actualCtrl.text,
+                              verdict: verdict,
+                            );
+                        ref.invalidate(orderDiagnosticsProvider);
+                        setState(() {});
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildDecisionLogsTab() {
+    return FutureBuilder<List<DecisionLog>>(
+      future: isar.decisionLogs.where().sortByMadeAtDesc().findAll(),
+      builder: (ctx, snap) {
+        final logs = snap.data ?? [];
+        final now = DateTime.now();
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.sm, KairoTheme.xl, KairoTheme.sm),
+              child: KairoButton(
+                text: "LOG A DECISION",
+                icon: Icons.gavel_outlined,
+                isPrimary: false,
+                isFullWidth: true,
+                onPressed: () => _showLogDecisionModal(context),
+              ),
+            ),
+            Expanded(
+              child: logs.isEmpty
+                  ? const Center(
+                      child: KairoEmptyState(
+                        title: "NO DECISION LOGS",
+                        description: "Record important decisions with a prediction, then compare it with what actually happened.",
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(KairoTheme.xl, 0, KairoTheme.xl, 100),
+                      itemCount: logs.length,
+                      itemBuilder: (context, index) {
+                        final log = logs[index];
+                        final isPending = log.verdict == 'Pending';
+                        final isDue = isPending && !log.reviewDate.isAfter(now);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: KairoTheme.sm),
+                          child: KairoCard(
+                            padding: const EdgeInsets.all(KairoTheme.md),
+                            onTap: isPending ? () => _showReviewDecisionModal(context, log) : null,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        log.title,
+                                        style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
+                                      ),
+                                    ),
+                                    KairoStatus(
+                                      label: isDue ? "REVIEW DUE" : log.verdict.toUpperCase(),
+                                      type: log.verdict == 'Successful'
+                                          ? KairoStatusType.success
+                                          : (isDue ? KairoStatusType.warning : KairoStatusType.recommended),
+                                    ),
+                                  ],
+                                ),
+                                if (log.expectedOutcome.isNotEmpty) ...[
+                                  const SizedBox(height: KairoTheme.xs),
+                                  Text("Hypothesis: ${log.expectedOutcome}", style: const TextStyle(color: KairoTheme.textMuted, fontSize: 11)),
+                                ],
+                                if (log.actualOutcome.isNotEmpty) ...[
+                                  const SizedBox(height: KairoTheme.xs),
+                                  Text("Actual: ${log.actualOutcome}", style: const TextStyle(color: KairoTheme.textSecondary, fontSize: 11)),
+                                ],
+                                if (isPending) ...[
+                                  const SizedBox(height: KairoTheme.xs),
+                                  Text(
+                                    "Review ${DateFormat('MMM d').format(log.reviewDate)} • tap to close",
+                                    style: const TextStyle(color: KairoTheme.textFaint, fontSize: 10, fontFamily: 'monospace'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );
