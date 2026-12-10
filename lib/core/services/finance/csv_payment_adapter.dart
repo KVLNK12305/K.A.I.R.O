@@ -2,13 +2,15 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../../models/raw_financial_transaction.dart';
 import 'payment_ingestion_adapter.dart';
+import 'payment_notification_parser.dart';
 import 'payment_resolution_engine.dart';
+import 'statement_narration_parser.dart';
 
 class CsvPaymentAdapter implements PaymentIngestionAdapter {
   final String csvContent;
   final PaymentResolutionEngine resolutionEngine;
   @override
-  final String sourceName = 'csv_import';
+  final String sourceName = 'STATEMENT';
 
   CsvPaymentAdapter({
     required this.csvContent,
@@ -20,7 +22,7 @@ class CsvPaymentAdapter implements PaymentIngestionAdapter {
     final rows = parseCsvRows(csvContent);
     if (rows.length < 2) {
       return const IngestionResult(
-        source: 'csv_import',
+        source: 'STATEMENT',
         totalReceived: 0,
         newPersisted: 0,
         duplicatesSkipped: 0,
@@ -30,26 +32,31 @@ class CsvPaymentAdapter implements PaymentIngestionAdapter {
       );
     }
 
-    final headers = rows.first.map((h) => h.trim().toLowerCase()).toList();
-    final colMap = _detectColumns(headers);
-
-    if (colMap.dateIndex == -1 || (colMap.amountIndex == -1 && colMap.debitIndex == -1 && colMap.creditIndex == -1)) {
+    final headerIdx = findHeaderRowIndex(rows);
+    if (headerIdx == -1 || headerIdx >= rows.length - 1) {
       return IngestionResult(
-        source: 'csv_import',
+        source: sourceName,
         totalReceived: rows.length - 1,
         newPersisted: 0,
         duplicatesSkipped: 0,
         resolvedEventsCreated: 0,
         ignoredOrFailed: rows.length - 1,
-        errorMessages: ['Could not detect required Date and Amount/Debit/Credit columns in CSV headers: $headers'],
+        errorMessages: [
+          'Could not detect required Date and Amount/Debit/Credit columns in CSV.',
+        ],
       );
     }
 
+    final headers = rows[headerIdx].map((h) => h.trim().toLowerCase()).toList();
+    final colMap = _detectColumns(headers);
+    final preambleLast4 = _extractStatementAccountLast4(rows.sublist(0, headerIdx));
+
     final rawTxns = <RawFinancialTransaction>[];
     final errors = <String>[];
+    final seenRowSignatures = <String, int>{};
     int ignored = 0;
 
-    for (int i = 1; i < rows.length; i++) {
+    for (int i = headerIdx + 1; i < rows.length; i++) {
       final row = rows[i];
       if (row.isEmpty || (row.length == 1 && row.first.trim().isEmpty)) {
         continue;
@@ -95,35 +102,64 @@ class CsvPaymentAdapter implements PaymentIngestionAdapter {
             isOutflow = true;
           } else {
             amount = parsed;
-            // Check type / direction column if available
             if (colMap.typeIndex != -1) {
               final typeStr = _safeGet(row, colMap.typeIndex).toLowerCase();
-              if (typeStr.contains('dr') || typeStr.contains('debit') || typeStr.contains('outflow') || typeStr.contains('expense')) {
+              if (typeStr.contains('dr') ||
+                  typeStr.contains('debit') ||
+                  typeStr.contains('outflow') ||
+                  typeStr.contains('expense')) {
                 isOutflow = true;
-              } else if (typeStr.contains('cr') || typeStr.contains('credit') || typeStr.contains('inflow') || typeStr.contains('income')) {
+              } else if (typeStr.contains('cr') ||
+                  typeStr.contains('credit') ||
+                  typeStr.contains('inflow') ||
+                  typeStr.contains('income')) {
                 isOutflow = false;
               }
             } else {
-              // Default to outflow if no indicator
               isOutflow = true;
             }
           }
         }
 
         final rawDesc = colMap.descIndex != -1 ? _safeGet(row, colMap.descIndex) : '';
-        final refNum = colMap.refIndex != -1 ? _safeGet(row, colMap.refIndex) : null;
-        final cleanRef = (refNum != null && refNum.trim().isNotEmpty) ? refNum.trim() : null;
+        final refCol = colMap.refIndex != -1 ? _safeGet(row, colMap.refIndex) : '';
+        final parsedNarration = StatementNarrationParser.parse(rawDesc);
+
+        final colUtrMatch = RegExp(r'(?<!\d)(\d{12})(?!\d)').firstMatch(refCol);
+        final utrRrn = parsedNarration.utrRrn ?? colUtrMatch?.group(1);
+        final cleanRef = utrRrn ??
+            (refCol.trim().isNotEmpty ? refCol.trim() : parsedNarration.referenceNumber);
+
+        final direction = parsedNarration.directionHint ?? (isOutflow ? 'DEBIT' : 'CREDIT');
+        final rowSig =
+            '${date.toIso8601String()}|${amount.toStringAsFixed(2)}|$direction|${rawDesc.trim()}|${cleanRef ?? ""}';
+        final occurrence = seenRowSignatures.update(rowSig, (v) => v + 1, ifAbsent: () => 0);
 
         final raw = RawFinancialTransaction()
-          ..source = 'csv_import'
+          ..source = 'STATEMENT'
           ..timestamp = date
           ..amount = amount
           ..currency = 'INR'
-          ..rawTitle = isOutflow ? 'Debit / Outflow' : 'Credit / Inflow'
+          ..direction = direction
+          ..rawTitle = direction == 'TRANSFER'
+              ? 'Statement Transfer'
+              : (direction == 'CREDIT' ? 'Credit / Inflow' : 'Debit / Outflow')
           ..rawBody = rawDesc
-          ..rawMerchant = rawDesc
-          ..paymentMethod = 'CSV'
+          ..rawMerchant = parsedNarration.merchant
+          ..vpa = parsedNarration.vpa ?? ''
+          ..paymentMethod = parsedNarration.paymentMethod
+          ..accountLast4 = preambleLast4
+          ..sourceAccountHint = preambleLast4 != null ? 'XX$preambleLast4' : null
           ..referenceNumber = cleanRef
+          ..utrRrn = utrRrn
+          ..isAtmWithdrawal = parsedNarration.isAtmWithdrawal
+          ..isUpiLiteTopup = parsedNarration.isUpiLiteTopup
+          ..rawHash = PaymentNotificationParser.computeRawHash(
+            packageName: 'statement',
+            title: '${amount.toStringAsFixed(2)}|$direction|#$occurrence',
+            body: '$rawDesc|${cleanRef ?? ""}',
+            timestamp: date,
+          )
           ..ingestedAt = DateTime.now()
           ..rawPayload = jsonEncode({
             'headers': headers,
@@ -143,6 +179,34 @@ class CsvPaymentAdapter implements PaymentIngestionAdapter {
       initialIgnoredCount: ignored,
       initialErrors: errors,
     );
+  }
+
+  /// Scans top preamble rows of real Indian bank CSV exports (HDFC/SBI/ICICI/Axis/Kotak)
+  /// to locate the true column header row.
+  static int findHeaderRowIndex(List<List<String>> rows) {
+    final limit = rows.length < 30 ? rows.length : 30;
+    for (int i = 0; i < limit; i++) {
+      final normalized = rows[i].map((c) => c.trim().toLowerCase()).toList();
+      final map = _detectColumns(normalized);
+      final hasDate = map.dateIndex != -1;
+      final hasAmt = map.amountIndex != -1 || map.debitIndex != -1 || map.creditIndex != -1;
+      if (hasDate && hasAmt) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  static String? _extractStatementAccountLast4(List<List<String>> preambleRows) {
+    for (final row in preambleRows) {
+      final line = row.join(' ');
+      final match = RegExp(
+        r'(?:account|a/c|acct)\s*(?:no\.?|number)?[\s:*-]*[xX*]*(\d{4})\b',
+        caseSensitive: false,
+      ).firstMatch(line);
+      if (match != null) return match.group(1);
+    }
+    return null;
   }
 
   static List<List<String>> parseCsvRows(String content) {
@@ -191,19 +255,42 @@ class CsvPaymentAdapter implements PaymentIngestionAdapter {
 
     for (int i = 0; i < headers.length; i++) {
       final h = headers[i];
-      if (date == -1 && (h.contains('date') || h.contains('time') || h.contains('timestamp'))) {
-        date = i;
-      } else if (debit == -1 && (h.contains('debit') || h.contains('withdrawal') || h.contains('dr'))) {
+      if (h.contains('date') || h.contains('time') || h.contains('timestamp')) {
+        if (date == -1) date = i;
+        continue;
+      }
+      if (h.contains('narration') ||
+          h.contains('particular') ||
+          h.contains('description') ||
+          h.contains('merchant') ||
+          h.contains('remarks') ||
+          h.contains('details')) {
+        if (desc == -1) desc = i;
+        continue;
+      }
+      if (debit == -1 &&
+          (h.contains('debit') ||
+              h.contains('withdrawal') ||
+              RegExp(r'\bdr\b').hasMatch(h))) {
         debit = i;
-      } else if (credit == -1 && (h.contains('credit') || h.contains('deposit') || h.contains('cr'))) {
+      } else if (credit == -1 &&
+          (h.contains('credit') ||
+              h.contains('deposit') ||
+              RegExp(r'\bcr\b').hasMatch(h))) {
         credit = i;
-      } else if (amount == -1 && (h.contains('amount') || h.contains('amt') || h.contains('value'))) {
+      } else if (amount == -1 &&
+          (h.contains('amount') || h.contains('amt') || h == 'value')) {
         amount = i;
-      } else if (desc == -1 && (h.contains('narration') || h.contains('particular') || h.contains('description') || h.contains('merchant') || h.contains('remarks') || h.contains('details'))) {
-        desc = i;
-      } else if (ref == -1 && (h.contains('ref') || h.contains('utr') || h.contains('chq') || h.contains('txn') || h.contains('id'))) {
+      } else if (ref == -1 &&
+          (h.contains('ref') ||
+              h.contains('utr') ||
+              h.contains('chq') ||
+              h.contains('cheque') ||
+              h.contains('txn') ||
+              h == 'id')) {
         ref = i;
-      } else if (type == -1 && (h.contains('type') || h.contains('category') || h.contains('direction'))) {
+      } else if (type == -1 &&
+          (h.contains('type') || h.contains('category') || h.contains('direction'))) {
         type = i;
       }
     }
@@ -239,9 +326,12 @@ class CsvPaymentAdapter implements PaymentIngestionAdapter {
       'yyyy-MM-dd',
       'dd/MM/yyyy HH:mm:ss',
       'dd/MM/yyyy',
+      'dd/MM/yy',
       'dd-MM-yyyy HH:mm:ss',
       'dd-MM-yyyy',
+      'dd-MM-yy',
       'dd-MMM-yyyy',
+      'dd-MMM-yy',
       'dd MMM yyyy',
       'MM/dd/yyyy',
       'yyyy/MM/dd',

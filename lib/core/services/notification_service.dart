@@ -8,6 +8,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:isar/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
+import '../models/financial_event.dart';
+import 'finance/review_action_handler.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -44,9 +46,16 @@ class NotificationService {
 
     await _notifications.initialize(
       initSettings,
-      onDidReceiveNotificationResponse: (response) {
-        debugPrint("Notification tapped: ${response.payload}");
+      onDidReceiveNotificationResponse: (response) async {
+        debugPrint("Notification response: action=${response.actionId}, id=${response.id}");
+        if (response.actionId != null && response.actionId!.isNotEmpty) {
+          await ReviewActionHandler.handleResponse(response);
+          if (response.id != null) {
+            await _notifications.cancel(response.id!);
+          }
+        }
       },
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     _initialized = true;
@@ -219,6 +228,53 @@ class NotificationService {
       "K.A.I.R.O — ⚡ Adaptive Alarm Adjustment",
       reason,
       details,
+    );
+  }
+
+  /// Prompts the user to tag an unknown expense directly from the notification shade
+  /// without opening the app. Tapping an emoji button saves the category and VPA rule.
+  Future<void> showReviewTransactionNotification(FinancialEvent event) async {
+    if (!Platform.isAndroid) return;
+    if (!_initialized) await init();
+
+    final amountStr = event.amount.toStringAsFixed(0);
+    final label = event.vpaOrMerchant.isNotEmpty
+        ? event.vpaOrMerchant
+        : (event.merchantOrEntity.isNotEmpty ? event.merchantOrEntity : 'Unknown merchant');
+
+    final actions = ReviewActionHandler.quickTags
+        .map(
+          (t) => AndroidNotificationAction(
+            t.actionId,
+            t.label,
+            showsUserInterface: false,
+            cancelNotification: true,
+          ),
+        )
+        .toList();
+
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'kairo_expense_review_v1',
+        'Expense Quick Tagging',
+        channelDescription: 'One-tap emoji tagging for unrecognized UPI/SMS expenses',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@drawable/ic_notification',
+        actions: actions,
+      ),
+    );
+
+    final notifId = 50000 + (event.id % 40000);
+    await _notifications.show(
+      notifId,
+      'Tag ₹$amountStr • $label',
+      'Tap a tag to categorize and remember this VPA.',
+      details,
+      payload: ReviewActionHandler.encodePayload(
+        eventId: event.id,
+        vpaOrMerchant: event.vpaOrMerchant,
+      ),
     );
   }
 
