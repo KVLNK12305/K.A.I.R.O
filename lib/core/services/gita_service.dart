@@ -8,24 +8,24 @@ import '../models/gita_shloka.dart';
 class GitaService {
   final Isar isar;
 
-  /// Verse counts per chapter (1-indexed, chapter 1 has 46 verses, etc., totaling 700)
+  /// Verse counts per chapter (1-indexed, chapter 1 has 47 verses, totaling 701)
   static const List<int> _versesPerChapter = [
-    46, 72, 43, 42, 29, 47, 30, 28, 34, 42,
+    47, 72, 43, 42, 29, 47, 30, 28, 34, 42,
     55, 20, 35, 27, 20, 24, 28, 78,
   ];
 
-  static const String _baseUrl = 'https://vedicscriptures.github.io';
+  static const String _baseUrl = 'https://vedicscriptures.github.io/bhagavad-gita';
   static const String _lastShownDateKey = 'kairo_daily_shloka_last_shown';
 
   GitaService(this.isar);
 
-  /// Returns true if the local Isar cache has all 700 shlokas.
+  /// Returns true if the local Isar cache has all shlokas.
   Future<bool> isCacheReady() async {
     final count = await isar.gitaShlokas.count();
     return count >= 700;
   }
 
-  /// Fetches all 700 shlokas from the Vedic Scriptures API and caches them in Isar.
+  /// Fetches all shlokas from the Vedic Scriptures API and caches them in Isar.
   /// This runs only when the cache is empty or incomplete.
   /// Returns the number of shlokas cached.
   Future<int> fetchAndCacheAllShlokas() async {
@@ -33,55 +33,60 @@ class GitaService {
     if (existingCount >= 700) return existingCount;
 
     int cached = 0;
+    final client = http.Client();
 
-    for (int chapter = 1; chapter <= 18; chapter++) {
-      final verseCount = _versesPerChapter[chapter - 1];
+    try {
+      for (int chapter = 1; chapter <= 18; chapter++) {
+        final verseCount = _versesPerChapter[chapter - 1];
 
-      for (int verse = 1; verse <= verseCount; verse++) {
-        try {
-          // Check if this specific verse already exists
-          final existing = await isar.gitaShlokas
-              .filter()
-              .chapterEqualTo(chapter)
-              .and()
-              .verseEqualTo(verse)
-              .findFirst();
+        for (int verse = 1; verse <= verseCount; verse++) {
+          try {
+            // Check if this specific verse already exists
+            final existing = await isar.gitaShlokas
+                .filter()
+                .chapterEqualTo(chapter)
+                .and()
+                .verseEqualTo(verse)
+                .findFirst();
 
-          if (existing != null) {
-            cached++;
-            continue;
-          }
+            if (existing != null) {
+              cached++;
+              continue;
+            }
 
-          final response = await http.get(
-            Uri.parse('$_baseUrl/slok/$chapter/$verse'),
-          );
-
-          if (response.statusCode == 200) {
-            final data = jsonDecode(response.body);
-
-            final shloka = GitaShloka(
-              chapter: chapter,
-              verse: verse,
-              slok: data['slok'] ?? '',
-              transliteration: data['transliteration'] ?? '',
-              translation: data['siva']?['et'] ?? data['purohit']?['et'] ?? '',
-              hindiTranslation: data['tej']?['ht'] ?? '',
+            final response = await client.get(
+              Uri.parse('$_baseUrl/$chapter/$verse/'),
             );
 
-            await isar.writeTxn(() async {
-              await isar.gitaShlokas.put(shloka);
-            });
+            if (response.statusCode == 200) {
+              final data = jsonDecode(response.body);
 
-            cached++;
+              final shloka = GitaShloka(
+                chapter: chapter,
+                verse: verse,
+                slok: data['slok'] ?? '',
+                transliteration: data['transliteration'] ?? data['iast'] ?? '',
+                translation: data['siva']?['et'] ?? data['purohit']?['et'] ?? '',
+                hindiTranslation: data['tej']?['ht'] ?? '',
+              );
+
+              await isar.writeTxn(() async {
+                await isar.gitaShlokas.put(shloka);
+              });
+
+              cached++;
+            }
+
+            // Small delay to be respectful to the API
+            await Future.delayed(const Duration(milliseconds: 50));
+          } catch (e) {
+            // Skip failed verses and continue — partial cache is better than none
+            continue;
           }
-
-          // Small delay to be respectful to the API
-          await Future.delayed(const Duration(milliseconds: 50));
-        } catch (e) {
-          // Skip failed verses and continue — partial cache is better than none
-          continue;
         }
       }
+    } finally {
+      client.close();
     }
 
     return cached;
