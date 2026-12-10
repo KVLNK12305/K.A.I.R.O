@@ -122,3 +122,11 @@ final orderDiagnosticsProvider = FutureProvider<OrderDiagnostics>((ref) async {
   final service = ref.watch(orderServiceProvider);
   return await service.getDiagnostics();
 });
+
+final activeCommitmentsProvider = FutureProvider.autoDispose<List<Commitment>>((ref) async {
+  return await isar.commitments
+      .filter()
+      .statusEqualTo(CommitmentStatus.active)
+      .sortByTargetDeadline()
+      .findAll();
+});

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 /// K.A.I.R.O. Design System Tokens & Semantic Primitives
@@ -438,6 +439,424 @@ class KairoEmptyState extends StatelessWidget {
               action!,
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// NumberFlow-inspired smooth numeric roll-up for KPIs and counters.
+class KairoAnimatedNumber extends StatelessWidget {
+  final double value;
+  final String Function(double value) formatter;
+  final TextStyle style;
+  final Duration duration;
+
+  const KairoAnimatedNumber({
+    super.key,
+    required this.value,
+    required this.formatter,
+    required this.style,
+    this.duration = const Duration(milliseconds: 380),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: value),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedValue, _) {
+        return Text(formatter(animatedValue), style: style);
+      },
+    );
+  }
+}
+
+/// shadcn/ui-inspired compact text field with monospace label and inline error.
+class KairoTextField extends StatelessWidget {
+  final TextEditingController controller;
+  final String? label;
+  final String? hint;
+  final String? errorText;
+  final TextInputType? keyboardType;
+  final String? prefixText;
+  final TextStyle? style;
+  final bool autofocus;
+  final int maxLines;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  const KairoTextField({
+    super.key,
+    required this.controller,
+    this.label,
+    this.hint,
+    this.errorText,
+    this.keyboardType,
+    this.prefixText,
+    this.style,
+    this.autofocus = false,
+    this.maxLines = 1,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (label != null) ...[
+          Text(
+            label!.toUpperCase(),
+            style: const TextStyle(
+              color: KairoTheme.textMuted,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'monospace',
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+        TextField(
+          controller: controller,
+          autofocus: autofocus,
+          keyboardType: keyboardType,
+          maxLines: maxLines,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          style: style ?? const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
+          decoration: InputDecoration(
+            hintText: hint,
+            prefixText: prefixText,
+            prefixStyle: const TextStyle(
+              color: KairoTheme.textMuted,
+              fontSize: 18,
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.w700,
+            ),
+            errorText: errorText,
+            errorStyle: const TextStyle(color: KairoTheme.warning, fontSize: 10, fontFamily: 'monospace'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Vaul-inspired bottom sheet wrapper with drag handle, header, and keyboard clearance.
+class KairoSheet {
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required String title,
+    String? subtitle,
+    List<ChangeNotifier> disposeOnClose = const [],
+    required WidgetBuilder builder,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      backgroundColor: KairoTheme.surface,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
+        side: BorderSide(color: KairoTheme.border, width: 1),
+      ),
+      builder: (ctx) {
+        return KairoSheetControllerScope(
+          controllers: disposeOnClose,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: KairoTheme.xl,
+              right: KairoTheme.xl,
+              top: KairoTheme.md,
+              bottom: MediaQuery.viewInsetsOf(ctx).bottom + KairoTheme.xl,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: KairoTheme.md),
+                      decoration: BoxDecoration(
+                        color: KairoTheme.borderActive,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title.toUpperCase(),
+                          style: const TextStyle(
+                            color: KairoTheme.textPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'monospace',
+                            letterSpacing: 1.3,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
+                        onPressed: () {
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          Navigator.pop(ctx);
+                        },
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(subtitle, style: KairoTheme.meta),
+                  ],
+                  const SizedBox(height: KairoTheme.lg),
+                  builder(ctx),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Disposes modal-local controllers only once the route finishes its exit animation
+/// and the widget subtree has fully deactivated and unmounted.
+class KairoSheetControllerScope extends StatefulWidget {
+  final List<ChangeNotifier> controllers;
+  final Widget child;
+
+  const KairoSheetControllerScope({
+    super.key,
+    required this.controllers,
+    required this.child,
+  });
+
+  @override
+  State<KairoSheetControllerScope> createState() => _KairoSheetControllerScopeState();
+}
+
+class _KairoSheetControllerScopeState extends State<KairoSheetControllerScope> {
+  @override
+  void dispose() {
+    super.dispose();
+    for (final c in widget.controllers) {
+      c.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Sonner-inspired non-blocking top toast with semantic accent and optional action.
+class KairoToast {
+  static OverlayEntry? _activeEntry;
+  static Timer? _dismissTimer;
+
+  static void dismiss() {
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+    _activeEntry?.remove();
+    _activeEntry = null;
+  }
+
+  static void show(
+    BuildContext context,
+    String message, {
+    KairoStatusType type = KairoStatusType.observed,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration duration = const Duration(seconds: 3),
+  }) {
+    dismiss();
+
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null || !overlay.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(message),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+          action: actionLabel != null && onAction != null
+              ? SnackBarAction(label: actionLabel, onPressed: onAction)
+              : null,
+        ),
+      );
+      return;
+    }
+
+    final Color accent = switch (type) {
+      KairoStatusType.success => KairoTheme.success,
+      KairoStatusType.warning => KairoTheme.warning,
+      KairoStatusType.recommended => KairoTheme.recommended,
+      KairoStatusType.inferred => KairoTheme.inferred,
+      KairoStatusType.muted => KairoTheme.textSecondary,
+      KairoStatusType.observed => KairoTheme.observed,
+    };
+
+    final IconData icon = switch (type) {
+      KairoStatusType.success => Icons.check_circle_outline_rounded,
+      KairoStatusType.warning => Icons.error_outline_rounded,
+      KairoStatusType.recommended => Icons.bolt_rounded,
+      _ => Icons.info_outline_rounded,
+    };
+
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (ctx) {
+        return _ToastOverlayWidget(
+          message: message,
+          accent: accent,
+          icon: icon,
+          actionLabel: actionLabel,
+          onAction: onAction == null
+              ? null
+              : () {
+                  dismiss();
+                  onAction();
+                },
+          onDismiss: dismiss,
+        );
+      },
+    );
+
+    _activeEntry = entry;
+    overlay.insert(entry);
+    _dismissTimer = Timer(duration, dismiss);
+  }
+}
+
+class _ToastOverlayWidget extends StatefulWidget {
+  final String message;
+  final Color accent;
+  final IconData icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final VoidCallback onDismiss;
+
+  const _ToastOverlayWidget({
+    required this.message,
+    required this.accent,
+    required this.icon,
+    required this.onDismiss,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  @override
+  State<_ToastOverlayWidget> createState() => _ToastOverlayWidgetState();
+}
+
+class _ToastOverlayWidgetState extends State<_ToastOverlayWidget> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<Offset> _slide;
+  late final Animation<double> _fade;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))..forward();
+    _slide = Tween<Offset>(begin: const Offset(0, -0.35), end: Offset.zero)
+        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    return Positioned(
+      top: topInset + 10,
+      left: 16,
+      right: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: FadeTransition(
+          opacity: _fade,
+          child: SlideTransition(
+            position: _slide,
+            child: Dismissible(
+              key: ValueKey(widget.message),
+              direction: DismissDirection.up,
+              onDismissed: (_) => widget.onDismiss(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: KairoTheme.surfaceElevated,
+                  borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
+                  border: Border.all(color: widget.accent.withValues(alpha: 0.45), width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.6),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Icon(widget.icon, color: widget.accent, size: 16),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        widget.message,
+                        style: const TextStyle(
+                          color: KairoTheme.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (widget.actionLabel != null && widget.onAction != null) ...[
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: widget.onAction,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: widget.accent.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
+                            border: Border.all(color: widget.accent.withValues(alpha: 0.4)),
+                          ),
+                          child: Text(
+                            widget.actionLabel!.toUpperCase(),
+                            style: TextStyle(
+                              color: widget.accent,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                              fontFamily: 'monospace',
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

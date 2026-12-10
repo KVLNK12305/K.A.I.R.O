@@ -28,9 +28,6 @@ class ProfilePage extends ConsumerStatefulWidget {
 }
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
-  late Timer _timer;
-  DateTime _now = DateTime.now();
-
   final _identityCtrl = TextEditingController();
   final _rateCtrl = TextEditingController();
   final _ageCtrl = TextEditingController();
@@ -48,9 +45,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) setState(() => _now = DateTime.now());
-    });
     _loadTelemetryConfigs();
   }
 
@@ -90,7 +84,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   void dispose() {
-    _timer.cancel();
     _identityCtrl.dispose();
     _rateCtrl.dispose();
     _ageCtrl.dispose();
@@ -232,8 +225,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final timeString = DateFormat('HH:mm:ss').format(_now);
-    final dateString = DateFormat('EEEE, MMMM d, yyyy').format(_now);
     final user = ref.watch(authProvider);
 
     return Scaffold(
@@ -262,36 +253,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Digital Clock & Epoch Banner
-            KairoCard(
-              child: Center(
-                child: Column(
-                  children: [
-                    Text(
-                      timeString,
-                      style: const TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 2,
-                        fontFamily: 'monospace',
-                        color: KairoTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.xs),
-                    Text(
-                      dateString.toUpperCase(),
-                      style: const TextStyle(
-                        color: KairoTheme.textMuted,
-                        letterSpacing: 1.5,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            // 1. Digital Clock & Epoch Banner (isolated from ProfilePage rebuilds)
+            const _LiveClockCard(),
             const SizedBox(height: KairoTheme.lg),
 
             // 2. Operator Identity & Core Demographics
@@ -862,6 +825,68 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ? const KairoStatus(label: "GRANTED", type: KairoStatusType.success)
             : KairoButton(text: "GRANT", onPressed: onAction),
       ],
+    );
+  }
+}
+
+class _LiveClockCard extends StatefulWidget {
+  const _LiveClockCard();
+
+  @override
+  State<_LiveClockCard> createState() => _LiveClockCardState();
+}
+
+class _LiveClockCardState extends State<_LiveClockCard> {
+  late final Timer _timer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final timeString = DateFormat('HH:mm:ss').format(_now);
+    final dateString = DateFormat('EEEE, MMMM d, yyyy').format(_now);
+
+    return KairoCard(
+      child: Center(
+        child: Column(
+          children: [
+            Text(
+              timeString,
+              style: const TextStyle(
+                fontSize: 40,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+                fontFamily: 'monospace',
+                color: KairoTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: KairoTheme.xs),
+            Text(
+              dateString.toUpperCase(),
+              style: const TextStyle(
+                color: KairoTheme.textMuted,
+                letterSpacing: 1.5,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

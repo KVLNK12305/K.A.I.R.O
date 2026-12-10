@@ -6,9 +6,7 @@ import '../../core/models/commitment.dart';
 import '../../core/models/idea.dart';
 import '../../core/models/decision_log.dart';
 import '../../core/services/order_service.dart';
-import '../../Nav/smooth_page_route.dart';
-import '../projects/projects_page.dart';
-import '../needs/needs_page.dart';
+import '../../Nav/quick_command_sheet.dart';
 import '../../main.dart';
 import 'package:isar/isar.dart';
 
@@ -34,201 +32,11 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
     super.dispose();
   }
 
-  void _showNewCommitmentModal(BuildContext context) {
-    final titleCtrl = TextEditingController();
-    final whyCtrl = TextEditingController();
-    final outcomeCtrl = TextEditingController();
-    final failureCtrl = TextEditingController();
-    DateTime targetDeadline = DateTime.now().add(const Duration(days: 30));
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: KairoTheme.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
-        side: BorderSide(color: KairoTheme.border, width: 1),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: KairoTheme.xl,
-                right: KairoTheme.xl,
-                top: KairoTheme.xl,
-                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + KairoTheme.xl,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          "FORGE HIGH-STAKES COMMITMENT",
-                          style: TextStyle(
-                            color: KairoTheme.textPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'monospace',
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
-                          onPressed: () => Navigator.pop(ctx),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-                    TextField(
-                      controller: titleCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        labelText: "COMMITMENT TITLE",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        hintText: "e.g. Ship V2 Production Bundle",
-                        hintStyle: const TextStyle(color: KairoTheme.textFaint),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.sm),
-                    TextField(
-                      controller: whyCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        labelText: "WHY IT MATTERS",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        hintText: "Core thesis driving this investment of attention",
-                        hintStyle: const TextStyle(color: KairoTheme.textFaint),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.sm),
-                    TextField(
-                      controller: outcomeCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        labelText: "VERIFIABLE OUTCOME TEST",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        hintText: "Binary test: How do we know it is definitively done?",
-                        hintStyle: const TextStyle(color: KairoTheme.textFaint),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.sm),
-                    TextField(
-                      controller: failureCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        labelText: "CONSEQUENCE OF FAILURE",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        hintText: "What opportunity cost or setback occurs if dropped?",
-                        hintStyle: const TextStyle(color: KairoTheme.textFaint),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("TARGET DEADLINE", style: TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                        TextButton(
-                          onPressed: () async {
-                            final picked = await showDatePicker(
-                              context: modalCtx,
-                              initialDate: targetDeadline,
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime.now().add(const Duration(days: 365)),
-                            );
-                            if (picked != null) {
-                              setModalState(() => targetDeadline = picked);
-                            }
-                          },
-                          child: Text(
-                            DateFormat('MMM d, yyyy').format(targetDeadline),
-                            style: const TextStyle(color: KairoTheme.recommended, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.lg),
-                    KairoButton(
-                      text: "LOCK IN COMMITMENT",
-                      isPrimary: true,
-                      isFullWidth: true,
-                      onPressed: () async {
-                        if (titleCtrl.text.trim().isEmpty) return;
-                        final commitment = Commitment()
-                          ..title = titleCtrl.text.trim()
-                          ..whyItMatters = whyCtrl.text.trim()
-                          ..desiredOutcome = outcomeCtrl.text.trim()
-                          ..failureConsequence = failureCtrl.text.trim()
-                          ..targetDeadline = targetDeadline
-                          ..status = CommitmentStatus.active;
-
-                        await isar.writeTxn(() async {
-                          await isar.commitments.put(commitment);
-                        });
-
-                        ref.invalidate(orderDiagnosticsProvider);
-                        setState(() {});
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+  Future<void> _showNewCommitmentModal(BuildContext context) async {
+    final saved = await QuickCommandSheet.showQuickCommitmentSheet(context, ref);
+    if (saved && mounted) {
+      setState(() {});
+    }
   }
 
   void _showParkIdeaModal(BuildContext context) {
@@ -363,9 +171,9 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // System Header Bar
+              // Clean Header
               Padding(
-                padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.lg, KairoTheme.xl, KairoTheme.sm),
+                padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.xl, KairoTheme.xl, KairoTheme.sm),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -374,7 +182,7 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "SYSTEM ORDER & FOCUS",
+                            "YOUR NORTH STAR",
                             style: TextStyle(
                               color: KairoTheme.textMuted,
                               fontSize: 10,
@@ -384,14 +192,14 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
-                          SizedBox(height: 2),
+                          SizedBox(height: 4),
                           Text(
-                            "COMMITMENT GUARD",
+                            "Commitments",
                             style: TextStyle(
                               color: KairoTheme.textPrimary,
-                              fontSize: 18,
+                              fontSize: 24,
                               fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2,
+                              letterSpacing: -0.5,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -399,83 +207,35 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
                       ),
                     ),
                     const SizedBox(width: KairoTheme.sm),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: "Projects & Architecture DNA",
-                          icon: const Icon(Icons.hub_outlined, color: KairoTheme.textSecondary, size: 20),
-                          onPressed: () => Navigator.push(context, SmoothPageRoute(page: const ProjectsPage())),
-                        ),
-                        IconButton(
-                          tooltip: "Needs Decision Matrix",
-                          icon: const Icon(Icons.inventory_2_outlined, color: KairoTheme.textSecondary, size: 20),
-                          onPressed: () => Navigator.push(context, SmoothPageRoute(page: const NeedsPage())),
-                        ),
-                        const SizedBox(width: 4),
-                        KairoButton(
-                          text: "FORGE",
-                          icon: Icons.add,
-                          isPrimary: true,
-                          onPressed: () => _showNewCommitmentModal(context),
-                        ),
-                      ],
+                    KairoButton(
+                      text: "COMMIT",
+                      icon: Icons.add,
+                      isPrimary: true,
+                      onPressed: () => _showNewCommitmentModal(context),
                     ),
                   ],
                 ),
               ),
 
-              // WIP Diagnostic Alert Card
+              // Quiet Status Bar
               diagAsync.when(
                 data: (diag) => Padding(
                   padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl, vertical: KairoTheme.xs),
-                  child: KairoCard(
-                    borderColor: diag.isFragmented ? KairoTheme.recommended.withValues(alpha: 0.5) : KairoTheme.border,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                diag.isFragmented ? "ATTENTION FRAGMENTATION DETECTED" : "OPTIMAL WIP DISCIPLINE",
-                                style: TextStyle(
-                                  color: diag.isFragmented ? KairoTheme.recommended : KairoTheme.success,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.1,
-                                  fontFamily: 'monospace',
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            KairoStatus(
-                              label: diag.isFragmented ? "LIMIT BREACH" : "DISCIPLINED",
-                              type: diag.isFragmented ? KairoStatusType.recommended : KairoStatusType.success,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: KairoTheme.xs),
-                        Text(diag.recommendation, style: const TextStyle(color: KairoTheme.textSecondary, fontSize: 11, height: 1.3)),
-                        const SizedBox(height: KairoTheme.md),
-                        Row(
-                          children: [
-                            _buildStatTag(
-                              "WIP PROJECTS",
-                              "${diag.activeProjectsCount} / 3",
-                              diag.activeProjectsCount > 3 ? KairoTheme.recommended : KairoTheme.textPrimary,
-                              onTap: () => Navigator.push(context, SmoothPageRoute(page: const ProjectsPage())),
-                            ),
-                            const SizedBox(width: KairoTheme.lg),
-                            _buildStatTag("COMMITMENTS", "${diag.openCommitmentsCount}", KairoTheme.textPrimary),
-                            const SizedBox(width: KairoTheme.lg),
-                            _buildStatTag("PARKED IDEAS", "${diag.parkedIdeasCount}", KairoTheme.textMuted),
-                          ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "${diag.openCommitmentsCount} active · ${diag.activeProjectsCount} projects · ${diag.parkedIdeasCount} parked ideas",
+                        style: KairoTheme.meta,
+                      ),
+                      if (diag.isFragmented) ...[
+                        const SizedBox(height: 6),
+                        const Text(
+                          "Tip: Keeping active projects ≤ 3 helps you finish faster.",
+                          style: TextStyle(color: KairoTheme.recommended, fontSize: 11),
                         ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
                 loading: () => const SizedBox.shrink(),
@@ -518,21 +278,6 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
     );
   }
 
-  Widget _buildStatTag(String label, String value, Color valColor, {VoidCallback? onTap}) {
-    final col = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.w800, fontFamily: 'monospace')),
-        const SizedBox(height: 2),
-        Text(value, style: TextStyle(color: valColor, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
-      ],
-    );
-    if (onTap != null) {
-      return InkWell(onTap: onTap, child: col);
-    }
-    return col;
-  }
-
   Widget _buildCommitmentsTab() {
     return FutureBuilder<List<Commitment>>(
       future: isar.commitments.where().sortByTargetDeadline().findAll(),
@@ -542,9 +287,9 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
           return Center(
             child: KairoEmptyState(
               title: "NO ACTIVE COMMITMENTS",
-              description: "Forge a high-stakes commitment to establish focus bounds.",
+              description: "Pick one bold goal for the next 7–30 days and lock it in.",
               action: KairoButton(
-                text: "FORGE COMMITMENT",
+                text: "MAKE A COMMITMENT",
                 onPressed: () => _showNewCommitmentModal(context),
               ),
             ),
@@ -620,7 +365,11 @@ class _OrderPageState extends ConsumerState<OrderPage> with SingleTickerProvider
                               await isar.writeTxn(() async {
                                 await isar.commitments.put(c);
                               });
+                              ref.invalidate(activeCommitmentsProvider);
                               ref.invalidate(orderDiagnosticsProvider);
+                              if (context.mounted) {
+                                KairoToast.show(context, "Completed: ${c.title}", type: KairoStatusType.success);
+                              }
                               setState(() {});
                             },
                             child: const Text(

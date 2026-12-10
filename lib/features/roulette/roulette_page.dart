@@ -17,6 +17,7 @@ class RoulettePage extends ConsumerStatefulWidget {
 class _RoulettePageState extends ConsumerState<RoulettePage> {
   final TextEditingController _takeawayCtrl = TextEditingController();
   bool _isSaved = false;
+  int? _hydratedItemId;
 
   @override
   void dispose() {
@@ -112,8 +113,9 @@ class _RoulettePageState extends ConsumerState<RoulettePage> {
                   padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.sm, KairoTheme.xl, KairoTheme.sm),
                   child: rouletteAsync.when(
                     data: (item) {
-                      if (_takeawayCtrl.text.isEmpty && item.userTakeaway != null) {
-                        _takeawayCtrl.text = item.userTakeaway!;
+                      if (_hydratedItemId != item.id) {
+                        _hydratedItemId = item.id;
+                        _takeawayCtrl.text = item.userTakeaway ?? '';
                       }
 
                       return KairoCard(

@@ -1,15 +1,18 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/theme/kairo_design_system.dart';
 
 class FloatingCommandDock extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onItemSelected;
+  final VoidCallback? onQuickCommand;
 
   const FloatingCommandDock({
     super.key,
     required this.currentIndex,
     required this.onItemSelected,
+    this.onQuickCommand,
   });
 
   @override
@@ -48,6 +51,32 @@ class FloatingCommandDock extends StatelessWidget {
                 _buildNavItem(3, Icons.shield_outlined, 'WORK'),
                 const SizedBox(width: 4),
                 _buildNavItem(4, Icons.explore_outlined, 'REVIEW'),
+                if (onQuickCommand != null) ...[
+                  Container(
+                    width: 1,
+                    height: 22,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    color: KairoTheme.border,
+                  ),
+                  Tooltip(
+                    message: 'Quick Command',
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onQuickCommand!();
+                      },
+                      borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
+                        ),
+                        child: const Icon(Icons.add_rounded, size: 16, color: Colors.black),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -59,7 +88,10 @@ class FloatingCommandDock extends StatelessWidget {
   Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
     return GestureDetector(
-      onTap: () => onItemSelected(index),
+      onTap: () {
+        if (!isSelected) HapticFeedback.selectionClick();
+        onItemSelected(index);
+      },
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -81,19 +113,28 @@ class FloatingCommandDock extends StatelessWidget {
               size: 16,
               color: isSelected ? KairoTheme.textPrimary : KairoTheme.textMuted,
             ),
-            if (isSelected) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: KairoTheme.textPrimary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'monospace',
-                  letterSpacing: 1,
-                ),
-              ),
-            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: isSelected
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(width: 6),
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            color: KairoTheme.textPrimary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'monospace',
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
       ),

@@ -30,10 +30,10 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    // Logo: scale up + fade in (0 → 1s)
+    // Logo: scale up + fade in
     _logoController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 350),
     );
     _logoScale = Tween<double>(begin: 0.6, end: 1.0).animate(
       CurvedAnimation(parent: _logoController, curve: Curves.easeOutBack),
@@ -51,10 +51,10 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
     );
 
-    // Text: staggered fade + slide (0.6s → 1.4s)
+    // Text: staggered fade + slide
     _textController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 300),
     );
     _textOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
@@ -78,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Exit: fade everything out before navigation
     _exitController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 200),
     );
     _exitOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(parent: _exitController, curve: Curves.easeIn),
@@ -88,29 +88,21 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _startSequence() async {
-    // Wait a beat, then start logo animation
-    await Future.delayed(const Duration(milliseconds: 200));
-    if (!mounted) return;
     _logoController.forward();
-
-    // Start text after logo is mostly done
-    await Future.delayed(const Duration(milliseconds: 700));
+    await Future.delayed(const Duration(milliseconds: 180));
     if (!mounted) return;
     _textController.forward();
 
-    // Wait for the full splash experience
-    await Future.delayed(const Duration(milliseconds: 1800));
+    await Future.delayed(const Duration(milliseconds: 380));
     if (!mounted) return;
 
-    // Fade out
     await _exitController.forward();
     if (!mounted) return;
 
-    // Navigate
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, _, _) => const Gatekeeper(),
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 250),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
         },

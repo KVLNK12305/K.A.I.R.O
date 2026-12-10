@@ -95,5 +95,66 @@ void main() {
       expect(find.text('NO DATA RECORDED'), findsOneWidget);
       expect(find.text('Telemetry will populate when sensor connects.'), findsOneWidget);
     });
+
+    testWidgets('KairoAnimatedNumber formats numeric value', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: KairoAnimatedNumber(
+              value: 420,
+              formatter: (v) => '₹${v.toStringAsFixed(0)}',
+              style: KairoTheme.monoNumber,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('₹420'), findsOneWidget);
+    });
+
+    testWidgets('KairoTextField renders label and inline error', (WidgetTester tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: KairoTextField(
+              controller: controller,
+              label: 'Amount',
+              hint: '0',
+              errorText: 'Required',
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('AMOUNT'), findsOneWidget);
+      expect(find.text('Required'), findsOneWidget);
+    });
+
+    testWidgets('KairoToast displays message and dismisses cleanly', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => KairoButton(
+                text: 'Notify',
+                onPressed: () => KairoToast.show(context, 'Saved event', type: KairoStatusType.success),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('NOTIFY'));
+      await tester.pump();
+      expect(find.text('Saved event'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved event'), findsNothing);
+    });
   });
 }
