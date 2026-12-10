@@ -7,7 +7,7 @@ class RawFinancialTransaction {
   Id id = Isar.autoIncrement;
 
   @Index()
-  late String source; // 'android_notification', 'csv_import', 'kairo_node', 'manual'
+  late String source; // 'NOTIFICATION', 'SMS', 'STATEMENT', 'CASH', 'android_notification', 'csv_import', 'manual'
 
   @Index()
   String? sourceTransactionId;
@@ -16,19 +16,34 @@ class RawFinancialTransaction {
   late String fingerprint;
 
   @Index()
+  String rawHash = '';
+
+  @Index()
   late DateTime timestamp;
 
   double amount = 0.0;
   String currency = 'INR';
 
+  /// Normalized direction hint: 'DEBIT', 'CREDIT', 'TRANSFER', or '' if unspecified.
+  String direction = '';
+
   String rawTitle = '';
   String rawBody = '';
   String rawMerchant = '';
+  String vpa = '';
   String paymentMethod = ''; // 'UPI', 'CARD', 'NETBANKING', 'CASH', 'UNKNOWN'
   String? sourceAccountHint; // 'XX1234', 'HDFC Bank'
+  String? accountLast4; // '1234'
 
   @Index()
-  String? referenceNumber; // UTR, UPI Ref, Bank Ref
+  String? referenceNumber; // Generic UTR, UPI Ref, Bank Ref
+
+  @Index()
+  String? utrRrn; // Strict 12-digit UTR / RRN
+
+  bool isAtmWithdrawal = false;
+  bool isUpiLiteTopup = false;
+  bool isUpiLiteSpend = false;
 
   late DateTime ingestedAt;
   String rawPayload = '';
