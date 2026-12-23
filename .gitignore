@@ -110,7 +110,7 @@ app.*.map.json
 
 # Lock files (keep pubspec.lock)
 *.lock
-!.pubspec.lock
+!pubspec.lock
 
 # Coverage details
 coverage/lcov.info
