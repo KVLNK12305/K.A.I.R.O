@@ -120,3 +120,6 @@ config/*.local.json
 
 # OS extras
 .fseventsd
+
+# Claude starter kit, already adapted into CLAUDE.md and .claude/skills
+flutter_claude_starter/
