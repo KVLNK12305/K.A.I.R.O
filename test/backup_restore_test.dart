@@ -1,48 +1,13 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kairo/core/models/account.dart';
-import 'package:kairo/core/models/architecture_artifact.dart';
-import 'package:kairo/core/models/architecture_drift.dart';
-import 'package:kairo/core/models/book.dart';
-import 'package:kairo/core/models/brutalist_review.dart';
-import 'package:kairo/core/models/clothing_item.dart';
-import 'package:kairo/core/models/commitment.dart';
-import 'package:kairo/core/models/core_observation.dart';
-import 'package:kairo/core/models/crucible_state.dart';
-import 'package:kairo/core/models/daily_metric.dart';
 import 'package:kairo/core/models/daily_plan.dart';
-import 'package:kairo/core/models/decision_log.dart';
 import 'package:kairo/core/models/financial_event.dart';
-import 'package:kairo/core/models/focus_session.dart';
-import 'package:kairo/core/models/gita_shloka.dart';
-import 'package:kairo/core/models/idea.dart';
-import 'package:kairo/core/models/liar_goal.dart';
-import 'package:kairo/core/models/memory_edge.dart';
-import 'package:kairo/core/models/need.dart';
-import 'package:kairo/core/models/project.dart';
-import 'package:kairo/core/models/psychosomatic_scan.dart';
-import 'package:kairo/core/models/raw_financial_transaction.dart';
-import 'package:kairo/core/models/report.dart';
-import 'package:kairo/core/models/sleep_log.dart';
-import 'package:kairo/core/models/task.dart';
-import 'package:kairo/core/models/user_profile.dart';
-import 'package:kairo/core/models/weekly_autopsy.dart';
-import 'package:kairo/core/models/weekly_roulette.dart';
-import 'package:kairo/core/models/workout_session.dart';
 import 'package:kairo/core/services/backup_export_service.dart';
+import 'package:kairo/core/services/kairo_isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'support/test_isar.dart';
 
-final _schemas = <CollectionSchema<dynamic>>[
-  AccountSchema, ArchitectureArtifactSchema, ArchitectureDriftSchema, BookSchema, BrutalistReviewSchema,
-  ClothingItemSchema, CommitmentSchema, CoreObservationSchema, CrucibleStateSchema, DailyMetricSchema,
-  DailyPlanSchema, DecisionLogSchema, FinancialEventSchema, FocusSessionSchema, GitaShlokaSchema, IdeaSchema,
-  LiarGoalSchema, MemoryEdgeSchema, NeedSchema, ProjectSchema, PsychosomaticScanSchema,
-  RawFinancialTransactionSchema, ReportSchema, SleepLogSchema, TaskSchema, UserProfileSchema,
-  WeeklyAutopsySchema, WeeklyRouletteSchema, WorkoutSessionSchema,
-];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -56,7 +21,7 @@ void main() {
       'groq_api_key': 'secret-key',
       'github_token': 'secret-token',
     });
-    db = await openTestIsar(_schemas);
+    db = await openTestIsar(kairoIsarSchemas);
     service = BackupExportService(db);
   });
   tearDown(() => db.close(deleteFromDisk: true));
@@ -68,13 +33,11 @@ void main() {
           ..peak1Completed = true,
       ));
 
-  test('covers every schema that main.dart opens', () {
-    final opened = RegExp(r'^\s+(\w+)Schema,', multiLine: true)
-        .allMatches(File('lib/main.dart').readAsStringSync())
-        .map((m) => m.group(1))
-        .toSet();
-    expect(opened, isNotEmpty);
-    expect(service.collections.values.map((c) => c.name).toSet(), opened);
+  test('covers every schema the app opens', () {
+    expect(
+      service.collections.values.map((c) => c.name).toSet(),
+      kairoIsarSchemas.map((s) => s.name).toSet(),
+    );
   });
 
   test('restores peaks, money and settings after the data is wiped', () async {

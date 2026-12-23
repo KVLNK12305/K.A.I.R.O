@@ -1,14 +1,27 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../core/theme/kairo_design_system.dart';
-import '../../core/models/financial_event.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../Nav/smooth_page_route.dart';
 import '../../core/models/account.dart';
-import '../../core/services/financial_ledger_service.dart';
+import '../../core/models/financial_event.dart';
+import '../../core/models/message_format.dart';
 import '../../core/services/finance/android_notification_adapter.dart';
+import '../../core/services/finance/account_balance_service.dart';
+import '../../core/services/finance/contact_service.dart';
+import '../../core/services/finance/review_action_handler.dart';
+import '../../core/services/financial_ledger_service.dart';
+import 'tags_page.dart';
+import 'teach_page.dart';
+import 'transactions_page.dart';
+import 'trends_page.dart';
+import 'widgets/category_style.dart';
+import 'widgets/money_charts.dart';
+import 'widgets/money_sheets.dart';
+import 'widgets/money_style.dart';
+import 'widgets/transaction_card.dart';
 
 class FinancePage extends ConsumerStatefulWidget {
   const FinancePage({super.key});
@@ -17,1314 +30,193 @@ class FinancePage extends ConsumerStatefulWidget {
   ConsumerState<FinancePage> createState() => _FinancePageState();
 }
 
+enum _MenuAction { tags, sms, statement, capture, account }
+
 class _FinancePageState extends ConsumerState<FinancePage> with WidgetsBindingObserver {
-  final NumberFormat _currencyFormat = NumberFormat.currency(symbol: '₹', decimalDigits: 0);
-  bool _isObserverGranted = false;
-  bool _isCheckingObserver = true;
-  bool _isImporting = false;
+  /// Why payments aren't being recorded by themselves, or null when they are.
+  String? _captureProblem;
+  bool _needsSms = false;
+  bool _importing = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    AndroidNotificationAdapter.onPaymentNotificationCaptured = () {
-      if (mounted) _refreshAllProviders();
-    };
-    _checkObserverStatus();
-    _syncPendingNotifications();
+    AndroidNotificationAdapter.onPaymentNotificationCaptured = _refresh;
+    ReviewActionHandler.onTransactionTagged = _refresh;
+    _sync();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AndroidNotificationAdapter.onPaymentNotificationCaptured = null;
+    ReviewActionHandler.onTransactionTagged = null;
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _checkObserverStatus();
-      _syncPendingNotifications();
-    }
+    if (state == AppLifecycleState.resumed) _sync();
   }
 
-  Future<void> _syncPendingNotifications() async {
+  void _refresh() {
+    if (mounted) refreshMoney(ref);
+  }
+
+  Future<void> _sync() async {
     try {
-      await ref.read(financialLedgerServiceProvider).syncAndroidNotifications();
-      _refreshAllProviders();
-    } catch (_) {}
+      await ref.read(financialLedgerServiceProvider).syncNewSms();
+      _refresh();
+    } catch (_) {} // Shown below as a capture problem if it persists
+    await _checkCapture();
   }
 
-  Future<void> _checkObserverStatus() async {
-    if (!Platform.isAndroid) {
-      if (mounted) setState(() => _isCheckingObserver = false);
-      return;
+  Future<void> _checkCapture() async {
+    if (!Platform.isAndroid) return;
+    final s = await AndroidNotificationAdapter.getDiagnostics();
+    if (!mounted) return;
+    setState(() {
+      _needsSms = !s.isSmsGranted;
+      if (_needsSms) {
+        _captureProblem = 'Allow bank SMS to see your real balance and payments';
+      } else if (s.isPermissionGranted && !s.isConnected) {
+        _captureProblem = 'Payment notifications have stopped coming through';
+      } else {
+        _captureProblem = null;
+      }
+    });
+  }
+
+  Future<void> _allowSms() async {
+    if (await AndroidNotificationAdapter.requestSmsPermission()) {
+      await _sync();
+    } else {
+      await _openCapture(); // Android may need the restricted setting first
     }
-    final granted = await AndroidNotificationAdapter.isPermissionGranted();
-    if (mounted) {
-      setState(() {
-        _isObserverGranted = granted;
-        _isCheckingObserver = false;
-      });
-    }
   }
 
-  Future<void> _showObserverDiagnosticsModal(BuildContext context) async {
-    final diags = await AndroidNotificationAdapter.getDiagnostics();
-    if (!context.mounted) return;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: KairoTheme.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
-        side: BorderSide(color: KairoTheme.border, width: 1),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
-            final timeStr = diags.lastConnectedTime != null
-                ? DateFormat('MMM d, HH:mm:ss').format(diags.lastConnectedTime!)
-                : "NEVER";
-
-            return Padding(
-              padding: const EdgeInsets.all(KairoTheme.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        "NOTIFICATION OBSERVER TELEMETRY",
-                        style: TextStyle(
-                          color: KairoTheme.textPrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'monospace',
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
-                        onPressed: () => Navigator.pop(ctx),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: KairoTheme.md),
-
-                  // Diagnostic Metric Badges
-                  Container(
-                    padding: const EdgeInsets.all(KairoTheme.md),
-                    decoration: BoxDecoration(
-                      color: KairoTheme.surfaceElevated,
-                      borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                      border: Border.all(color: KairoTheme.border),
-                    ),
-                    child: Column(
-                      children: [
-                        _buildDiagRow("STATUS", diags.stateName, diags.isConnected ? KairoTheme.success : KairoTheme.warning),
-                        const SizedBox(height: 6),
-                        _buildDiagRow("CONNECTED", diags.isConnected ? "YES" : "NO", diags.isConnected ? KairoTheme.success : KairoTheme.warning),
-                        const SizedBox(height: 6),
-                        _buildDiagRow("LAST CONNECTED", timeStr, KairoTheme.textSecondary),
-                        const SizedBox(height: 6),
-                        _buildDiagRow("NOTIFICATIONS OBSERVED", "${diags.totalObserved}", KairoTheme.textPrimary),
-                        const SizedBox(height: 6),
-                        _buildDiagRow("PAYMENTS DETECTED", "${diags.totalFinancial}", KairoTheme.observed),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: KairoTheme.md),
-
-                  // Actions
-                  Row(
-                    children: [
-                      Expanded(
-                        child: KairoButton(
-                          text: "REBIND LISTENER",
-                          icon: Icons.refresh,
-                          isPrimary: false,
-                          onPressed: () async {
-                            final success = await AndroidNotificationAdapter.rebindService();
-                            await _checkObserverStatus();
-                            if (ctx.mounted) {
-                              Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    success ? "Requested Android to rebind notification listener." : "Rebind request sent.",
-                                    style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: KairoTheme.sm),
-                      Expanded(
-                        child: KairoButton(
-                          text: "OPEN SETTINGS",
-                          icon: Icons.settings,
-                          isPrimary: true,
-                          onPressed: () async {
-                            await AndroidNotificationAdapter.requestPermission();
-                            if (ctx.mounted) Navigator.pop(ctx);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: KairoTheme.md),
-
-                  const Text(
-                    "RECENT EVENT AUDIT LOG",
-                    style: TextStyle(
-                      color: KairoTheme.textMuted,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Recent Event Logs
-                  SizedBox(
-                    height: 180,
-                    child: diags.recentLogs.isEmpty
-                        ? const Center(
-                            child: Text(
-                              "No notifications observed yet by the listener service.",
-                              style: TextStyle(color: KairoTheme.textFaint, fontSize: 11),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: diags.recentLogs.length,
-                            reverse: true,
-                            itemBuilder: (c, idx) {
-                              final log = diags.recentLogs[idx];
-                              final time = log['timestamp'] is int
-                                  ? DateFormat('HH:mm:ss').format(DateTime.fromMillisecondsSinceEpoch(log['timestamp'] as int))
-                                  : "";
-                              final pkg = (log['packageName'] ?? '').toString();
-                              final eventType = (log['eventType'] ?? '').toString();
-                              final kw = (log['matchedKeyword'] ?? '').toString();
-                              final isFin = log['isFinancial'] == true;
-
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 3),
-                                child: Text(
-                                  "[$time] $pkg • $eventType ${isFin ? '[$kw]' : ''}",
-                                  style: TextStyle(
-                                    color: isFin ? KairoTheme.success : KairoTheme.textMuted,
-                                    fontSize: 9,
-                                    fontFamily: 'monospace',
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+  Future<void> _openCapture() async {
+    await CaptureSheet.show(context);
+    await _checkCapture();
   }
 
-  Widget _buildDiagRow(String label, String value, Color valueColor) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: const TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-        Text(value, style: TextStyle(color: valueColor, fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.w900)),
-      ],
-    );
-  }
-
-  Future<void> _handleCsvImport() async {
-    setState(() => _isImporting = true);
+  Future<void> _importStatement() async {
+    setState(() => _importing = true);
     try {
-      final result = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['csv', 'txt'],
-      );
-
-      if (result != null) {
-        final content = utf8.decode(await result.readAsBytes());
-        final ledger = ref.read(financialLedgerServiceProvider);
-        final ingestion = await ledger.ingestCsv(content);
-
-        _refreshAllProviders();
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: KairoTheme.surfaceElevated,
-              content: Text(
-                "CSV IMPORT: ${ingestion.resolvedEventsCreated} events recorded, ${ingestion.duplicatesSkipped} duplicates skipped, ${ingestion.ignoredOrFailed} ignored.",
-                style: const TextStyle(color: KairoTheme.textPrimary, fontFamily: 'monospace', fontSize: 12),
-              ),
-            ),
-          );
-        }
+      final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['csv', 'txt']);
+      if (file == null) return;
+      final result = await ref
+          .read(financialLedgerServiceProvider)
+          .ingestCsv(utf8.decode(await file.readAsBytes(), allowMalformed: true));
+      _refresh();
+      if (mounted) {
+        showMoneyMessage(context,
+            '${result.resolvedEventsCreated} added, ${result.duplicatesSkipped} already recorded, ${result.ignoredOrFailed} skipped');
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: KairoTheme.surfaceElevated,
-            content: Text(
-              "CSV Import failed: $e",
-              style: const TextStyle(color: KairoTheme.warning, fontFamily: 'monospace', fontSize: 12),
-            ),
-          ),
-        );
-      }
+      if (mounted) showMoneyMessage(context, 'Couldn’t import that file: $e');
     } finally {
-      if (mounted) setState(() => _isImporting = false);
+      if (mounted) setState(() => _importing = false);
     }
   }
 
-  void _refreshAllProviders() {
-    final selectedMonth = ref.read(selectedMonthProvider);
-    ref.invalidate(monthlySummaryProvider(selectedMonth));
-    ref.invalidate(availableMonthsProvider);
-    ref.invalidate(financialOverviewProvider);
-    ref.invalidate(recentFinancialEventsProvider);
-    ref.invalidate(accountsProvider);
-  }
-
-  void _showLogTransactionModal(BuildContext context, List<Account> accounts) {
-    final amountCtrl = TextEditingController();
-    final categoryCtrl = TextEditingController(text: 'General');
-    final merchantCtrl = TextEditingController();
-    final notesCtrl = TextEditingController();
-    FinancialEventType selectedType = FinancialEventType.outflow;
-    int? selectedSourceId = accounts.isNotEmpty ? accounts.first.id : null;
-    int? selectedDestId;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: KairoTheme.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
-        side: BorderSide(color: KairoTheme.border, width: 1),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: KairoTheme.xl,
-                right: KairoTheme.xl,
-                top: KairoTheme.xl,
-                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + KairoTheme.xl,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          "RECORD CAPITAL EVENT",
-                          style: TextStyle(
-                            color: KairoTheme.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'monospace',
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
-                          onPressed: () => Navigator.pop(ctx),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Event Type Selector Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: FinancialEventType.values.map((type) {
-                          final isSelected = selectedType == type;
-                          String label = type.name.toUpperCase();
-                          Color activeColor = KairoTheme.recommended;
-                          if (type == FinancialEventType.inflow) activeColor = KairoTheme.success;
-                          if (type == FinancialEventType.investment) activeColor = KairoTheme.observed;
-                          if (type == FinancialEventType.transfer) activeColor = KairoTheme.inferred;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(
-                                label,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'monospace',
-                                  color: isSelected ? Colors.black : KairoTheme.textSecondary,
-                                ),
-                              ),
-                              selected: isSelected,
-                              selectedColor: activeColor,
-                              backgroundColor: KairoTheme.surfaceElevated,
-                              side: BorderSide(color: isSelected ? activeColor : KairoTheme.border),
-                              onSelected: (_) {
-                                setModalState(() => selectedType = type);
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.lg),
-
-                    // Amount Field
-                    TextField(
-                      controller: amountCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(
-                        color: KairoTheme.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'monospace',
-                      ),
-                      decoration: InputDecoration(
-                        prefixText: "₹ ",
-                        prefixStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 22, fontFamily: 'monospace'),
-                        hintText: "0.00",
-                        hintStyle: const TextStyle(color: KairoTheme.textFaint),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.borderActive),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Source Account Picker
-                    const Text(
-                      "SOURCE ACCOUNT",
-                      style: TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
-                    ),
-                    const SizedBox(height: 6),
-                    DropdownButtonFormField<int?>(
-                      initialValue: selectedSourceId,
-                      dropdownColor: KairoTheme.surfaceElevated,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13, fontFamily: 'monospace'),
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                      ),
-                      items: [
-                        const DropdownMenuItem<int?>(
-                          value: null,
-                          child: Text("Unlinked / External", style: TextStyle(color: KairoTheme.textMuted)),
-                        ),
-                        ...accounts.map((a) => DropdownMenuItem<int?>(
-                          value: a.id,
-                          child: Text("${a.name} (${_currencyFormat.format(a.currentBalance)})"),
-                        )),
-                      ],
-                      onChanged: (val) => setModalState(() => selectedSourceId = val),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Destination Account (for transfer / investment)
-                    if (selectedType == FinancialEventType.transfer || selectedType == FinancialEventType.investment) ...[
-                      const Text(
-                        "DESTINATION ACCOUNT",
-                        style: TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
-                      ),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<int?>(
-                        initialValue: selectedDestId,
-                        dropdownColor: KairoTheme.surfaceElevated,
-                        style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13, fontFamily: 'monospace'),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: KairoTheme.surfaceElevated,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                            borderSide: const BorderSide(color: KairoTheme.border),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                            borderSide: const BorderSide(color: KairoTheme.border),
-                          ),
-                        ),
-                        items: [
-                          const DropdownMenuItem<int?>(
-                            value: null,
-                            child: Text("External Destination", style: TextStyle(color: KairoTheme.textMuted)),
-                          ),
-                          ...accounts.map((a) => DropdownMenuItem<int?>(
-                            value: a.id,
-                            child: Text(a.name),
-                          )),
-                        ],
-                        onChanged: (val) => setModalState(() => selectedDestId = val),
-                      ),
-                      const SizedBox(height: KairoTheme.md),
-                    ],
-
-                    // Quick Category Pills
-                    const Text(
-                      "CATEGORY QUICK PRESETS",
-                      style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
-                    ),
-                    const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: const [
-                          'Food', 'Transport', 'Subscriptions', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Investments', 'Salary', 'General'
-                        ].map((cat) {
-                          final isSelected = categoryCtrl.text.toLowerCase() == cat.toLowerCase();
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ActionChip(
-                              label: Text(
-                                cat,
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'monospace',
-                                  color: isSelected ? Colors.white : KairoTheme.textMuted,
-                                ),
-                              ),
-                              backgroundColor: isSelected ? KairoTheme.borderActive : KairoTheme.surfaceElevated,
-                              side: BorderSide(color: isSelected ? Colors.white54 : KairoTheme.border),
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                              onPressed: () {
-                                setModalState(() => categoryCtrl.text = cat);
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.sm),
-
-                    // Category & Merchant Row
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: categoryCtrl,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                            decoration: InputDecoration(
-                              labelText: "CATEGORY",
-                              labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                              hintText: "General",
-                              hintStyle: const TextStyle(color: KairoTheme.textFaint, fontSize: 12),
-                              filled: true,
-                              fillColor: KairoTheme.surfaceElevated,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                                borderSide: const BorderSide(color: KairoTheme.border),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                                borderSide: const BorderSide(color: KairoTheme.border),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: KairoTheme.sm),
-                        Expanded(
-                          child: TextField(
-                            controller: merchantCtrl,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                            decoration: InputDecoration(
-                              labelText: "ENTITY / MERCHANT",
-                              labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                              hintText: "e.g. Swiggy, AWS",
-                              hintStyle: const TextStyle(color: KairoTheme.textFaint, fontSize: 12),
-                              filled: true,
-                              fillColor: KairoTheme.surfaceElevated,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                                borderSide: const BorderSide(color: KairoTheme.border),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                                borderSide: const BorderSide(color: KairoTheme.border),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Notes
-                    TextField(
-                      controller: notesCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        labelText: "NOTES (OPTIONAL)",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          borderSide: const BorderSide(color: KairoTheme.border),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.xl),
-
-                    KairoButton(
-                      text: "COMMIT TO LEDGER",
-                      isPrimary: true,
-                      isFullWidth: true,
-                      onPressed: () async {
-                        final amount = double.tryParse(amountCtrl.text.trim());
-                        if (amount == null || amount <= 0) return;
-
-                        await ref.read(financialLedgerServiceProvider).logTransaction(
-                          amount: amount,
-                          type: selectedType,
-                          category: categoryCtrl.text.trim().isEmpty ? 'General' : categoryCtrl.text.trim(),
-                          merchantOrEntity: merchantCtrl.text.trim(),
-                          sourceAccountId: selectedSourceId,
-                          destinationAccountId: selectedDestId,
-                          notes: notesCtrl.text.trim(),
-                        );
-
-                        _refreshAllProviders();
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showTransactionDetailsModal(BuildContext context, FinancialEvent event, List<Account> accounts) {
-    final amountCtrl = TextEditingController(text: event.amount.toStringAsFixed(2));
-    final categoryCtrl = TextEditingController(text: event.category);
-    final merchantCtrl = TextEditingController(text: event.merchantOrEntity);
-    final notesCtrl = TextEditingController(text: event.notes);
-    FinancialEventType selectedType = event.type;
-    int? selectedSourceId = event.sourceAccountId;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: KairoTheme.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
-        side: BorderSide(color: KairoTheme.border, width: 1),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
-            final dateStr = DateFormat('MMM d, yyyy • h:mm a').format(event.timestamp);
-            return Padding(
-              padding: EdgeInsets.only(
-                left: KairoTheme.xl,
-                right: KairoTheme.xl,
-                top: KairoTheme.xl,
-                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + KairoTheme.xl,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header Row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          "ADJUST CAPITAL EVENT",
-                          style: TextStyle(
-                            color: KairoTheme.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'monospace',
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
-                          onPressed: () => Navigator.pop(ctx),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      dateStr,
-                      style: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Telemetry Metadata Strip
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: KairoTheme.surfaceElevated,
-                        borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                        border: Border.all(color: KairoTheme.border),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: KairoTheme.background,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: Text(
-                              event.source.toUpperCase(),
-                              style: const TextStyle(color: KairoTheme.textSecondary, fontSize: 8, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              event.referenceNumber != null && event.referenceNumber!.isNotEmpty
-                                  ? "REF: ${event.referenceNumber}"
-                                  : "CONFIDENCE: ${event.confidence.toUpperCase()}",
-                              style: const TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontFamily: 'monospace'),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Event Type Selector Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: FinancialEventType.values.map((type) {
-                          final isSelected = selectedType == type;
-                          String label = type.name.toUpperCase();
-                          Color activeColor = KairoTheme.recommended;
-                          if (type == FinancialEventType.inflow) activeColor = KairoTheme.success;
-                          if (type == FinancialEventType.investment) activeColor = KairoTheme.observed;
-                          if (type == FinancialEventType.transfer) activeColor = KairoTheme.inferred;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(
-                                label,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'monospace',
-                                  color: isSelected ? Colors.black : KairoTheme.textSecondary,
-                                ),
-                              ),
-                              selected: isSelected,
-                              selectedColor: activeColor,
-                              backgroundColor: KairoTheme.surfaceElevated,
-                              side: BorderSide(color: isSelected ? activeColor : KairoTheme.border),
-                              onSelected: (_) {
-                                setModalState(() => selectedType = type);
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Amount Field
-                    TextField(
-                      controller: amountCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(
-                        color: KairoTheme.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'monospace',
-                      ),
-                      decoration: InputDecoration(
-                        prefixText: "₹ ",
-                        prefixStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 20, fontFamily: 'monospace'),
-                        labelText: "AMOUNT",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.borderActive)),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Quick Category Pills
-                    const Text(
-                      "CATEGORY QUICK PRESETS",
-                      style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
-                    ),
-                    const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: const [
-                          'Food', 'Transport', 'Subscriptions', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Investments', 'Salary', 'General'
-                        ].map((cat) {
-                          final isSelected = categoryCtrl.text.toLowerCase() == cat.toLowerCase();
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ActionChip(
-                              label: Text(
-                                cat,
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'monospace',
-                                  color: isSelected ? Colors.white : KairoTheme.textMuted,
-                                ),
-                              ),
-                              backgroundColor: isSelected ? KairoTheme.borderActive : KairoTheme.surfaceElevated,
-                              side: BorderSide(color: isSelected ? Colors.white54 : KairoTheme.border),
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                              onPressed: () {
-                                setModalState(() => categoryCtrl.text = cat);
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.sm),
-
-                    // Category & Merchant Row
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: categoryCtrl,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                            decoration: InputDecoration(
-                              labelText: "CATEGORY",
-                              labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                              filled: true,
-                              fillColor: KairoTheme.surfaceElevated,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: KairoTheme.sm),
-                        Expanded(
-                          child: TextField(
-                            controller: merchantCtrl,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                            decoration: InputDecoration(
-                              labelText: "ENTITY / MERCHANT",
-                              labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                              filled: true,
-                              fillColor: KairoTheme.surfaceElevated,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Account Selector
-                    if (accounts.isNotEmpty) ...[
-                      const Text(
-                        "LINKED ACCOUNT",
-                        style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
-                      ),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<int?>(
-                        initialValue: selectedSourceId,
-                        dropdownColor: KairoTheme.surfaceElevated,
-                        style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13, fontFamily: 'monospace'),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: KairoTheme.surfaceElevated,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                        ),
-                        items: [
-                          const DropdownMenuItem<int?>(
-                            value: null,
-                            child: Text("Unlinked / External", style: TextStyle(color: KairoTheme.textMuted)),
-                          ),
-                          ...accounts.map((a) => DropdownMenuItem<int?>(
-                            value: a.id,
-                            child: Text("${a.name} (${_currencyFormat.format(a.currentBalance)})"),
-                          )),
-                        ],
-                        onChanged: (val) => setModalState(() => selectedSourceId = val),
-                      ),
-                      const SizedBox(height: KairoTheme.md),
-                    ],
-
-                    // Notes Field
-                    TextField(
-                      controller: notesCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        labelText: "NOTES / MEMO",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.xl),
-
-                    // Action Buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 1,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: KairoTheme.warning,
-                              side: const BorderSide(color: KairoTheme.warning, width: 1),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm)),
-                            ),
-                            onPressed: () async {
-                              final confirm = await showDialog<bool>(
-                                context: context,
-                                builder: (dialogCtx) => AlertDialog(
-                                  backgroundColor: KairoTheme.surfaceElevated,
-                                  title: const Text("Delete Transaction?", style: TextStyle(color: KairoTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.bold)),
-                                  content: const Text("This transaction will be removed from your canonical ledger and any account balances will be reconciled.", style: TextStyle(color: KairoTheme.textSecondary, fontSize: 12)),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(dialogCtx, false),
-                                      child: const Text("CANCEL", style: TextStyle(color: KairoTheme.textMuted)),
-                                    ),
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(dialogCtx, true),
-                                      child: const Text("DELETE", style: TextStyle(color: KairoTheme.warning, fontWeight: FontWeight.bold)),
-                                    ),
-                                  ],
-                                ),
-                              );
-
-                              if (confirm == true) {
-                                await ref.read(financialLedgerServiceProvider).deleteTransaction(event.id);
-                                _refreshAllProviders();
-                                if (ctx.mounted) Navigator.pop(ctx);
-                              }
-                            },
-                            child: const Text(
-                              "DELETE",
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1, fontFamily: 'monospace'),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: KairoTheme.md),
-                        Expanded(
-                          flex: 2,
-                          child: KairoButton(
-                            text: "SAVE ADJUSTMENT",
-                            isPrimary: true,
-                            isFullWidth: true,
-                            onPressed: () async {
-                              final amt = double.tryParse(amountCtrl.text.trim());
-                              if (amt == null || amt <= 0) return;
-
-                              await ref.read(financialLedgerServiceProvider).updateTransaction(
-                                eventId: event.id,
-                                amount: amt,
-                                type: selectedType,
-                                category: categoryCtrl.text.trim().isEmpty ? 'General' : categoryCtrl.text.trim(),
-                                merchantOrEntity: merchantCtrl.text.trim(),
-                                sourceAccountId: selectedSourceId,
-                                notes: notesCtrl.text.trim(),
-                              );
-
-                              _refreshAllProviders();
-                              if (ctx.mounted) Navigator.pop(ctx);
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+  void _onMenu(_MenuAction action) {
+    switch (action) {
+      case _MenuAction.tags:
+        _openTags();
+      case _MenuAction.sms:
+        SmsSyncSheet.show(context).then((_) => _checkCapture());
+      case _MenuAction.statement:
+        _importStatement();
+      case _MenuAction.capture:
+        _openCapture();
+      case _MenuAction.account:
+        AccountSheet.show(context);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedMonth = ref.watch(selectedMonthProvider);
-    final summaryAsync = ref.watch(monthlySummaryProvider(selectedMonth));
-    final availableMonthsAsync = ref.watch(availableMonthsProvider);
-    final accountsFuture = ref.watch(financialLedgerServiceProvider).getAccounts();
-    final accountsAsync = ref.watch(accountsProvider);
-    final accounts = accountsAsync.value ?? [];
+    final month = ref.watch(selectedMonthProvider);
+    final summary = ref.watch(monthlySummaryProvider(month));
+    final before = ref.watch(monthlySummaryProvider(DateTime(month.year, month.month - 1))).value;
+    final accounts = ref.watch(accountsProvider).value ?? const <Account>[];
+    final untagged = ref.watch(needsReviewEventsProvider).value ?? const <FinancialEvent>[];
+    final unread = ref.watch(unreadMessagesProvider).value ?? const <UnreadMessage>[];
+    final data = summary.value;
 
-    final monthDisplayStr = DateFormat('MMMM yyyy').format(selectedMonth).toUpperCase();
+    final contacts = ref.watch(contactsAllowedProvider).value;
+    final styles = ref.watch(categoryStylesProvider).value ?? const CategoryStyles();
 
     return Scaffold(
-      backgroundColor: KairoTheme.background,
+      backgroundColor: Money.page,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 88), // Above the dock
+        child: Semantics(
+          button: true,
+          label: 'Add transaction',
+          excludeSemantics: true,
+          child: Material(
+            color: Colors.transparent,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              decoration: const ShapeDecoration(shape: CircleBorder(), gradient: Money.green),
+              child: InkWell(
+                key: const ValueKey('add transaction'),
+                onTap: _editTransaction,
+                child: const SizedBox.square(dimension: 64, child: Icon(Icons.add_rounded, size: 32, color: Money.page)),
+              ),
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: KairoTheme.textPrimary,
-          backgroundColor: KairoTheme.surfaceElevated,
-          onRefresh: () async {
-            await ref.read(financialLedgerServiceProvider).syncAndroidNotifications();
-            await _checkObserverStatus();
-            _refreshAllProviders();
-          },
+          color: Money.text,
+          backgroundColor: Money.raised,
+          onRefresh: _sync,
           child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // System Header Bar
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.lg, KairoTheme.xl, KairoTheme.sm),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "CANONICAL LEDGER",
-                              style: TextStyle(
-                                color: KairoTheme.textMuted,
-                                fontSize: 10,
-                                fontFamily: 'monospace',
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.5,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              "FINANCIAL HISTORY",
-                              style: TextStyle(
-                                color: KairoTheme.textPrimary,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: KairoTheme.sm),
-                      FutureBuilder<List<Account>>(
-                        future: accountsFuture,
-                        builder: (ctx, snap) {
-                          return KairoButton(
-                            text: "LOG",
-                            icon: Icons.add,
-                            isPrimary: true,
-                            onPressed: () => _showLogTransactionModal(context, snap.data ?? []),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Ingestion Control Strip (Observer status & CSV import)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl, vertical: KairoTheme.xs),
-                  child: Row(
-                    children: [
-                      // Observer Status Badge
-                      Expanded(
-                        child: InkWell(
-                          onTap: () async {
-                            if (Platform.isAndroid && !_isObserverGranted) {
-                              await AndroidNotificationAdapter.requestPermission();
-                              await _checkObserverStatus();
-                            } else {
-                              await _showObserverDiagnosticsModal(context);
-                            }
-                          },
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: KairoTheme.surfaceElevated,
-                              borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                              border: Border.all(
-                                color: _isObserverGranted ? KairoTheme.success.withValues(alpha: 0.3) : KairoTheme.border,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: _isCheckingObserver
-                                        ? KairoTheme.textMuted
-                                        : (_isObserverGranted ? KairoTheme.success : KairoTheme.warning),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _isCheckingObserver
-                                        ? "CHECKING OBSERVER..."
-                                        : (_isObserverGranted
-                                            ? "OBSERVER ACTIVE"
-                                            : "OBSERVER OFF (ENABLE)"),
-                                    style: TextStyle(
-                                      color: _isObserverGranted ? KairoTheme.success : KairoTheme.textMuted,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'monospace',
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: KairoTheme.sm),
-
-                      // CSV Import Button
-                      KairoButton(
-                        text: _isImporting ? "IMPORTING..." : "IMPORT CSV",
-                        icon: Icons.upload_file,
-                        isPrimary: false,
-                        onPressed: _isImporting ? null : _handleCsvImport,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Month Selector Strip
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl, vertical: KairoTheme.sm),
-                  child: availableMonthsAsync.when(
-                    data: (months) => _buildMonthSelector(selectedMonth, months),
-                    loading: () => const SizedBox(height: 38),
-                    error: (_, _) => const SizedBox(height: 38),
-                  ),
-                ),
-              ),
-
-              // Monthly Hero Summary Card
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl, vertical: KairoTheme.xs),
-                  child: summaryAsync.when(
-                    data: (summary) => _buildMonthlySummaryCard(summary, monthDisplayStr),
-                    loading: () => const KairoCard(
-                      child: SizedBox(
-                        height: 140,
-                        child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: KairoTheme.textMuted)),
-                      ),
-                    ),
-                    error: (e, _) => KairoCard(
-                      child: Text("Ledger error: $e", style: const TextStyle(color: KairoTheme.warning)),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Spending Categories Breakdown (if data exists)
-              SliverToBoxAdapter(
-                child: summaryAsync.when(
-                  data: (summary) {
-                    if (!summary.hasData || summary.categoryBreakdown.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return _buildCategoryBreakdownSection(summary);
-                  },
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, _) => const SizedBox.shrink(),
-                ),
-              ),
-
-              // On-Device Accounts Horizontal Strip
-              SliverToBoxAdapter(
-                child: FutureBuilder<List<Account>>(
-                  future: accountsFuture,
-                  builder: (ctx, snap) {
-                    final accounts = snap.data ?? [];
-                    if (accounts.isEmpty) return const SizedBox.shrink();
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const KairoSectionHeader(title: "ON-DEVICE LIQUIDITY"),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl),
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: accounts.map((acc) {
-                                return Container(
-                                  width: 145,
-                                  margin: const EdgeInsets.only(right: KairoTheme.sm),
-                                  child: KairoCard(
-                                    padding: const EdgeInsets.all(KairoTheme.md),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          acc.name.toUpperCase(),
-                                          style: const TextStyle(
-                                            color: KairoTheme.textMuted,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w800,
-                                            fontFamily: 'monospace',
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(height: KairoTheme.xs),
-                                        Text(
-                                          _currencyFormat.format(acc.currentBalance),
-                                          style: const TextStyle(
-                                            color: KairoTheme.textPrimary,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w900,
-                                            fontFamily: 'monospace',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-
-              // Transactions Stream Header
-              SliverToBoxAdapter(
-                child: KairoSectionHeader(title: "$monthDisplayStr TRANSACTIONS"),
-              ),
-
-              // Transactions List for Selected Month
-              summaryAsync.when(
-                data: (summary) {
-                  if (!summary.hasData || summary.events.isEmpty) {
-                    return const SliverToBoxAdapter(
-                      child: KairoEmptyState(
-                        title: "NO TRANSACTIONS OBSERVED",
-                        description: "Import bank statement CSV or connect notification listener to record transactions.",
-                      ),
-                    );
-                  }
-                  return SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final event = summary.events[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl, vertical: 3),
-                          child: _buildTransactionTile(event, accounts),
-                        );
-                      },
-                      childCount: summary.events.length,
-                    ),
-                  );
-                },
-                loading: () => const SliverToBoxAdapter(
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(KairoTheme.xl),
-                      child: CircularProgressIndicator(strokeWidth: 2, color: KairoTheme.textMuted),
-                    ),
-                  ),
-                ),
-                error: (err, _) => SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(KairoTheme.xl),
-                    child: Text("Error: $err", style: const TextStyle(color: KairoTheme.warning)),
-                  ),
-                ),
-              ),
-
-              // Bottom padding for dock
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              _box(_header(month)),
+              _box(_balance(accounts, data)),
+              if (_captureProblem != null)
+                _box(_captureNotice(_captureProblem!))
+              else if (contacts == false && (data?.events.any((e) => e.phone != null) ?? false))
+                _box(_contactsNotice()),
+              if (unread.isNotEmpty) _box(_unreadNotice(unread)),
+              if (accounts.isNotEmpty) ...[
+                _box(MoneyHeading('Accounts', action: 'Add', onAction: () => AccountSheet.show(context), top: 20)),
+                SliverToBoxAdapter(child: _AccountCards(accounts, data?.events ?? const [])),
+              ],
+              if (untagged.isNotEmpty) ...[
+                _box(MoneyHeading(untagged.length == 1 ? 'Needs a tag' : 'Need a tag (${untagged.length})')),
+                _box(_Untagged(untagged.take(3).toList(), styles: styles, contactsRead: contacts ?? false, onTag: _tag)),
+              ],
+              if (data != null)
+                _box(data.hasData ? _month(data, before, styles) : _empty(data))
+              else if (summary.hasError)
+                _box(Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text('Couldn’t load this month: ${summary.error}', style: Money.caption.copyWith(color: Money.problem)),
+                ))
+              else
+                _box(const SizedBox(height: 320, child: Center(child: CircularProgressIndicator(color: Money.muted)))),
+              if (data != null && data.categoryBreakdown.isNotEmpty) ...[
+                _box(MoneyHeading('Tags', action: 'Edit', onAction: _openTags)),
+                _box(CategoryList(
+                  data.categoryBreakdown,
+                  styles: styles,
+                  onOpen: (name) => _openList(TransactionFilter.month(month, tags: {name})),
+                )),
+              ],
+              if (data != null && data.events.isNotEmpty) ...[
+                _box(MoneyHeading('Latest', action: 'Search', onAction: _openList)),
+                SliverToBoxAdapter(child: _latest(data.events, accounts, styles, contacts ?? false)),
+              ],
+              const SliverToBoxAdapter(child: SizedBox(height: 176)), // Clears the dock and the add button
             ],
           ),
         ),
@@ -1332,369 +224,484 @@ class _FinancePageState extends ConsumerState<FinancePage> with WidgetsBindingOb
     );
   }
 
-  Widget _buildMonthSelector(DateTime current, List<DateTime> months) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: months.map((m) {
-          final isSelected = m.year == current.year && m.month == current.month;
-          final label = DateFormat('MMM yyyy').format(m).toUpperCase();
+  static Widget _box(Widget child) => SliverToBoxAdapter(
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child),
+      );
 
-          return Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: ChoiceChip(
-              label: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'monospace',
-                  color: isSelected ? Colors.black : KairoTheme.textMuted,
-                ),
-              ),
-              selected: isSelected,
-              selectedColor: KairoTheme.textPrimary,
-              backgroundColor: KairoTheme.surfaceElevated,
-              side: BorderSide(color: isSelected ? KairoTheme.textPrimary : KairoTheme.border),
-              onSelected: (_) {
-                ref.read(selectedMonthProvider.notifier).state = m;
-              },
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
+  Widget _header(DateTime month) {
+    final months = ref.watch(availableMonthsProvider).value ?? [month]; // Newest first
+    final now = DateTime.now();
+    final older = months.where((m) => m.isBefore(month)).firstOrNull;
+    final newer = months.where((m) => m.isAfter(month)).lastOrNull;
+    void go(DateTime m) => ref.read(selectedMonthProvider.notifier).state = m;
 
-  Widget _buildMonthlySummaryCard(MonthlyFinancialSummary summary, String monthStr) {
-    if (!summary.hasData) {
-      return KairoCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  monthStr,
-                  style: const TextStyle(
-                    color: KairoTheme.textMuted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'monospace',
-                  ),
+    final name = DateFormat(month.year == now.year ? 'MMMM' : 'MMM yyyy').format(month);
+    final picker = Container(
+                height: 52,
+                decoration: const ShapeDecoration(
+                  shape: StadiumBorder(side: BorderSide(color: Money.hairline, width: 2)),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: KairoTheme.surfaceElevated,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: KairoTheme.border),
-                  ),
-                  child: const Text(
-                    "NO DATA OBSERVED",
-                    style: TextStyle(
-                      color: KairoTheme.textMuted,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w800,
-                      fontFamily: 'monospace',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (months.length > 1)
+                      _arrow(Icons.chevron_left_rounded, 'Earlier month', older == null ? null : () => go(older))
+                    else
+                      const SizedBox(width: 20),
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(name, style: Money.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
                     ),
-                  ),
+                    if (months.length > 1)
+                      _arrow(Icons.chevron_right_rounded, 'Later month', newer == null ? null : () => go(newer))
+                    else
+                      const SizedBox(width: 20),
+                  ],
                 ),
+              );
+    final buttons = <Widget>[
+          RoundButton(Icons.insights_rounded, 'Trends', onPressed: _openTrends),
+          const SizedBox(width: 8),
+          PopupMenuButton<_MenuAction>(
+            tooltip: 'Import and settings',
+            enabled: !_importing,
+            onSelected: _onMenu,
+            color: Money.raised,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            itemBuilder: (_) => [
+              for (final (action, label) in const [
+                (_MenuAction.tags, 'Edit tags'),
+                (_MenuAction.sms, 'Import older SMS'),
+                (_MenuAction.statement, 'Import statement'),
+                (_MenuAction.capture, 'Automatic recording'),
+                (_MenuAction.account, 'Add account'),
+              ])
+                PopupMenuItem(value: action, child: Text(label, style: Money.button)),
+            ],
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(color: Money.raised, shape: BoxShape.circle),
+              child: Icon(Icons.more_horiz_rounded, size: 20, color: _importing ? Money.muted : Money.text),
+            ),
+          ),
+    ];
+    // The month needs the whole width once text gets large on a small phone.
+    final tight = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 300;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: tight
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [picker, const SizedBox(height: 8), Row(children: buttons)],
+            )
+          : Row(
+              children: [
+                Expanded(child: Align(alignment: Alignment.centerLeft, child: picker)),
+                const SizedBox(width: 8),
+                ...buttons,
               ],
             ),
-            const SizedBox(height: 12),
-            const Text(
-              "NO TRANSACTIONS RECORDED",
-              style: TextStyle(
-                color: KairoTheme.textMuted,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'monospace',
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              "No transactions observed for this month. K.A.I.R.O. does not fabricate zero totals when records are absent.",
-              style: TextStyle(color: KairoTheme.textFaint, fontSize: 11),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return KairoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                monthStr,
-                style: const TextStyle(
-                  color: KairoTheme.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'monospace',
-                ),
-              ),
-              Text(
-                "${summary.transactionCount} EVENTS",
-                style: const TextStyle(
-                  color: KairoTheme.textSecondary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: 'monospace',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Primary Metric: Actual Outflow (Consumption Spending Only)
-          const Text(
-            "ACTUAL CONSUMPTION SPENDING",
-            style: TextStyle(
-              color: KairoTheme.textMuted,
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-              fontFamily: 'monospace',
-            ),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              _currencyFormat.format(summary.totalOutflow),
-              style: const TextStyle(
-                color: KairoTheme.warning,
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'monospace',
-              ),
-            ),
-          ),
-          const KairoDivider(verticalMargin: KairoTheme.md),
-
-          // Secondary Financial Pillars (Inflow, Capital Allocation, Transfers)
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text("TOTAL INFLOW", style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.bold, fontFamily: 'monospace'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(_currencyFormat.format(summary.totalInflow), style: const TextStyle(color: KairoTheme.success, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text("CAPITAL (INVESTED)", style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.bold, fontFamily: 'monospace'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(_currencyFormat.format(summary.totalCapitalAllocation), style: const TextStyle(color: KairoTheme.observed, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text("TRANSFERS", style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontWeight: FontWeight.bold, fontFamily: 'monospace'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(_currencyFormat.format(summary.totalTransfers), style: const TextStyle(color: KairoTheme.inferred, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _buildCategoryBreakdownSection(MonthlyFinancialSummary summary) {
-    final sortedCategories = summary.categoryBreakdown.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+  void _openTags() => Navigator.push(context, SmoothPageRoute(page: const TagsPage()));
 
-    final totalOutflow = summary.totalOutflow > 0 ? summary.totalOutflow : 1.0;
+  void _openTrends() => Navigator.push(context, SmoothPageRoute(page: const TrendsPage()));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const KairoSectionHeader(title: "SPENDING BY CATEGORY"),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: KairoTheme.xl),
-          child: KairoCard(
-            padding: const EdgeInsets.all(KairoTheme.md),
-            child: Column(
-              children: sortedCategories.take(5).map((entry) {
-                final percent = ((entry.value / totalOutflow) * 100).clamp(0, 100).toInt();
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            entry.key.toUpperCase(),
-                            style: const TextStyle(
-                              color: KairoTheme.textPrimary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                          Text(
-                            "${_currencyFormat.format(entry.value)} ($percent%)",
-                            style: const TextStyle(
-                              color: KairoTheme.textSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: entry.value / totalOutflow,
-                          minHeight: 4,
-                          backgroundColor: KairoTheme.surfaceElevated,
-                          color: KairoTheme.recommended,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
+  Widget _arrow(IconData icon, String tooltip, VoidCallback? onPressed) => IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        icon: Icon(icon, size: 24),
+        color: Money.text,
+        disabledColor: Money.hairline,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      );
+
+  Future<void> _tag(FinancialEvent event, String category) async {
+    final count = await ref.read(categoryServiceProvider).tag(event.id, category);
+    _refresh();
+    if (mounted && count > 1) showMoneyMessage(context, 'Tagged $count payments to the same payee as $category');
+  }
+
+  Future<void> _editTransaction([FinancialEvent? event]) async {
+    final accounts = await ref.read(accountsProvider.future);
+    if (mounted) await TransactionSheet.show(context, event: event, accounts: accounts);
+  }
+
+  Widget _captureNotice(String problem) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: const BoxDecoration(gradient: Money.orange),
+            child: InkWell(
+              onTap: _needsSms ? _allowSms : _openCapture,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const Icon(Icons.sms_outlined, size: 24, color: Money.page),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(problem, style: Money.button.copyWith(color: Money.page))),
+                    const SizedBox(width: 8),
+                    Text(_needsSms ? 'Allow' : 'Fix', style: Money.body.copyWith(color: Money.page)),
+                    const Icon(Icons.chevron_right_rounded, color: Money.page),
+                  ],
+                ),
+              ),
             ),
+          ),
+        ),
+      );
+
+  Widget _unreadNotice(List<UnreadMessage> unread) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: MoneyCard(
+          padding: EdgeInsets.zero,
+          child: InkWell(
+            onTap: () => _teach(unread.first),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Icon(Icons.mark_unread_chat_alt_outlined, size: 24, color: Money.spent),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Is this a payment?', style: Money.button),
+                        Text(
+                          unread.length == 1
+                              ? 'A message from ${unread.first.sender} isn’t clear'
+                              : '${unread.length} messages aren’t clear, starting with ${unread.first.sender}',
+                          style: Money.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('Show', style: Money.body.copyWith(color: Money.received)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _contactsNotice() => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: MoneyCard(
+          padding: EdgeInsets.zero,
+          child: InkWell(
+            onTap: () => allowContacts(ref),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Icon(Icons.contacts_outlined, size: 24, color: Money.received),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('Show contact names instead of phone numbers', style: Money.button)),
+                  const SizedBox(width: 8),
+                  Text('Allow', style: Money.body.copyWith(color: Money.received)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _balance(List<Account> accounts, MonthlyFinancialSummary? data) {
+    final known = accounts.where(_isSpendable).where((a) => !_isUnset(a));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Available', style: Money.caption),
+              if (known.isEmpty)
+                Text('No balance yet', style: Money.title.copyWith(fontSize: 32))
+              else
+                BigAmount(known.fold(0, (s, a) => s + a.currentBalance), size: 48),
+            ],
+          ),
+        ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _flowCard('Income', Icons.south_west_rounded, data?.totalInflow, Money.green, FinancialEventType.inflow)),
+              const SizedBox(width: 12),
+              Expanded(child: _flowCard('Expenses', Icons.north_east_rounded, data?.totalOutflow, Money.white, FinancialEventType.outflow)),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _buildTransactionTile(FinancialEvent event, List<Account> accounts) {
-    Color typeColor = KairoTheme.warning;
-    String sign = "-";
-    IconData icon = Icons.arrow_outward;
-    String typeLabel = "OUTFLOW";
-
-    if (event.type == FinancialEventType.inflow) {
-      typeColor = KairoTheme.success;
-      sign = "+";
-      icon = Icons.arrow_downward;
-      typeLabel = "INFLOW";
-    } else if (event.type == FinancialEventType.investment) {
-      typeColor = KairoTheme.observed;
-      sign = "";
-      icon = Icons.trending_up;
-      typeLabel = "CAPITAL";
-    } else if (event.type == FinancialEventType.transfer) {
-      typeColor = KairoTheme.inferred;
-      sign = "";
-      icon = Icons.swap_horiz;
-      typeLabel = "TRANSFER";
-    }
-
-    final dateStr = DateFormat('MMM d, h:mm a').format(event.timestamp);
-
-    return KairoCard(
-      onTap: () => _showTransactionDetailsModal(context, event, accounts),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: typeColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
+  Widget _flowCard(String label, IconData icon, double? amount, Gradient gradient, FinancialEventType type) => Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(gradient: gradient),
+          child: InkWell(
+            onTap: () => _openList(TransactionFilter.month(ref.read(selectedMonthProvider), types: {type})),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon, size: 20, color: Money.page),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, style: Money.button.copyWith(color: Money.page)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(amount == null ? '' : Money.rupees(amount), style: Money.number(24, weight: 800, color: Money.page)),
+                  ),
+                ],
+              ),
             ),
-            child: Icon(icon, color: typeColor, size: 14),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+        ),
+      );
+
+  Widget _month(MonthlyFinancialSummary data, MonthlyFinancialSummary? before, CategoryStyles styles) {
+    final now = DateTime.now();
+    final current = MonthSpending(DateTime(data.year, data.month), data.events, now);
+    if (current.running.last <= 0) return const SizedBox.shrink();
+    final previous = before != null && before.events.any(isSpending)
+        ? MonthSpending(DateTime(before.year, before.month), before.events, now)
+        : null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: MonthDial(spending: current, events: data.events, styles: styles, note: _comparison(current, previous)),
+    );
+  }
+
+  String _comparison(MonthSpending current, MonthSpending? previous) {
+    if (previous == null) return current.lastDay < current.daily.length ? 'so far' : 'in all';
+    final isCurrent = current.lastDay < current.daily.length;
+    final gap = current.runningOn(current.lastDay) - (isCurrent ? previous.runningOn(current.lastDay) : previous.running.last);
+    final name = DateFormat('MMMM').format(previous.month);
+    if (gap.abs() < 1) return 'the same as $name';
+    return '${Money.rupees(gap.abs())} ${gap < 0 ? 'less' : 'more'} than $name${isCurrent ? ' by now' : ''}';
+  }
+
+  Widget _empty(MonthlyFinancialSummary data) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Nothing recorded in ${DateFormat('MMMM').format(DateTime(data.year, data.month))}', style: Money.heading),
+            const SizedBox(height: 4),
+            Text('Import your bank SMS to fill in the past few months, or add a transaction yourself.', style: Money.caption),
+            const SizedBox(height: 16),
+            MoneyButton('Import bank SMS', icon: Icons.sms_outlined, onPressed: () => _onMenu(_MenuAction.sms)),
+          ],
+        ),
+      );
+
+  /// Only the newest few. Everything else is behind search and filters.
+  Widget _latest(List<FinancialEvent> events, List<Account> accounts, CategoryStyles styles, bool contactsRead) {
+    final byId = {for (final a in accounts) a.id: a};
+    return Column(
+      children: [
+        for (final e in events.take(5))
+          TransactionCard(
+            e,
+            style: styles.of(e.category),
+            account: byId[e.sourceAccountId],
+            contactsRead: contactsRead,
+            showDate: true,
+            onTap: () => _editTransaction(e),
+          ),
+        if (events.length > 5)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: MoneyButton('Search all ${events.length} this month', icon: Icons.search_rounded, primary: false, onPressed: () => _openList()),
+          ),
+      ],
+    );
+  }
+
+  void _openList([TransactionFilter? filter]) {
+    final month = ref.read(selectedMonthProvider);
+    Navigator.push(context, SmoothPageRoute(page: TransactionsPage(filter ?? TransactionFilter.month(month))));
+  }
+
+  Future<void> _teach(UnreadMessage message) async {
+    await Navigator.push(context, SmoothPageRoute(page: TeachPage(title: message.title, body: message.body)));
+    _refresh();
+  }
+}
+
+/// Without a starting figure, spending alone would show as a debt that isn't real.
+bool _isUnset(Account a) =>
+    a.statedBalanceAt == null && a.currentBalance <= 0 && (a.type != AccountType.creditCard || a.currentBalance == 0);
+
+bool _isSpendable(Account a) =>
+    a.type == AccountType.bankSavings || a.type == AccountType.cash || a.type == AccountType.upiLite;
+
+/// Each account as a block of its own colour, with this month's money in and out underneath.
+class _AccountCards extends StatelessWidget {
+  final List<Account> accounts;
+  final List<FinancialEvent> events;
+  const _AccountCards(this.accounts, this.events);
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, a) in accounts.indexed) ...[if (i > 0) const SizedBox(width: 12), _card(context, a)],
+          ],
+        ),
+      );
+
+  Widget _card(BuildContext context, Account a) {
+    final color = accountColor(a);
+    final ink = inkOn(color);
+    final owed = a.type == AccountType.creditCard && a.currentBalance < 0;
+    final wallet = a.type == AccountType.cash || a.type == AccountType.upiLite;
+    var income = 0.0, spent = 0.0;
+    for (final e in events) {
+      final effect = AccountBalanceService.effectOn(a.id, e);
+      effect > 0 ? income += effect : spent -= effect;
+    }
+    final details = [
+      if (a.accountLast4 != null) '•• ${a.accountLast4}',
+      if (a.statedBalanceAt != null) DateFormat('d MMM').format(a.statedBalanceAt!),
+    ];
+    return SizedBox(
+      width: 272,
+      child: Material(
+        color: Money.page,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Money.raised, width: 2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => wallet ? CountSheet.show(context, a) : AccountSheet.show(context, account: a),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Ink(
+                color: color,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        event.merchantOrEntity.isNotEmpty ? event.merchantOrEntity : event.category,
-                        style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Row(
+                      children: [
+                        Icon(accountIcon(a), size: 24, color: ink),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(a.name, style: Money.body.copyWith(color: ink), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        if (details.isNotEmpty) Text(details.first, style: Money.number(14, color: ink)),
+                      ],
                     ),
-                    if (event.source != 'manual')
-                      Container(
-                        margin: const EdgeInsets.only(left: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: KairoTheme.surfaceElevated,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                        child: Text(
-                          event.source.toUpperCase(),
-                          style: const TextStyle(color: KairoTheme.textMuted, fontSize: 7, fontFamily: 'monospace'),
-                        ),
-                      ),
+                    const SizedBox(height: 12),
+                    if (_isUnset(a))
+                      Text('Set balance', style: Money.title.copyWith(color: ink))
+                    else
+                      BigAmount(owed ? -a.currentBalance : a.currentBalance, size: 30, color: ink),
+                    const SizedBox(height: 4),
+                    Text(
+                      owed ? 'Owed' : (a.statedBalanceAt == null ? 'Not confirmed' : 'Confirmed ${details.last}'),
+                      style: Money.meta.copyWith(color: ink),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  "$typeLabel • ${event.category.toUpperCase()} • $dateStr",
-                  style: const TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontFamily: 'monospace'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                "$sign${_currencyFormat.format(event.amount)}",
-                style: TextStyle(
-                  color: typeColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'monospace',
-                ),
               ),
-              const SizedBox(height: 2),
-              const Text(
-                "TAP TO EDIT",
-                style: TextStyle(color: KairoTheme.textFaint, fontSize: 7, fontFamily: 'monospace'),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(children: [_flow('In this month', income), _flow('Out this month', spent)]),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _flow(String label, double amount) => Expanded(
+        child: Column(
+          children: [
+            Text(label, style: Money.meta, textAlign: TextAlign.center),
+            const SizedBox(height: 4),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(Money.rupees(amount), style: Money.number(16))),
+          ],
+        ),
+      );
 }
+
+/// Payments the app couldn't categorise. One tap tags it and remembers the payee.
+class _Untagged extends StatelessWidget {
+  final List<FinancialEvent> events;
+  final CategoryStyles styles;
+  final bool contactsRead;
+  final void Function(FinancialEvent event, String category) onTag;
+  const _Untagged(this.events, {required this.styles, required this.contactsRead, required this.onTag});
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          for (final e in events)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: MoneyCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(e.payeeName, style: Money.body, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        const SizedBox(width: 12),
+                        Text(Money.rupees(e.amount), style: Money.number(18)),
+                      ],
+                    ),
+                    ContactLine(e, contactsRead: contactsRead),
+                    Text(DateFormat('d MMM, h:mm a').format(e.timestamp), style: Money.meta),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final name in styles.names.take(5))
+                          MoneyPill(name, styles.of(name).iconData, color: styles.of(name).color, onTap: () => onTag(e, name)),
+                        MoneyPill('More', Icons.more_horiz_rounded, onTap: () async {
+                          final name = await TagPicker.show(context, title: 'Tag ${e.payeeName}');
+                          if (name != null) onTag(e, name);
+                        }),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+}
+

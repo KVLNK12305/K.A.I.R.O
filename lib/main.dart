@@ -1,38 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:isar_community/isar.dart';
 import 'Nav/splash_screen.dart';
 import 'core/theme/app_theme.dart';
-import 'core/models/task.dart';
-import 'core/models/daily_metric.dart';
-import 'core/models/clothing_item.dart';
-import 'core/models/brutalist_review.dart';
-import 'core/models/psychosomatic_scan.dart';
-import 'core/models/liar_goal.dart';
-import 'core/models/crucible_state.dart';
-import 'core/models/user_profile.dart';
-import 'core/models/memory_edge.dart';
-import 'core/models/book.dart';
-import 'core/models/idea.dart';
-import 'core/models/project.dart';
-import 'core/models/gita_shloka.dart';
-import 'core/models/decision_log.dart';
-import 'core/models/weekly_autopsy.dart';
-import 'core/models/focus_session.dart';
-import 'core/models/sleep_log.dart';
-import 'core/models/commitment.dart';
-import 'core/models/daily_plan.dart';
-import 'core/models/financial_event.dart';
-import 'core/models/raw_financial_transaction.dart';
-import 'core/models/account.dart';
-import 'core/models/report.dart';
-import 'core/models/weekly_roulette.dart';
-import 'core/models/core_observation.dart';
-import 'core/models/workout_session.dart';
-import 'core/models/need.dart';
-import 'core/models/architecture_artifact.dart';
-import 'core/models/architecture_drift.dart';
+import 'core/services/kairo_isar.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/google_api_service.dart';
 import 'core/services/alarm_service.dart';
@@ -52,52 +23,15 @@ Future<void> main() async {
   // 1. Ensure Flutter engine bindings are ready before doing async native disk tasks
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 2. Find a safe, secure folder on your phone to save the database file
-  final dir = await getApplicationDocumentsDirectory();
+  // 2. Open the database (schemas are listed in kairo_isar.dart)
+  isar = await openKairoIsar();
 
-  // 3. Open the database — includes V2 schemas and legacy schemas for clean migration
-  isar = await Isar.open([
-    // V2 Core Schemas
-    CommitmentSchema,
-    DailyPlanSchema,
-    FinancialEventSchema,
-    RawFinancialTransactionSchema,
-    AccountSchema,
-    ReportSchema,
-    WeeklyRouletteSchema,
-    CoreObservationSchema,
-    WorkoutSessionSchema,
-    NeedSchema,
-    ArchitectureArtifactSchema,
-    ArchitectureDriftSchema,
-
-    // Legacy schemas preserved for non-breaking migration
-    TaskSchema,
-    DailyMetricSchema,
-    ClothingItemSchema,
-    BrutalistReviewSchema,
-    PsychosomaticScanSchema,
-    LiarGoalSchema,
-    CrucibleStateSchema,
-    UserProfileSchema,
-    MemoryEdgeSchema,
-    BookSchema,
-    IdeaSchema,
-    ProjectSchema,
-    GitaShlokaSchema,
-    DecisionLogSchema,
-    WeeklyAutopsySchema,
-    FocusSessionSchema,
-    SleepLogSchema,
-  ], directory: dir.path);
-
-
-  // 4. Sync home screen widgets
+  // 3. Sync home screen widgets
   HomeWidgetSyncService.syncAllWidgets().catchError((e) {
     debugPrint("Notice: Initial widget sync error: $e");
   });
 
-  // 5. Ingest pending payment notifications and migrate legacy kairo_node files if present
+  // 4. Ingest pending payment notifications and migrate legacy kairo_node files if present
   final financeLedger = FinancialLedgerService(isar);
   financeLedger.migrateKairoNodeIfPresent().then((_) {}).catchError((e) {
     debugPrint("Notice: Kairo node expense migration warning: $e");
@@ -116,7 +50,7 @@ Future<void> main() async {
     ),
   ));
 
-  // 6. After first frame: may show permission prompts, so it must never block startup
+  // 5. After first frame: may show permission prompts, so it must never block startup
   await _initNotifications();
 }
 

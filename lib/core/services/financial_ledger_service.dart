@@ -1,15 +1,65 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:isar_community/isar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/message_format.dart';
+import '../models/raw_financial_transaction.dart';
 import '../models/financial_event.dart';
 import '../models/account.dart';
+import '../models/vpa_rule.dart';
 import '../../main.dart';
 import '../providers/current_day_provider.dart';
+import 'finance/account_balance_service.dart';
+import 'finance/category_service.dart';
+import 'finance/contact_service.dart';
+import 'finance/message_format_service.dart';
+import 'finance/payment_notification_parser.dart';
 import 'finance/payment_ingestion_adapter.dart';
 import 'finance/payment_resolution_engine.dart';
 import 'finance/csv_payment_adapter.dart';
 import 'finance/android_notification_adapter.dart';
 import 'finance/kairo_node_migrator.dart';
+import 'finance/finance_analytics_service.dart';
+
+class CashReconciliationDelta {
+  final double delta;
+  final FinancialEventType eventType;
+  final double absoluteAdjustment;
+
+  const CashReconciliationDelta({
+    required this.delta,
+    required this.eventType,
+    required this.absoluteAdjustment,
+  });
+
+  bool get isBalanced => absoluteAdjustment < 0.005;
+}
+
+class SmsSyncReport {
+  final bool permissionGranted;
+  final int daysBack;
+  final int scannedMessages;
+  final int matchedFinancialSms;
+  final int newEventsAdded;
+  final int duplicatesMerged;
+  final int ignored;
+  final DateTime? oldestTimestamp;
+  final DateTime? newestTimestamp;
+  final String? errorMessage;
+
+  const SmsSyncReport({
+    required this.permissionGranted,
+    required this.daysBack,
+    required this.scannedMessages,
+    required this.matchedFinancialSms,
+    required this.newEventsAdded,
+    required this.duplicatesMerged,
+    required this.ignored,
+    this.oldestTimestamp,
+    this.newestTimestamp,
+    this.errorMessage,
+  });
+}
 
 class FinancialOverview {
   final double todayBurn;
@@ -98,6 +148,13 @@ class FinancialLedgerService {
         );
         await isar.accounts.put(
           Account()
+            ..name = 'UPI Lite Wallet'
+            ..type = AccountType.upiLite
+            ..currentBalance = 0.0
+            ..institution = 'UPI Lite',
+        );
+        await isar.accounts.put(
+          Account()
             ..name = 'Investment Broker / Folio'
             ..type = AccountType.investmentBroker
             ..currentBalance = 0.0
@@ -155,6 +212,7 @@ class FinancialLedgerService {
           await isar.accounts.put(dest);
         }
       }
+      await AccountBalanceService.refresh(isar);
     });
 
     return event;
@@ -173,6 +231,7 @@ class FinancialLedgerService {
   }) async {
     final event = await isar.financialEvents.get(eventId);
     if (event == null) return;
+    final retagged = category != null && category != event.category;
 
     await isar.writeTxn(() async {
       // 1. Revert previous account balance adjustments if amount or type or account changed
@@ -213,17 +272,35 @@ class FinancialLedgerService {
         }
       }
 
+      // The receiving side of a transfer follows too
+      bool lands(FinancialEventType t) => t == FinancialEventType.transfer || t == FinancialEventType.investment;
+      final dest = event.destinationAccountId == null ? null : await isar.accounts.get(event.destinationAccountId!);
+      if (dest != null) {
+        if (lands(prevType)) dest.currentBalance -= prevAmount;
+        if (lands(newType)) dest.currentBalance += newAmount;
+        await isar.accounts.put(dest);
+      }
+
       // 3. Update the event fields
       if (amount != null) event.amount = amount;
       if (type != null) event.type = type;
+      if (newType != prevType && newType != FinancialEventType.transfer) event.isSelfTransfer = false;
       if (category != null) event.category = category;
-      if (merchantOrEntity != null) event.merchantOrEntity = merchantOrEntity;
+      if (retagged) event.needsReview = false;
+      if (merchantOrEntity != null && merchantOrEntity != event.merchantOrEntity) {
+        event.merchantOrEntity = merchantOrEntity;
+        event.payeeEdited = merchantOrEntity.isNotEmpty;
+      }
       if (sourceAccountId != null) event.sourceAccountId = sourceAccountId;
       if (notes != null) event.notes = notes;
       if (timestamp != null) event.timestamp = timestamp;
 
       await isar.financialEvents.put(event);
+      await AccountBalanceService.refresh(isar);
     });
+    if (retagged && event.type == FinancialEventType.outflow) {
+      await CategoryService(isar).tag(event.id, category);
+    }
   }
 
   /// Deletes a financial event and safely reverts any account balance adjustments.
@@ -259,6 +336,7 @@ class FinancialLedgerService {
 
       // Delete the event
       await isar.financialEvents.delete(eventId);
+      await AccountBalanceService.refresh(isar);
     });
   }
 
@@ -288,6 +366,10 @@ class FinancialLedgerService {
     final categoryMap = <String, double>{};
 
     for (final e in monthEvents) {
+      if (e.isSelfTransfer) {
+        totalTransfers += e.amount;
+        continue;
+      }
       switch (e.type) {
         case FinancialEventType.outflow:
           totalOutflow += e.amount;
@@ -357,6 +439,7 @@ class FinancialLedgerService {
     double monthInvested = 0.0;
 
     for (final e in allEvents) {
+      if (e.isSelfTransfer) continue;
       if (e.type == FinancialEventType.outflow) {
         if (!e.timestamp.isBefore(todayStart)) {
           todayBurn += e.amount;
@@ -377,7 +460,9 @@ class FinancialLedgerService {
     final accounts = await isar.accounts.where().findAll();
     double totalCash = 0.0;
     for (final a in accounts) {
-      if (a.type == AccountType.bankSavings || a.type == AccountType.cash) {
+      if (a.type == AccountType.bankSavings ||
+          a.type == AccountType.cash ||
+          a.type == AccountType.upiLite) {
         totalCash += a.currentBalance;
       }
     }
@@ -400,6 +485,232 @@ class FinancialLedgerService {
     return await isar.accounts.where().findAll();
   }
 
+  /// Pure computation helper for pocket cash reconciliation.
+  static CashReconciliationDelta computeCashReconciliationDelta(
+    double recordedBalance,
+    double actualBalance,
+  ) {
+    final delta = actualBalance - recordedBalance;
+    return CashReconciliationDelta(
+      delta: delta,
+      eventType: delta < 0 ? FinancialEventType.outflow : FinancialEventType.inflow,
+      absoluteAdjustment: delta.abs(),
+    );
+  }
+
+  /// Returns the single physical Cash Wallet account, creating it if missing.
+  Future<Account> getOrCreateCashWallet() async {
+    await seedDefaultAccountsIfEmpty();
+    final existing = await isar.accounts
+        .filter()
+        .typeEqualTo(AccountType.cash)
+        .findFirst();
+    if (existing != null) return existing;
+
+    final created = Account()
+      ..name = 'Cash / Physical Wallet'
+      ..type = AccountType.cash
+      ..currentBalance = 0.0
+      ..institution = 'Cash'
+      ..lastReconciled = DateTime.now();
+    await isar.writeTxn(() async {
+      await isar.accounts.put(created);
+    });
+    return created;
+  }
+
+  /// 2-tap Quick Cash Flow outflow deducting directly from the physical cash wallet.
+  Future<FinancialEvent> logQuickCashSpend({
+    required double amount,
+    required String tagId,
+    required String emoji,
+    String note = '',
+  }) async {
+    final wallet = await getOrCreateCashWallet();
+    final cleanNote = note.trim();
+    final event = FinancialEvent()
+      ..amount = amount
+      ..type = FinancialEventType.outflow
+      ..category = tagId
+      ..emoji = emoji
+      ..merchantOrEntity = cleanNote.isNotEmpty ? cleanNote : '$emoji $tagId (Cash)'
+      ..vpaOrMerchant = cleanNote.isNotEmpty ? cleanNote : tagId
+      ..sourceAccountId = wallet.id
+      ..notes = cleanNote
+      ..timestamp = DateTime.now()
+      ..source = 'cash'
+      ..confidence = 'observed'
+      ..needsReview = false
+      ..isSelfTransfer = false;
+
+    await isar.writeTxn(() async {
+      await isar.financialEvents.put(event);
+      wallet.currentBalance -= amount;
+      wallet.lastReconciled = DateTime.now();
+      await isar.accounts.put(wallet);
+    });
+
+    return event;
+  }
+
+  /// One-step pocket cash reconciliation adjusting cash wallet to actual counted balance.
+  Future<FinancialEvent?> reconcileCashBalance({
+    required double actualBalance,
+    String note = 'Pocket cash reconciliation',
+  }) async {
+    final wallet = await getOrCreateCashWallet();
+    final recorded = wallet.currentBalance;
+    final result = computeCashReconciliationDelta(recorded, actualBalance);
+    final now = DateTime.now();
+
+    if (result.isBalanced) {
+      await isar.writeTxn(() async {
+        wallet.currentBalance = actualBalance;
+        wallet.lastReconciled = now;
+        await isar.accounts.put(wallet);
+      });
+      return null;
+    }
+
+    final event = FinancialEvent()
+      ..amount = result.absoluteAdjustment
+      ..type = result.eventType
+      ..category = result.delta < 0 ? 'Cash Adjustment' : 'Cash In'
+      ..emoji = '🪙'
+      ..merchantOrEntity = 'Pocket Cash Reconciliation'
+      ..vpaOrMerchant = 'cash_reconcile'
+      ..sourceAccountId = wallet.id
+      ..notes =
+          '$note (₹${recorded.toStringAsFixed(0)} → ₹${actualBalance.toStringAsFixed(0)})'
+      ..timestamp = now
+      ..source = 'cash'
+      ..confidence = 'observed'
+      ..needsReview = false
+      ..isSelfTransfer = false;
+
+    await isar.writeTxn(() async {
+      await isar.financialEvents.put(event);
+      wallet.currentBalance = actualBalance;
+      wallet.lastReconciled = now;
+      await isar.accounts.put(wallet);
+    });
+
+    return event;
+  }
+
+  /// Returns the virtual UPI Lite Wallet account, creating it if missing.
+  Future<Account> getOrCreateUpiLiteWallet() async {
+    await seedDefaultAccountsIfEmpty();
+    final existing = await isar.accounts
+        .filter()
+        .typeEqualTo(AccountType.upiLite)
+        .findFirst();
+    if (existing != null) return existing;
+
+    final created = Account()
+      ..name = 'UPI Lite Wallet'
+      ..type = AccountType.upiLite
+      ..currentBalance = 0.0
+      ..institution = 'UPI Lite'
+      ..lastReconciled = DateTime.now();
+    await isar.writeTxn(() async {
+      await isar.accounts.put(created);
+    });
+    return created;
+  }
+
+  /// One-step UPI Lite wallet reconciliation so uncaptured small-ticket spends do not disappear.
+  Future<FinancialEvent?> reconcileUpiLiteBalance({
+    required double actualBalance,
+    String note = 'UPI Lite balance reconciliation',
+  }) async {
+    final wallet = await getOrCreateUpiLiteWallet();
+    final recorded = wallet.currentBalance;
+    final result = computeCashReconciliationDelta(recorded, actualBalance);
+    final now = DateTime.now();
+
+    if (result.isBalanced) {
+      await isar.writeTxn(() async {
+        wallet.currentBalance = actualBalance;
+        wallet.lastReconciled = now;
+        await isar.accounts.put(wallet);
+      });
+      return null;
+    }
+
+    final event = FinancialEvent()
+      ..amount = result.absoluteAdjustment
+      ..type = result.eventType
+      ..category = result.delta < 0 ? 'UPI Lite Adjustment' : 'UPI Lite Top-Up'
+      ..emoji = '⚡'
+      ..merchantOrEntity = 'UPI Lite Reconciliation'
+      ..vpaOrMerchant = 'upilite_reconcile'
+      ..sourceAccountId = wallet.id
+      ..notes =
+          '$note (₹${recorded.toStringAsFixed(0)} → ₹${actualBalance.toStringAsFixed(0)})'
+      ..timestamp = now
+      ..source = 'UPI_LITE'
+      ..confidence = 'observed'
+      ..needsReview = false
+      ..isSelfTransfer = false;
+
+    await isar.writeTxn(() async {
+      await isar.financialEvents.put(event);
+      wallet.currentBalance = actualBalance;
+      wallet.lastReconciled = now;
+      await isar.accounts.put(wallet);
+    });
+
+    return event;
+  }
+
+  /// Unknown transactions flagged during Stage-3 ingestion awaiting user emoji/tag confirmation.
+  Future<List<FinancialEvent>> getNeedsReviewEvents({int limit = 20}) async {
+    return await isar.financialEvents
+        .filter()
+        .needsReviewEqualTo(true)
+        .sortByTimestampDesc()
+        .limit(limit)
+        .findAll();
+  }
+
+  /// Creates or updates an own account (used for self-transfer detection & balances).
+  Future<Account> saveOwnAccount({
+    int? id,
+    required String name,
+    required AccountType type,
+    required String institution,
+    String? accountLast4,
+    String? vpa,
+    double? currentBalance,
+    int? colorValue,
+  }) async {
+    final existing = id != null ? await isar.accounts.get(id) : null;
+    final acc = existing ?? Account();
+    final cleanLast4 = accountLast4?.trim() ?? '';
+    final cleanVpa = vpa?.trim().toLowerCase() ?? '';
+
+    acc.colorValue = colorValue ?? acc.colorValue;
+    acc.name = name.trim();
+    acc.type = type;
+    acc.institution = institution.trim();
+    acc.accountLast4 = cleanLast4.isEmpty ? null : cleanLast4;
+    acc.vpa = cleanVpa.isEmpty ? null : cleanVpa;
+    if (currentBalance != null && (existing == null || currentBalance != existing.currentBalance)) {
+      acc
+        ..currentBalance = currentBalance
+        ..statedBalance = currentBalance
+        ..statedBalanceAt = DateTime.now();
+    }
+
+    await isar.writeTxn(() async {
+      await isar.accounts.put(acc);
+      await AccountBalanceService.linkEarlierPayments(isar, acc);
+      await AccountBalanceService.refresh(isar);
+    });
+    return (await isar.accounts.get(acc.id))!;
+  }
+
   Future<bool> hasAnyTransactions() async {
     final count = await isar.financialEvents.count();
     return count > 0;
@@ -415,11 +726,201 @@ class FinancialLedgerService {
     return await adapter.ingest();
   }
 
-  Future<IngestionResult> syncAndroidNotifications() async {
+  Future<IngestionResult> syncAndroidNotifications({
+    bool suppressReviewNotifications = false,
+  }) async {
     final adapter = AndroidNotificationAdapter(
       resolutionEngine: resolutionEngine,
     );
-    return await adapter.ingest();
+    final result = await adapter.ingest(suppressReviewNotifications: suppressReviewNotifications);
+    // Names are a nicety; never let them get in the way of recording a payment.
+    await ContactService(isar).sync().catchError((_) => 0);
+    return result;
+  }
+
+  /// Scrapes local Android SMS inbox across [daysBack] days (default 180 = 6 months),
+  /// runs parser + 2-tier deduplication + 3-stage auto-tagger, and suppresses notification
+  /// floods so older unknown items land quietly in the in-app NEEDS TAG queue.
+  Future<SmsSyncReport> syncMobileSmsHistory({int daysBack = 180}) async {
+    final scan = await AndroidNotificationAdapter.scanSmsInbox(daysBack: daysBack);
+    if (!scan.permissionGranted) {
+      return SmsSyncReport(
+        permissionGranted: false,
+        daysBack: daysBack,
+        scannedMessages: 0,
+        matchedFinancialSms: 0,
+        newEventsAdded: 0,
+        duplicatesMerged: 0,
+        ignored: 0,
+      );
+    }
+
+    final ingestion = await syncAndroidNotifications(suppressReviewNotifications: true);
+    return SmsSyncReport(
+      permissionGranted: true,
+      daysBack: scan.daysBack,
+      scannedMessages: scan.scanned,
+      matchedFinancialSms: scan.matched,
+      newEventsAdded: ingestion.resolvedEventsCreated,
+      duplicatesMerged: ingestion.duplicatesSkipped,
+      ignored: ingestion.ignoredOrFailed,
+      oldestTimestamp: scan.oldestTimestamp,
+      newestTimestamp: scan.newestTimestamp,
+      errorMessage: scan.errorMessage,
+    );
+  }
+
+  /// Raise when the reader improves, so messages it skipped before get another look.
+  static const _readerVersion = 3;
+  static const _readerVersionKey = 'kairo_sms_reader_version';
+
+  /// Catches up on bank SMS since the last look: six months the first time, then only what's new.
+  Future<void> syncNewSms() async {
+    final status = await AndroidNotificationAdapter.getDiagnostics();
+    if (!status.isSmsGranted) {
+      await syncAndroidNotifications();
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final last = prefs.getInt(_readerVersionKey) == _readerVersion ? status.lastSmsSyncTime : null;
+    if (last == null) await rereadSaved();
+    final days = last == null ? 180 : DateTime.now().difference(last).inDays + 1;
+    final report = await syncMobileSmsHistory(daysBack: days);
+    if (report.permissionGranted && report.errorMessage == null) await prefs.setInt(_readerVersionKey, _readerVersion);
+  }
+
+  /// Reads saved bank SMS again with today's reader and repairs payments it now reads differently.
+  /// Payments the user deleted stay deleted, and names, tags and types they chose are kept.
+  Future<int> rereadSaved() async {
+    final formats = await MessageFormatService(isar).formats();
+    final parser = PaymentNotificationParser();
+    final again = <RawFinancialTransaction>[];
+    final before = <String, FinancialEvent>{};
+    var repaired = 0;
+    final raws = await isar.rawFinancialTransactions.filter().sourceEqualTo('SMS').sortByTimestamp().findAll();
+    for (final raw in raws) {
+      final event = raw.resolvedFinancialEventId == null ? null : await isar.financialEvents.get(raw.resolvedFinancialEventId!);
+      if (event == null) continue;
+      final parsed = AndroidNotificationAdapter.readMessage(parser, formats, raw.rawTitle, raw.rawBody, raw.timestamp).parsed;
+      if (parsed == null || parsed.status == ParsedPaymentStatus.failed || parsed.amount <= 0) continue;
+      final fresh = AndroidNotificationAdapter.rawFrom(parsed, 'SMS', raw.rawTitle, raw.rawBody, raw.timestamp)
+        ..rawPayload = raw.rawPayload;
+
+      if (event.rawHash != raw.rawHash) {
+        // Folded into another payment. Have the current rules decide whether that was right.
+        await isar.writeTxn(() => isar.rawFinancialTransactions.delete(raw.id));
+        again.add(fresh);
+        continue;
+      }
+
+      final readAs = raw.direction == 'CREDIT' ? FinancialEventType.inflow : FinancialEventType.outflow;
+      final wrongWay = fresh.direction != raw.direction &&
+          (event.type == readAs || event.type == FinancialEventType.investment || event.type == FinancialEventType.transfer);
+      final notATransfer = raw.direction == 'CREDIT' && event.isSelfTransfer && event.destinationAccountId == null;
+      if (wrongWay || notATransfer || (fresh.amount != raw.amount && event.amount == raw.amount)) {
+        await deleteTransaction(event.id);
+        await isar.writeTxn(() => isar.rawFinancialTransactions.delete(raw.id));
+        again.add(fresh);
+        before[fresh.rawHash] = event;
+        repaired++;
+        continue;
+      }
+
+      final renamed = fresh.rawMerchant != raw.rawMerchant && !event.payeeEdited && !event.isSelfTransfer && !raw.isAtmWithdrawal;
+      if (!renamed && fresh.referenceNumber == raw.referenceNumber && fresh.utrRrn == raw.utrRrn && fresh.vpa == raw.vpa) continue;
+      event
+        ..referenceNumber = fresh.referenceNumber ?? fresh.utrRrn
+        ..utrRrn = fresh.utrRrn;
+      if (renamed) {
+        event
+          ..merchantOrEntity = fresh.rawMerchant
+          ..vpaOrMerchant = fresh.vpa.isNotEmpty ? fresh.vpa : fresh.rawMerchant;
+      }
+      raw
+        ..referenceNumber = fresh.referenceNumber
+        ..utrRrn = fresh.utrRrn
+        ..rawMerchant = fresh.rawMerchant
+        ..vpa = fresh.vpa;
+      await isar.writeTxn(() async {
+        await isar.financialEvents.put(event);
+        await isar.rawFinancialTransactions.put(raw);
+      });
+      repaired++;
+    }
+    await resolutionEngine.resolveBatch(again, sourceName: 'SMS');
+    for (final MapEntry(key: hash, value: old) in before.entries) {
+      final fresh = await isar.financialEvents.filter().rawHashEqualTo(hash).findFirst();
+      if (fresh == null) continue;
+      if (old.payeeEdited) {
+        fresh
+          ..merchantOrEntity = old.merchantOrEntity
+          ..payeeEdited = true;
+      }
+      if (fresh.type == old.type && !old.needsReview) {
+        fresh
+          ..category = old.category
+          ..needsReview = false;
+      }
+      await isar.writeTxn(() => isar.financialEvents.put(fresh));
+    }
+    return repaired;
+  }
+
+  /// Learns how to read a kind of message, then reads every waiting one like it.
+  /// Returns how many messages that settled.
+  Future<int> teach(String title, String body, MessageLesson lesson) async {
+    final messages = MessageFormatService(isar);
+    await isar.writeTxn(() => isar.messageFormats.put(MessageFormatService.learn(title, body, lesson)));
+    final formats = await messages.formats();
+    final parser = PaymentNotificationParser();
+    final settled = <Id>[];
+    final raws = <RawFinancialTransaction>[];
+    for (final m in await messages.unread()) {
+      final reading = AndroidNotificationAdapter.readMessage(parser, formats, m.title, m.body, m.timestamp);
+      if (reading.askUser) continue;
+      settled.add(m.id);
+      final parsed = reading.parsed;
+      if (parsed != null) raws.add(AndroidNotificationAdapter.rawFrom(parsed, 'SMS', m.title, m.body, m.timestamp));
+    }
+    await resolutionEngine.resolveBatch(raws, sourceName: 'SMS');
+    await isar.writeTxn(() => isar.unreadMessages.deleteAll(settled));
+    await ContactService(isar).sync().catchError((_) => 0);
+    return settled.length;
+  }
+
+  /// The original SMS behind a payment, if it came from one.
+  Future<RawFinancialTransaction?> messageBehind(int eventId) =>
+      isar.rawFinancialTransactions.filter().sourceEqualTo('SMS').resolvedFinancialEventIdEqualTo(eventId).findFirst();
+
+  /// Reads a payment's message again the way the user explains it. The user's tag is kept.
+  Future<void> correctReading(int eventId, MessageLesson lesson) async {
+    final raw = await messageBehind(eventId);
+    final old = await isar.financialEvents.get(eventId);
+    if (raw == null || old == null) return;
+    await deleteTransaction(eventId);
+    await isar.writeTxn(() => isar.rawFinancialTransactions.delete(raw.id));
+    await MessageFormatService(isar).saveUnread([MessageFormatService.unreadFrom(raw.rawTitle, raw.rawBody, raw.timestamp)]);
+    await teach(raw.rawTitle, raw.rawBody, lesson);
+    if (lesson.ignore || old.needsReview) return;
+    final fresh = await isar.financialEvents.filter().rawHashEqualTo(raw.rawHash).findFirst();
+    if (fresh != null && fresh.type == old.type) {
+      await isar.writeTxn(() => isar.financialEvents.put(fresh
+        ..category = old.category
+        ..needsReview = false));
+    }
+  }
+
+  /// Computes multi-month trends, daily spend rhythm, merchant ranking, and ratios.
+  Future<FinanceAnalyticsSnapshot> getAnalyticsSnapshot({
+    required DateTime anchorMonth,
+    int monthsCount = 6,
+  }) async {
+    final events = await isar.financialEvents.where().sortByTimestampDesc().findAll();
+    return FinanceAnalyticsService.compute(
+      events,
+      anchorMonth: anchorMonth,
+      monthsCount: monthsCount,
+    );
   }
 
   Future<IngestionResult> migrateKairoNodeIfPresent() async {
@@ -461,4 +962,35 @@ final availableMonthsProvider = FutureProvider<List<DateTime>>((ref) async {
 final accountsProvider = FutureProvider<List<Account>>((ref) async {
   final service = ref.watch(financialLedgerServiceProvider);
   return await service.getAccounts();
+});
+
+final cashWalletProvider = FutureProvider<Account>((ref) async {
+  final service = ref.watch(financialLedgerServiceProvider);
+  return await service.getOrCreateCashWallet();
+});
+
+final upiLiteWalletProvider = FutureProvider<Account>((ref) async {
+  final service = ref.watch(financialLedgerServiceProvider);
+  return await service.getOrCreateUpiLiteWallet();
+});
+
+final needsReviewEventsProvider = FutureProvider<List<FinancialEvent>>((ref) async {
+  final service = ref.watch(financialLedgerServiceProvider);
+  return await service.getNeedsReviewEvents();
+});
+
+final vpaRulesProvider = FutureProvider<List<VpaRule>>((ref) async {
+  return await isar.vpaRules.where().sortByHitCountDesc().findAll();
+});
+
+final analyticsWindowMonthsProvider = StateProvider<int>((ref) => 6);
+
+final financeAnalyticsProvider = FutureProvider<FinanceAnalyticsSnapshot>((ref) async {
+  final service = ref.watch(financialLedgerServiceProvider);
+  final selectedMonth = ref.watch(selectedMonthProvider);
+  final monthsCount = ref.watch(analyticsWindowMonthsProvider);
+  return await service.getAnalyticsSnapshot(
+    anchorMonth: selectedMonth,
+    monthsCount: monthsCount,
+  );
 });

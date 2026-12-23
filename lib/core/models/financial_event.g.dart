@@ -17,64 +17,97 @@ const FinancialEventSchema = CollectionSchema(
   name: r'FinancialEvent',
   id: -8135353649938423405,
   properties: {
-    r'amount': PropertySchema(id: 0, name: r'amount', type: IsarType.double),
+    r'accountLast4': PropertySchema(
+      id: 0,
+      name: r'accountLast4',
+      type: IsarType.string,
+    ),
+    r'amount': PropertySchema(id: 1, name: r'amount', type: IsarType.double),
     r'category': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'category',
       type: IsarType.string,
     ),
     r'confidence': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'confidence',
       type: IsarType.string,
     ),
+    r'contactName': PropertySchema(
+      id: 4,
+      name: r'contactName',
+      type: IsarType.string,
+    ),
     r'currency': PropertySchema(
-      id: 3,
+      id: 5,
       name: r'currency',
       type: IsarType.string,
     ),
     r'destinationAccountId': PropertySchema(
-      id: 4,
+      id: 6,
       name: r'destinationAccountId',
       type: IsarType.long,
     ),
+    r'emoji': PropertySchema(id: 7, name: r'emoji', type: IsarType.string),
     r'isRecurring': PropertySchema(
-      id: 5,
+      id: 8,
       name: r'isRecurring',
       type: IsarType.bool,
     ),
+    r'isSelfTransfer': PropertySchema(
+      id: 9,
+      name: r'isSelfTransfer',
+      type: IsarType.bool,
+    ),
     r'merchantOrEntity': PropertySchema(
-      id: 6,
+      id: 10,
       name: r'merchantOrEntity',
       type: IsarType.string,
     ),
-    r'notes': PropertySchema(id: 7, name: r'notes', type: IsarType.string),
+    r'needsReview': PropertySchema(
+      id: 11,
+      name: r'needsReview',
+      type: IsarType.bool,
+    ),
+    r'notes': PropertySchema(id: 12, name: r'notes', type: IsarType.string),
+    r'payeeEdited': PropertySchema(
+      id: 13,
+      name: r'payeeEdited',
+      type: IsarType.bool,
+    ),
+    r'rawHash': PropertySchema(id: 14, name: r'rawHash', type: IsarType.string),
     r'rawTransactionId': PropertySchema(
-      id: 8,
+      id: 15,
       name: r'rawTransactionId',
       type: IsarType.long,
     ),
     r'referenceNumber': PropertySchema(
-      id: 9,
+      id: 16,
       name: r'referenceNumber',
       type: IsarType.string,
     ),
-    r'source': PropertySchema(id: 10, name: r'source', type: IsarType.string),
+    r'source': PropertySchema(id: 17, name: r'source', type: IsarType.string),
     r'sourceAccountId': PropertySchema(
-      id: 11,
+      id: 18,
       name: r'sourceAccountId',
       type: IsarType.long,
     ),
     r'timestamp': PropertySchema(
-      id: 12,
+      id: 19,
       name: r'timestamp',
       type: IsarType.dateTime,
     ),
     r'type': PropertySchema(
-      id: 13,
+      id: 20,
       name: r'type',
       type: IsarType.byte,
       enumMap: _FinancialEventtypeEnumValueMap,
+    ),
+    r'utrRrn': PropertySchema(id: 21, name: r'utrRrn', type: IsarType.string),
+    r'vpaOrMerchant': PropertySchema(
+      id: 22,
+      name: r'vpaOrMerchant',
+      type: IsarType.string,
     ),
   },
 
@@ -123,6 +156,45 @@ const FinancialEventSchema = CollectionSchema(
         ),
       ],
     ),
+    r'utrRrn': IndexSchema(
+      id: 1754442553483155869,
+      name: r'utrRrn',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'utrRrn',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
+    r'accountLast4': IndexSchema(
+      id: -5024326739347170158,
+      name: r'accountLast4',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'accountLast4',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
+    r'rawHash': IndexSchema(
+      id: -2700101669561745490,
+      name: r'rawHash',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'rawHash',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
   },
   links: {},
   embeddedSchemas: {},
@@ -139,11 +211,25 @@ int _financialEventEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.accountLast4;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.category.length * 3;
   bytesCount += 3 + object.confidence.length * 3;
+  {
+    final value = object.contactName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.currency.length * 3;
+  bytesCount += 3 + object.emoji.length * 3;
   bytesCount += 3 + object.merchantOrEntity.length * 3;
   bytesCount += 3 + object.notes.length * 3;
+  bytesCount += 3 + object.rawHash.length * 3;
   {
     final value = object.referenceNumber;
     if (value != null) {
@@ -151,6 +237,13 @@ int _financialEventEstimateSize(
     }
   }
   bytesCount += 3 + object.source.length * 3;
+  {
+    final value = object.utrRrn;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  bytesCount += 3 + object.vpaOrMerchant.length * 3;
   return bytesCount;
 }
 
@@ -160,20 +253,29 @@ void _financialEventSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeDouble(offsets[0], object.amount);
-  writer.writeString(offsets[1], object.category);
-  writer.writeString(offsets[2], object.confidence);
-  writer.writeString(offsets[3], object.currency);
-  writer.writeLong(offsets[4], object.destinationAccountId);
-  writer.writeBool(offsets[5], object.isRecurring);
-  writer.writeString(offsets[6], object.merchantOrEntity);
-  writer.writeString(offsets[7], object.notes);
-  writer.writeLong(offsets[8], object.rawTransactionId);
-  writer.writeString(offsets[9], object.referenceNumber);
-  writer.writeString(offsets[10], object.source);
-  writer.writeLong(offsets[11], object.sourceAccountId);
-  writer.writeDateTime(offsets[12], object.timestamp);
-  writer.writeByte(offsets[13], object.type.index);
+  writer.writeString(offsets[0], object.accountLast4);
+  writer.writeDouble(offsets[1], object.amount);
+  writer.writeString(offsets[2], object.category);
+  writer.writeString(offsets[3], object.confidence);
+  writer.writeString(offsets[4], object.contactName);
+  writer.writeString(offsets[5], object.currency);
+  writer.writeLong(offsets[6], object.destinationAccountId);
+  writer.writeString(offsets[7], object.emoji);
+  writer.writeBool(offsets[8], object.isRecurring);
+  writer.writeBool(offsets[9], object.isSelfTransfer);
+  writer.writeString(offsets[10], object.merchantOrEntity);
+  writer.writeBool(offsets[11], object.needsReview);
+  writer.writeString(offsets[12], object.notes);
+  writer.writeBool(offsets[13], object.payeeEdited);
+  writer.writeString(offsets[14], object.rawHash);
+  writer.writeLong(offsets[15], object.rawTransactionId);
+  writer.writeString(offsets[16], object.referenceNumber);
+  writer.writeString(offsets[17], object.source);
+  writer.writeLong(offsets[18], object.sourceAccountId);
+  writer.writeDateTime(offsets[19], object.timestamp);
+  writer.writeByte(offsets[20], object.type.index);
+  writer.writeString(offsets[21], object.utrRrn);
+  writer.writeString(offsets[22], object.vpaOrMerchant);
 }
 
 FinancialEvent _financialEventDeserialize(
@@ -183,23 +285,32 @@ FinancialEvent _financialEventDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = FinancialEvent();
-  object.amount = reader.readDouble(offsets[0]);
-  object.category = reader.readString(offsets[1]);
-  object.confidence = reader.readString(offsets[2]);
-  object.currency = reader.readString(offsets[3]);
-  object.destinationAccountId = reader.readLongOrNull(offsets[4]);
+  object.accountLast4 = reader.readStringOrNull(offsets[0]);
+  object.amount = reader.readDouble(offsets[1]);
+  object.category = reader.readString(offsets[2]);
+  object.confidence = reader.readString(offsets[3]);
+  object.contactName = reader.readStringOrNull(offsets[4]);
+  object.currency = reader.readString(offsets[5]);
+  object.destinationAccountId = reader.readLongOrNull(offsets[6]);
+  object.emoji = reader.readString(offsets[7]);
   object.id = id;
-  object.isRecurring = reader.readBool(offsets[5]);
-  object.merchantOrEntity = reader.readString(offsets[6]);
-  object.notes = reader.readString(offsets[7]);
-  object.rawTransactionId = reader.readLongOrNull(offsets[8]);
-  object.referenceNumber = reader.readStringOrNull(offsets[9]);
-  object.source = reader.readString(offsets[10]);
-  object.sourceAccountId = reader.readLongOrNull(offsets[11]);
-  object.timestamp = reader.readDateTime(offsets[12]);
+  object.isRecurring = reader.readBool(offsets[8]);
+  object.isSelfTransfer = reader.readBool(offsets[9]);
+  object.merchantOrEntity = reader.readString(offsets[10]);
+  object.needsReview = reader.readBool(offsets[11]);
+  object.notes = reader.readString(offsets[12]);
+  object.payeeEdited = reader.readBool(offsets[13]);
+  object.rawHash = reader.readString(offsets[14]);
+  object.rawTransactionId = reader.readLongOrNull(offsets[15]);
+  object.referenceNumber = reader.readStringOrNull(offsets[16]);
+  object.source = reader.readString(offsets[17]);
+  object.sourceAccountId = reader.readLongOrNull(offsets[18]);
+  object.timestamp = reader.readDateTime(offsets[19]);
   object.type =
-      _FinancialEventtypeValueEnumMap[reader.readByteOrNull(offsets[13])] ??
+      _FinancialEventtypeValueEnumMap[reader.readByteOrNull(offsets[20])] ??
       FinancialEventType.inflow;
+  object.utrRrn = reader.readStringOrNull(offsets[21]);
+  object.vpaOrMerchant = reader.readString(offsets[22]);
   return object;
 }
 
@@ -211,35 +322,53 @@ P _financialEventDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readDouble(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readDouble(offset)) as P;
     case 2:
       return (reader.readString(offset)) as P;
     case 3:
       return (reader.readString(offset)) as P;
     case 4:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 5:
-      return (reader.readBool(offset)) as P;
-    case 6:
       return (reader.readString(offset)) as P;
+    case 6:
+      return (reader.readLongOrNull(offset)) as P;
     case 7:
       return (reader.readString(offset)) as P;
     case 8:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 9:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 10:
       return (reader.readString(offset)) as P;
     case 11:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 12:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 13:
+      return (reader.readBool(offset)) as P;
+    case 14:
+      return (reader.readString(offset)) as P;
+    case 15:
+      return (reader.readLongOrNull(offset)) as P;
+    case 16:
+      return (reader.readStringOrNull(offset)) as P;
+    case 17:
+      return (reader.readString(offset)) as P;
+    case 18:
+      return (reader.readLongOrNull(offset)) as P;
+    case 19:
+      return (reader.readDateTime(offset)) as P;
+    case 20:
       return (_FinancialEventtypeValueEnumMap[reader.readByteOrNull(offset)] ??
               FinancialEventType.inflow)
           as P;
+    case 21:
+      return (reader.readStringOrNull(offset)) as P;
+    case 22:
+      return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -594,10 +723,375 @@ extension FinancialEventQueryWhere
       }
     });
   }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  utrRrnIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'utrRrn', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  utrRrnIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'utrRrn',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause> utrRrnEqualTo(
+    String? utrRrn,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'utrRrn', value: [utrRrn]),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  utrRrnNotEqualTo(String? utrRrn) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'utrRrn',
+                lower: [],
+                upper: [utrRrn],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'utrRrn',
+                lower: [utrRrn],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'utrRrn',
+                lower: [utrRrn],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'utrRrn',
+                lower: [],
+                upper: [utrRrn],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  accountLast4IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'accountLast4', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  accountLast4IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'accountLast4',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  accountLast4EqualTo(String? accountLast4) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'accountLast4',
+          value: [accountLast4],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  accountLast4NotEqualTo(String? accountLast4) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'accountLast4',
+                lower: [],
+                upper: [accountLast4],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'accountLast4',
+                lower: [accountLast4],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'accountLast4',
+                lower: [accountLast4],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'accountLast4',
+                lower: [],
+                upper: [accountLast4],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  rawHashEqualTo(String rawHash) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'rawHash', value: [rawHash]),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterWhereClause>
+  rawHashNotEqualTo(String rawHash) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawHash',
+                lower: [],
+                upper: [rawHash],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawHash',
+                lower: [rawHash],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawHash',
+                lower: [rawHash],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawHash',
+                lower: [],
+                upper: [rawHash],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
 }
 
 extension FinancialEventQueryFilter
     on QueryBuilder<FinancialEvent, FinancialEvent, QFilterCondition> {
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'accountLast4'),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'accountLast4'),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4EqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'accountLast4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4GreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'accountLast4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4LessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'accountLast4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4Between(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'accountLast4',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4StartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'accountLast4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4EndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'accountLast4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4Contains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'accountLast4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4Matches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'accountLast4',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4IsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'accountLast4', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  accountLast4IsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'accountLast4', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
   amountEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
@@ -956,6 +1450,165 @@ extension FinancialEventQueryFilter
   }
 
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'contactName'),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'contactName'),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'contactName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'contactName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'contactName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'contactName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'contactName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'contactName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'contactName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'contactName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'contactName', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  contactNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'contactName', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
   currencyEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1172,6 +1825,147 @@ extension FinancialEventQueryFilter
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'emoji',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'emoji',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'emoji',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'emoji',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'emoji',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'emoji',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'emoji',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'emoji',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'emoji', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  emojiIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'emoji', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition> idEqualTo(
     Id value,
   ) {
@@ -1232,6 +2026,15 @@ extension FinancialEventQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(property: r'isRecurring', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  isSelfTransferEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isSelfTransfer', value: value),
       );
     });
   }
@@ -1378,6 +2181,15 @@ extension FinancialEventQueryFilter
   }
 
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  needsReviewEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'needsReview', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
   notesEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1514,6 +2326,156 @@ extension FinancialEventQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(property: r'notes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  payeeEditedEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'payeeEdited', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawHash',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawHash',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawHash',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawHash',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawHash',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawHash',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawHash',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawHash',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawHash', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  rawHashIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawHash', value: ''),
       );
     });
   }
@@ -2073,6 +3035,306 @@ extension FinancialEventQueryFilter
       );
     });
   }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'utrRrn'),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'utrRrn'),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'utrRrn',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'utrRrn',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'utrRrn',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'utrRrn',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'utrRrn',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'utrRrn',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'utrRrn',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'utrRrn',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'utrRrn', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  utrRrnIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'utrRrn', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'vpaOrMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'vpaOrMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'vpaOrMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'vpaOrMerchant',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'vpaOrMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'vpaOrMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'vpaOrMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'vpaOrMerchant',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'vpaOrMerchant', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterFilterCondition>
+  vpaOrMerchantIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'vpaOrMerchant', value: ''),
+      );
+    });
+  }
 }
 
 extension FinancialEventQueryObject
@@ -2083,6 +3345,20 @@ extension FinancialEventQueryLinks
 
 extension FinancialEventQuerySortBy
     on QueryBuilder<FinancialEvent, FinancialEvent, QSortBy> {
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByAccountLast4() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'accountLast4', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByAccountLast4Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'accountLast4', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.asc);
@@ -2123,6 +3399,20 @@ extension FinancialEventQuerySortBy
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByContactName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'contactName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByContactNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'contactName', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.asc);
@@ -2150,6 +3440,18 @@ extension FinancialEventQuerySortBy
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByEmoji() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'emoji', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByEmojiDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'emoji', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
   sortByIsRecurring() {
     return QueryBuilder.apply(this, (query) {
@@ -2161,6 +3463,20 @@ extension FinancialEventQuerySortBy
   sortByIsRecurringDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isRecurring', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByIsSelfTransfer() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isSelfTransfer', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByIsSelfTransferDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isSelfTransfer', Sort.desc);
     });
   }
 
@@ -2178,6 +3494,20 @@ extension FinancialEventQuerySortBy
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByNeedsReview() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'needsReview', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByNeedsReviewDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'needsReview', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByNotes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.asc);
@@ -2187,6 +3517,33 @@ extension FinancialEventQuerySortBy
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByNotesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByPayeeEdited() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'payeeEdited', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByPayeeEditedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'payeeEdited', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByRawHash() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'rawHash', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByRawHashDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'rawHash', Sort.desc);
     });
   }
 
@@ -2269,10 +3626,51 @@ extension FinancialEventQuerySortBy
       return query.addSortBy(r'type', Sort.desc);
     });
   }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> sortByUtrRrn() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'utrRrn', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByUtrRrnDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'utrRrn', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByVpaOrMerchant() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'vpaOrMerchant', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  sortByVpaOrMerchantDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'vpaOrMerchant', Sort.desc);
+    });
+  }
 }
 
 extension FinancialEventQuerySortThenBy
     on QueryBuilder<FinancialEvent, FinancialEvent, QSortThenBy> {
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByAccountLast4() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'accountLast4', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByAccountLast4Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'accountLast4', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.asc);
@@ -2313,6 +3711,20 @@ extension FinancialEventQuerySortThenBy
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByContactName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'contactName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByContactNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'contactName', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.asc);
@@ -2337,6 +3749,18 @@ extension FinancialEventQuerySortThenBy
   thenByDestinationAccountIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'destinationAccountId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByEmoji() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'emoji', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByEmojiDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'emoji', Sort.desc);
     });
   }
 
@@ -2367,6 +3791,20 @@ extension FinancialEventQuerySortThenBy
   }
 
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByIsSelfTransfer() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isSelfTransfer', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByIsSelfTransferDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isSelfTransfer', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
   thenByMerchantOrEntity() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'merchantOrEntity', Sort.asc);
@@ -2380,6 +3818,20 @@ extension FinancialEventQuerySortThenBy
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByNeedsReview() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'needsReview', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByNeedsReviewDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'needsReview', Sort.desc);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByNotes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.asc);
@@ -2389,6 +3841,33 @@ extension FinancialEventQuerySortThenBy
   QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByNotesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByPayeeEdited() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'payeeEdited', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByPayeeEditedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'payeeEdited', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByRawHash() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'rawHash', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByRawHashDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'rawHash', Sort.desc);
     });
   }
 
@@ -2471,10 +3950,44 @@ extension FinancialEventQuerySortThenBy
       return query.addSortBy(r'type', Sort.desc);
     });
   }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy> thenByUtrRrn() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'utrRrn', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByUtrRrnDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'utrRrn', Sort.desc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByVpaOrMerchant() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'vpaOrMerchant', Sort.asc);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QAfterSortBy>
+  thenByVpaOrMerchantDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'vpaOrMerchant', Sort.desc);
+    });
+  }
 }
 
 extension FinancialEventQueryWhereDistinct
     on QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> {
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
+  distinctByAccountLast4({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'accountLast4', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> distinctByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'amount');
@@ -2497,6 +4010,13 @@ extension FinancialEventQueryWhereDistinct
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
+  distinctByContactName({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'contactName', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> distinctByCurrency({
     bool caseSensitive = true,
   }) {
@@ -2512,10 +4032,25 @@ extension FinancialEventQueryWhereDistinct
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> distinctByEmoji({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'emoji', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
   distinctByIsRecurring() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isRecurring');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
+  distinctByIsSelfTransfer() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isSelfTransfer');
     });
   }
 
@@ -2529,11 +4064,33 @@ extension FinancialEventQueryWhereDistinct
     });
   }
 
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
+  distinctByNeedsReview() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'needsReview');
+    });
+  }
+
   QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> distinctByNotes({
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notes', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
+  distinctByPayeeEdited() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'payeeEdited');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> distinctByRawHash({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'rawHash', caseSensitive: caseSensitive);
     });
   }
 
@@ -2581,6 +4138,24 @@ extension FinancialEventQueryWhereDistinct
       return query.addDistinctBy(r'type');
     });
   }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct> distinctByUtrRrn({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'utrRrn', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<FinancialEvent, FinancialEvent, QDistinct>
+  distinctByVpaOrMerchant({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'vpaOrMerchant',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
 }
 
 extension FinancialEventQueryProperty
@@ -2588,6 +4163,13 @@ extension FinancialEventQueryProperty
   QueryBuilder<FinancialEvent, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, String?, QQueryOperations>
+  accountLast4Property() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'accountLast4');
     });
   }
 
@@ -2609,6 +4191,13 @@ extension FinancialEventQueryProperty
     });
   }
 
+  QueryBuilder<FinancialEvent, String?, QQueryOperations>
+  contactNameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'contactName');
+    });
+  }
+
   QueryBuilder<FinancialEvent, String, QQueryOperations> currencyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'currency');
@@ -2622,9 +4211,22 @@ extension FinancialEventQueryProperty
     });
   }
 
+  QueryBuilder<FinancialEvent, String, QQueryOperations> emojiProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'emoji');
+    });
+  }
+
   QueryBuilder<FinancialEvent, bool, QQueryOperations> isRecurringProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isRecurring');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, bool, QQueryOperations>
+  isSelfTransferProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isSelfTransfer');
     });
   }
 
@@ -2635,9 +4237,27 @@ extension FinancialEventQueryProperty
     });
   }
 
+  QueryBuilder<FinancialEvent, bool, QQueryOperations> needsReviewProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'needsReview');
+    });
+  }
+
   QueryBuilder<FinancialEvent, String, QQueryOperations> notesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'notes');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, bool, QQueryOperations> payeeEditedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'payeeEdited');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, String, QQueryOperations> rawHashProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'rawHash');
     });
   }
 
@@ -2678,6 +4298,19 @@ extension FinancialEventQueryProperty
   typeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'type');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, String?, QQueryOperations> utrRrnProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'utrRrn');
+    });
+  }
+
+  QueryBuilder<FinancialEvent, String, QQueryOperations>
+  vpaOrMerchantProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'vpaOrMerchant');
     });
   }
 }

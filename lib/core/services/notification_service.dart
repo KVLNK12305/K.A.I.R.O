@@ -8,6 +8,10 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:isar_community/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
+import '../models/financial_event.dart';
+import 'finance/contact_service.dart';
+import 'finance/review_action_handler.dart';
+import 'kairo_isar.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -56,9 +60,13 @@ class NotificationService {
 
     await _notifications.initialize(
       settings: initSettings,
-      onDidReceiveNotificationResponse: (response) {
-        debugPrint("Notification tapped: ${response.payload}");
+      onDidReceiveNotificationResponse: (response) async {
+        if (response.actionId?.isNotEmpty ?? false) {
+          await ReviewActionHandler.handleResponse(response);
+          if (response.id != null) await _notifications.cancel(id: response.id!);
+        }
       },
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     _initialized = true;
@@ -257,6 +265,38 @@ class NotificationService {
       title: "K.A.I.R.O — ⚡ Adaptive Alarm Adjustment",
       body: reason,
       notificationDetails: details,
+    );
+  }
+
+  /// Asks for a tag on an unrecognised expense, straight from the notification shade.
+  Future<void> showReviewTransactionNotification(FinancialEvent event) async {
+    if (!Platform.isAndroid) return;
+    if (!_initialized) await init();
+
+    final label = event.payeeName;
+    final tags = await ReviewActionHandler.tagsForNotification(await openKairoIsar());
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'kairo_expense_review_v1',
+        'Expense Quick Tagging',
+        channelDescription: 'One-tap tagging for unrecognised expenses',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@drawable/ic_notification',
+        // Amounts and payees stay off the lock screen.
+        visibility: NotificationVisibility.private,
+        actions: [
+          for (final t in tags)
+            AndroidNotificationAction(t.actionId, t.label, showsUserInterface: false, cancelNotification: true),
+        ],
+      ),
+    );
+    await _notifications.show(
+      id: 50000 + (event.id % 40000),
+      title: 'Tag ₹${event.amount.toStringAsFixed(0)} • $label',
+      body: 'Tap a tag. K.A.I.R.O. will remember it for next time.',
+      notificationDetails: details,
+      payload: ReviewActionHandler.encodePayload(eventId: event.id, vpaOrMerchant: event.vpaOrMerchant),
     );
   }
 

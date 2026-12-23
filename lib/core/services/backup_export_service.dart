@@ -20,6 +20,8 @@ import '../models/gita_shloka.dart';
 import '../models/idea.dart';
 import '../models/liar_goal.dart';
 import '../models/memory_edge.dart';
+import '../models/message_format.dart';
+import '../models/money_category.dart';
 import '../models/need.dart';
 import '../models/project.dart';
 import '../models/psychosomatic_scan.dart';
@@ -28,6 +30,7 @@ import '../models/report.dart';
 import '../models/sleep_log.dart';
 import '../models/task.dart';
 import '../models/user_profile.dart';
+import '../models/vpa_rule.dart';
 import '../models/weekly_autopsy.dart';
 import '../models/weekly_roulette.dart';
 import '../models/workout_session.dart';
@@ -68,7 +71,7 @@ class BackupExportService {
   BackupExportService(this.isar);
 
   /// Every collection in the database. backup_restore_test.dart fails if a schema opened
-  /// in main.dart is missing here.
+  /// in kairo_isar.dart is missing here.
   Map<String, IsarCollection<dynamic>> get collections => {
         'accounts': isar.accounts,
         'architectureArtifacts': isar.architectureArtifacts,
@@ -88,6 +91,8 @@ class BackupExportService {
         'ideas': isar.ideas,
         'liarGoals': isar.liarGoals,
         'memoryEdges': isar.memoryEdges,
+        'messageFormats': isar.messageFormats,
+        'moneyCategorys': isar.moneyCategorys,
         'needs': isar.needs,
         'projects': isar.projects,
         'psychosomaticScans': isar.psychosomaticScans,
@@ -95,7 +100,9 @@ class BackupExportService {
         'reports': isar.reports,
         'sleepLogs': isar.sleepLogs,
         'tasks': isar.tasks,
+        'unreadMessages': isar.unreadMessages,
         'userProfiles': isar.userProfiles,
+        'vpaRules': isar.vpaRules,
         'weeklyAutopsys': isar.weeklyAutopsys,
         'weeklyRoulettes': isar.weeklyRoulettes,
         'workoutSessions': isar.workoutSessions,
