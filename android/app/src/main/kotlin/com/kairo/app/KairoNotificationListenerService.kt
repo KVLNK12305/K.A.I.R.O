@@ -102,6 +102,7 @@ class KairoNotificationListenerService : NotificationListenerService() {
             val pkg = sbn.packageName ?: ""
             // Never capture K.A.I.R.O.'s own review notifications
             if (pkg == applicationContext.packageName) return
+            if (!KairoFinanceInbox.isPaymentApp(pkg)) return
 
             val notification = sbn.notification ?: return
             val extras = notification.extras ?: return

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
@@ -314,6 +315,27 @@ void main() {
         rules: [rule], vpa: '', merchant: merchant, body: '', amount: 500, timestamp: at);
     expect(match('Raj Stores'), isNotNull);
     expect(match('Rajesh'), isNull);
+  });
+
+  test('only payment apps can report a payment, and only bank SMS sets a balance', () {
+    for (final app in ['com.google.android.apps.nbu.paisa.user', 'com.phonepe.app', 'net.one97.paytm', 'in.org.npci.upiapp']) {
+      expect(AndroidNotificationAdapter.isPaymentApp(app), isTrue, reason: app);
+    }
+    for (final app in ['com.whatsapp', 'org.telegram.messenger', 'com.google.android.gm', 'com.google.android.apps.messaging', 'com.okcupid.okcupid', 'com.example.bank', 'com.phonepe.app.fake', '']) {
+      expect(AndroidNotificationAdapter.isPaymentApp(app), isFalse, reason: app);
+    }
+    const body = 'Rs 20 debited from A/c XX1234 to chai@ybl. Avl Bal Rs 80';
+    final p = parser.parse(packageName: 'com.example.anybank', title: 'Bank', body: body, timestamp: at)!;
+    expect(AndroidNotificationAdapter.rawFrom(p, 'NOTIFICATION', 'Bank', body, at).statedBalance, isNull);
+    expect(AndroidNotificationAdapter.rawFrom(p, 'SMS', from, body, at).statedBalance, 80);
+  });
+
+  test('the Android filter lists the same payment apps', () {
+    final kotlin = File('android/app/src/main/kotlin/com/kairo/app/KairoFinanceInbox.kt').readAsStringSync();
+    final list = RegExp(r'paymentApps = setOf\(([^)]*)\)').firstMatch(kotlin)!.group(1)!;
+    final names = RegExp('"([^"]+)"').allMatches(list).map((m) => m.group(1)!).toList();
+    expect(names, hasLength(AndroidNotificationAdapter.paymentAppCount));
+    expect(names.every(AndroidNotificationAdapter.isPaymentApp), isTrue);
   });
 
   test('small things', () async {

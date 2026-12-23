@@ -377,6 +377,10 @@ class AndroidNotificationAdapter implements PaymentIngestionAdapter {
           : DateTime.now();
 
       final isSms = (item['source'] ?? 'NOTIFICATION').toString() == 'SMS';
+      if (!isSms && !isPaymentApp(packageName)) {
+        ignored++;
+        continue;
+      }
       final reading = isSms ? readMessage(parser, formats, title, body, postTime) : null;
       if (reading != null && reading.askUser) unread.add(MessageFormatService.unreadFrom(title, body, postTime));
       final parsed = isSms
@@ -407,6 +411,30 @@ class AndroidNotificationAdapter implements PaymentIngestionAdapter {
             },
     );
   }
+
+  // Keep in step with KairoFinanceInbox.kt.
+  static const _paymentApps = {
+    'com.google.android.apps.nbu.paisa.user',
+    'com.phonepe.app',
+    'net.one97.paytm',
+    'in.org.npci.upiapp',
+    'com.dreamplug.androidapp',
+    'com.naviapp',
+    'com.mobikwik_new',
+    'com.freecharge.android',
+    'com.snapwork.hdfc',
+    'com.csam.icici.bank.imobile',
+    'com.sbi.lotusintouch',
+    'com.sbi.upi',
+    'com.axis.mobile',
+    'com.msf.kbank.mobile',
+    'com.bankofbaroda.mconnect',
+  };
+
+  static int get paymentAppCount => _paymentApps.length;
+
+  /// Anyone can write "Rs 500 debited" in a chat or an email, so only payment and bank apps count.
+  static bool isPaymentApp(String packageName) => _paymentApps.contains(packageName);
 
   /// Reads one SMS: the user's own lessons first, then the general rules.
   static ({ParsedPaymentInfo? parsed, bool askUser}) readMessage(
@@ -448,7 +476,7 @@ class AndroidNotificationAdapter implements PaymentIngestionAdapter {
         ..referenceNumber = parsed.referenceNumber
         ..utrRrn = parsed.utrRrn
         ..rawHash = parsed.rawHash
-        ..statedBalance = parsed.statedBalance
+        ..statedBalance = source == 'SMS' ? parsed.statedBalance : null // Only the bank's own SMS sets a balance
         ..isAtmWithdrawal = parsed.isAtmWithdrawal
         ..isUpiLiteTopup = parsed.isUpiLiteTopup
         ..isUpiLiteSpend = parsed.isUpiLiteSpend

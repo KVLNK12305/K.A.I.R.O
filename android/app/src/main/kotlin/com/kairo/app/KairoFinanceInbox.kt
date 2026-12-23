@@ -85,6 +85,29 @@ object KairoFinanceInbox {
     // "If failed, you will be refunded" is a footer, not a failure.
     private val ifFailedRegex = Regex("""\bif\s+(?:\w+\s+){0,3}(?:failed|declined|unsuccessful|cancelled|timed out)\b""", RegexOption.IGNORE_CASE)
 
+    // Anyone can write "Rs 500 debited" in a chat or an email, so only payment and bank apps count.
+    // Keep in step with AndroidNotificationAdapter.isPaymentApp.
+    // Exact names: "okcupid" contains "upi". Other banks are covered by their SMS.
+    private val paymentApps = setOf(
+        "com.google.android.apps.nbu.paisa.user",
+        "com.phonepe.app",
+        "net.one97.paytm",
+        "in.org.npci.upiapp",
+        "com.dreamplug.androidapp",
+        "com.naviapp",
+        "com.mobikwik_new",
+        "com.freecharge.android",
+        "com.snapwork.hdfc",
+        "com.csam.icici.bank.imobile",
+        "com.sbi.lotusintouch",
+        "com.sbi.upi",
+        "com.axis.mobile",
+        "com.msf.kbank.mobile",
+        "com.bankofbaroda.mconnect",
+    )
+
+    fun isPaymentApp(packageName: String): Boolean = packageName in paymentApps
+
     fun isNoiseOrOtp(text: String): Boolean {
         if (text.isBlank()) return true
         if (otpRegex.containsMatchIn(text)) return true
