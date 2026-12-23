@@ -35,6 +35,10 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run --release
 ```
 
+Known to work with Flutter 3.47.9, JDK 17 and Android SDK 36.
+
+Release builds are signed with this machine's `~/.android/debug.keystore`. A build signed with a different key can't update an installed app, and uninstalling deletes its data, so make a backup first in **Profile → Back up**.
+
 The Groq API key is entered at runtime in **Profile → Settings**. For local development you can instead copy `.env.example` to `.env` and run `flutter run --dart-define-from-file=.env` — values passed this way are compiled into the binary, so never do this for a build you distribute.
 
 ---
