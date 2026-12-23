@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/memory_edge.dart';
 import '../models/task.dart';
 import '../models/liar_goal.dart';

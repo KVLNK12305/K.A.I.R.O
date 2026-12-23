@@ -1,37 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import '../../../core/services/google_api_service.dart';
 
-final googleApiServiceProvider = Provider((ref) => GoogleApiService());
+/// Whether Google Calendar and Tasks access is connected.
+class GoogleConnectionNotifier extends Notifier<bool> {
+  final _service = GoogleApiService();
 
-class AuthNotifier extends StateNotifier<GoogleSignInAccount?> {
-  final GoogleApiService _apiService;
-
-  AuthNotifier(this._apiService) : super(null) {
-    _init();
+  @override
+  bool build() {
+    _service.reconnectSilently().then((connected) {
+      if (ref.mounted) state = connected;
+    });
+    return _service.isConnected;
   }
 
-  Future<void> _init() async {
-    final account = await _apiService.signInSilently();
-    if (!mounted) return;
-    state = account;
+  Future<bool> connect() async {
+    final connected = await _service.connect();
+    if (ref.mounted) state = connected;
+    return connected;
   }
 
-  Future<void> login() async {
-    final account = await _apiService.signIn();
-    if (!mounted) return;
-    state = account;
-  }
-
-  Future<void> logout() async {
-    await _apiService.signOut();
-    if (!mounted) return;
-    state = null;
+  Future<void> disconnect() async {
+    await _service.disconnect();
+    if (ref.mounted) state = false;
   }
 }
 
-final authProvider = StateNotifierProvider<AuthNotifier, GoogleSignInAccount?>((ref) {
-  return AuthNotifier(ref.read(googleApiServiceProvider));
-});
-
-
+final googleConnectionProvider = NotifierProvider<GoogleConnectionNotifier, bool>(GoogleConnectionNotifier.new);

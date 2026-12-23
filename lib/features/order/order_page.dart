@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/kairo_design_system.dart';
@@ -10,7 +10,7 @@ import '../../Nav/smooth_page_route.dart';
 import '../projects/projects_page.dart';
 import '../needs/needs_page.dart';
 import '../../main.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 class OrderPage extends ConsumerStatefulWidget {
   const OrderPage({super.key});

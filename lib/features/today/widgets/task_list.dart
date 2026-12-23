@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/task.dart';
 import '../../../core/services/daily_plan_service.dart';
@@ -51,7 +51,7 @@ class _TaskListState extends ConsumerState<TaskList> {
 
   @override
   Widget build(BuildContext context) {
-    final tasks = ref.watch(openTasksProvider).valueOrNull ?? const <Task>[];
+    final tasks = ref.watch(openTasksProvider).value ?? const <Task>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

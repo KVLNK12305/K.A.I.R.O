@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/daily_plan.dart';
 import '../../../core/providers/current_day_provider.dart';
@@ -24,7 +24,7 @@ class EveningReviewCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final closed = plan?.reviewedAt != null;
-    final tomorrow = ref.watch(tomorrowPlanProvider).valueOrNull?.peak1Title ?? '';
+    final tomorrow = ref.watch(tomorrowPlanProvider).value?.peak1Title ?? '';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: KairoTheme.lg),

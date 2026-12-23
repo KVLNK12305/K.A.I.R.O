@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A smooth page route with a fade + subtle slide-up transition.
 /// Use instead of MaterialPageRoute for a clean, premium feel.

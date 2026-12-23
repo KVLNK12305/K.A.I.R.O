@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'Nav/splash_screen.dart';
 import 'core/theme/app_theme.dart';
 import 'core/models/task.dart';
@@ -108,7 +108,12 @@ Future<void> main() async {
 
   runApp(ValueListenableBuilder<int>(
     valueListenable: appGeneration,
-    builder: (_, generation, _) => ProviderScope(key: ValueKey(generation), child: const MyApp()),
+    builder: (_, generation, _) => ProviderScope(
+      key: ValueKey(generation),
+      // Failed loads show their error; don't keep retrying in the background.
+      retry: (_, _) => null,
+      child: const MyApp(),
+    ),
   ));
 
   // 6. After first frame: may show permission prompts, so it must never block startup
@@ -124,8 +129,8 @@ Future<void> _initNotifications() async {
     final prefs = await SharedPreferences.getInstance();
     final adaptiveEnabled = prefs.getBool('kairo_adaptive_alarms_enabled') ?? true;
     if (adaptiveEnabled) {
-      GoogleApiService().signInSilently().then((account) async {
-        if (account != null) {
+      GoogleApiService().reconnectSilently().then((connected) async {
+        if (connected) {
           final tomorrowEvents = await GoogleApiService().fetchTomorrowEvents();
           final rec = await AlarmService().analyzeAndRecommendAlarm(tomorrowEvents);
           if (rec.hour != 6 || rec.minute != 0) {

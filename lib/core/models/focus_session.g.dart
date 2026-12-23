@@ -7,7 +7,7 @@ part of 'focus_session.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetFocusSessionCollection on Isar {
   IsarCollection<FocusSession> get focusSessions => this.collection();
@@ -37,11 +37,7 @@ const FocusSessionSchema = CollectionSchema(
       name: r'endTime',
       type: IsarType.dateTime,
     ),
-    r'notes': PropertySchema(
-      id: 4,
-      name: r'notes',
-      type: IsarType.string,
-    ),
+    r'notes': PropertySchema(id: 4, name: r'notes', type: IsarType.string),
     r'peakTaskId': PropertySchema(
       id: 5,
       name: r'peakTaskId',
@@ -57,12 +53,9 @@ const FocusSessionSchema = CollectionSchema(
       name: r'startTime',
       type: IsarType.dateTime,
     ),
-    r'title': PropertySchema(
-      id: 8,
-      name: r'title',
-      type: IsarType.string,
-    )
+    r'title': PropertySchema(id: 8, name: r'title', type: IsarType.string),
   },
+
   estimateSize: _focusSessionEstimateSize,
   serialize: _focusSessionSerialize,
   deserialize: _focusSessionDeserialize,
@@ -79,16 +72,17 @@ const FocusSessionSchema = CollectionSchema(
           name: r'startTime',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _focusSessionGetId,
   getLinks: _focusSessionGetLinks,
   attach: _focusSessionAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _focusSessionEstimateSize(
@@ -190,7 +184,10 @@ List<IsarLinkBase<dynamic>> _focusSessionGetLinks(FocusSession object) {
 }
 
 void _focusSessionAttach(
-    IsarCollection<dynamic> col, Id id, FocusSession object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  FocusSession object,
+) {
   object.id = id;
 }
 
@@ -215,15 +212,13 @@ extension FocusSessionQueryWhere
     on QueryBuilder<FocusSession, FocusSession, QWhereClause> {
   QueryBuilder<FocusSession, FocusSession, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -246,8 +241,9 @@ extension FocusSessionQueryWhere
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -255,8 +251,10 @@ extension FocusSessionQueryWhere
     });
   }
 
-  QueryBuilder<FocusSession, FocusSession, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<FocusSession, FocusSession, QAfterWhereClause> idLessThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -271,72 +269,81 @@ extension FocusSessionQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterWhereClause> startTimeEqualTo(
-      DateTime startTime) {
+    DateTime startTime,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'startTime',
-        value: [startTime],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'startTime', value: [startTime]),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterWhereClause>
-      startTimeNotEqualTo(DateTime startTime) {
+  startTimeNotEqualTo(DateTime startTime) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'startTime',
-              lower: [],
-              upper: [startTime],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'startTime',
-              lower: [startTime],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'startTime',
+                lower: [],
+                upper: [startTime],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'startTime',
+                lower: [startTime],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'startTime',
-              lower: [startTime],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'startTime',
-              lower: [],
-              upper: [startTime],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'startTime',
+                lower: [startTime],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'startTime',
+                lower: [],
+                upper: [startTime],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterWhereClause>
-      startTimeGreaterThan(
-    DateTime startTime, {
-    bool include = false,
-  }) {
+  startTimeGreaterThan(DateTime startTime, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'startTime',
-        lower: [startTime],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'startTime',
+          lower: [startTime],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
@@ -345,12 +352,14 @@ extension FocusSessionQueryWhere
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'startTime',
-        lower: [],
-        upper: [startTime],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'startTime',
+          lower: [],
+          upper: [startTime],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
@@ -361,13 +370,15 @@ extension FocusSessionQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'startTime',
-        lower: [lowerStartTime],
-        includeLower: includeLower,
-        upper: [upperStartTime],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'startTime',
+          lower: [lowerStartTime],
+          includeLower: includeLower,
+          upper: [upperStartTime],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -375,208 +386,207 @@ extension FocusSessionQueryWhere
 extension FocusSessionQueryFilter
     on QueryBuilder<FocusSession, FocusSession, QFilterCondition> {
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      actualDurationMinutesEqualTo(int value) {
+  actualDurationMinutesEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actualDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'actualDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      actualDurationMinutesGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  actualDurationMinutesGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'actualDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'actualDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      actualDurationMinutesLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  actualDurationMinutesLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'actualDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'actualDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      actualDurationMinutesBetween(
+  actualDurationMinutesBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'actualDurationMinutes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'actualDurationMinutes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      completedEqualTo(bool value) {
+  completedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'completed',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'completed', value: value),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      distractionCountEqualTo(int value) {
+  distractionCountEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'distractionCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'distractionCount', value: value),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      distractionCountGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  distractionCountGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'distractionCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'distractionCount',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      distractionCountLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  distractionCountLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'distractionCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'distractionCount',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      distractionCountBetween(
+  distractionCountBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'distractionCount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'distractionCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      endTimeIsNull() {
+  endTimeIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'endTime',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'endTime'),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      endTimeIsNotNull() {
+  endTimeIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'endTime',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'endTime'),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      endTimeEqualTo(DateTime? value) {
+  endTimeEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'endTime',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'endTime', value: value),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      endTimeGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  endTimeGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'endTime',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'endTime',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      endTimeLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  endTimeLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'endTime',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'endTime',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      endTimeBetween(
+  endTimeBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'endTime',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'endTime',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
@@ -585,11 +595,13 @@ extension FocusSessionQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -598,11 +610,13 @@ extension FocusSessionQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -613,31 +627,33 @@ extension FocusSessionQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      notesIsNull() {
+  notesIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'notes',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'notes'),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      notesIsNotNull() {
+  notesIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'notes',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'notes'),
+      );
     });
   }
 
@@ -646,27 +662,31 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      notesGreaterThan(
+  notesGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -676,12 +696,14 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -693,28 +715,29 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'notes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'notes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      notesStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notesStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -723,124 +746,133 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition> notesContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition> notesMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'notes',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      notesIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notes',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      notesIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'notes',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'peakTaskId',
-      ));
-    });
-  }
-
-  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'peakTaskId',
-      ));
-    });
-  }
-
-  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdEqualTo(
-    String? value, {
+    String pattern, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'peakTaskId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'notes',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
+  notesIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'peakTaskId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'notes', value: ''),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdLessThan(
+  notesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'notes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
+  peakTaskIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'peakTaskId'),
+      );
+    });
+  }
+
+  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
+  peakTaskIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'peakTaskId'),
+      );
+    });
+  }
+
+  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
+  peakTaskIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'peakTaskId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
+  peakTaskIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'peakTaskId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'peakTaskId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdBetween(
+  peakTaskIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'peakTaskId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
+  peakTaskIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -848,196 +880,199 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'peakTaskId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'peakTaskId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  peakTaskIdStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'peakTaskId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'peakTaskId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  peakTaskIdEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'peakTaskId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'peakTaskId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdContains(String value, {bool caseSensitive = true}) {
+  peakTaskIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'peakTaskId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'peakTaskId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdMatches(String pattern, {bool caseSensitive = true}) {
+  peakTaskIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'peakTaskId',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'peakTaskId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdIsEmpty() {
+  peakTaskIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'peakTaskId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'peakTaskId', value: ''),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      peakTaskIdIsNotEmpty() {
+  peakTaskIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'peakTaskId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'peakTaskId', value: ''),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      plannedDurationMinutesEqualTo(int value) {
+  plannedDurationMinutesEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'plannedDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'plannedDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      plannedDurationMinutesGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  plannedDurationMinutesGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'plannedDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'plannedDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      plannedDurationMinutesLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  plannedDurationMinutesLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'plannedDurationMinutes',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'plannedDurationMinutes',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      plannedDurationMinutesBetween(
+  plannedDurationMinutesBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'plannedDurationMinutes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'plannedDurationMinutes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      startTimeEqualTo(DateTime value) {
+  startTimeEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'startTime',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'startTime', value: value),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      startTimeGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  startTimeGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'startTime',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'startTime',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      startTimeLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  startTimeLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'startTime',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'startTime',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      startTimeBetween(
+  startTimeBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'startTime',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'startTime',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
@@ -1046,27 +1081,31 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      titleGreaterThan(
+  titleGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1076,12 +1115,14 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1093,28 +1134,29 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'title',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'title',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      titleStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  titleStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1123,55 +1165,61 @@ extension FocusSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition> titleContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition> titleMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'title',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'title',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      titleIsEmpty() {
+  titleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'title',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'title', value: ''),
+      );
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterFilterCondition>
-      titleIsNotEmpty() {
+  titleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'title',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'title', value: ''),
+      );
     });
   }
 }
@@ -1185,14 +1233,14 @@ extension FocusSessionQueryLinks
 extension FocusSessionQuerySortBy
     on QueryBuilder<FocusSession, FocusSession, QSortBy> {
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByActualDurationMinutes() {
+  sortByActualDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.asc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByActualDurationMinutesDesc() {
+  sortByActualDurationMinutesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.desc);
     });
@@ -1211,14 +1259,14 @@ extension FocusSessionQuerySortBy
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByDistractionCount() {
+  sortByDistractionCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'distractionCount', Sort.asc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByDistractionCountDesc() {
+  sortByDistractionCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'distractionCount', Sort.desc);
     });
@@ -1255,21 +1303,21 @@ extension FocusSessionQuerySortBy
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByPeakTaskIdDesc() {
+  sortByPeakTaskIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'peakTaskId', Sort.desc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByPlannedDurationMinutes() {
+  sortByPlannedDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'plannedDurationMinutes', Sort.asc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      sortByPlannedDurationMinutesDesc() {
+  sortByPlannedDurationMinutesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'plannedDurationMinutes', Sort.desc);
     });
@@ -1303,14 +1351,14 @@ extension FocusSessionQuerySortBy
 extension FocusSessionQuerySortThenBy
     on QueryBuilder<FocusSession, FocusSession, QSortThenBy> {
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByActualDurationMinutes() {
+  thenByActualDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.asc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByActualDurationMinutesDesc() {
+  thenByActualDurationMinutesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actualDurationMinutes', Sort.desc);
     });
@@ -1329,14 +1377,14 @@ extension FocusSessionQuerySortThenBy
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByDistractionCount() {
+  thenByDistractionCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'distractionCount', Sort.asc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByDistractionCountDesc() {
+  thenByDistractionCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'distractionCount', Sort.desc);
     });
@@ -1385,21 +1433,21 @@ extension FocusSessionQuerySortThenBy
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByPeakTaskIdDesc() {
+  thenByPeakTaskIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'peakTaskId', Sort.desc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByPlannedDurationMinutes() {
+  thenByPlannedDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'plannedDurationMinutes', Sort.asc);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QAfterSortBy>
-      thenByPlannedDurationMinutesDesc() {
+  thenByPlannedDurationMinutesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'plannedDurationMinutes', Sort.desc);
     });
@@ -1433,7 +1481,7 @@ extension FocusSessionQuerySortThenBy
 extension FocusSessionQueryWhereDistinct
     on QueryBuilder<FocusSession, FocusSession, QDistinct> {
   QueryBuilder<FocusSession, FocusSession, QDistinct>
-      distinctByActualDurationMinutes() {
+  distinctByActualDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'actualDurationMinutes');
     });
@@ -1446,7 +1494,7 @@ extension FocusSessionQueryWhereDistinct
   }
 
   QueryBuilder<FocusSession, FocusSession, QDistinct>
-      distinctByDistractionCount() {
+  distinctByDistractionCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'distractionCount');
     });
@@ -1458,22 +1506,24 @@ extension FocusSessionQueryWhereDistinct
     });
   }
 
-  QueryBuilder<FocusSession, FocusSession, QDistinct> distinctByNotes(
-      {bool caseSensitive = true}) {
+  QueryBuilder<FocusSession, FocusSession, QDistinct> distinctByNotes({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notes', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<FocusSession, FocusSession, QDistinct> distinctByPeakTaskId(
-      {bool caseSensitive = true}) {
+  QueryBuilder<FocusSession, FocusSession, QDistinct> distinctByPeakTaskId({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'peakTaskId', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<FocusSession, FocusSession, QDistinct>
-      distinctByPlannedDurationMinutes() {
+  distinctByPlannedDurationMinutes() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'plannedDurationMinutes');
     });
@@ -1485,8 +1535,9 @@ extension FocusSessionQueryWhereDistinct
     });
   }
 
-  QueryBuilder<FocusSession, FocusSession, QDistinct> distinctByTitle(
-      {bool caseSensitive = true}) {
+  QueryBuilder<FocusSession, FocusSession, QDistinct> distinctByTitle({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'title', caseSensitive: caseSensitive);
     });
@@ -1502,7 +1553,7 @@ extension FocusSessionQueryProperty
   }
 
   QueryBuilder<FocusSession, int, QQueryOperations>
-      actualDurationMinutesProperty() {
+  actualDurationMinutesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'actualDurationMinutes');
     });
@@ -1539,7 +1590,7 @@ extension FocusSessionQueryProperty
   }
 
   QueryBuilder<FocusSession, int, QQueryOperations>
-      plannedDurationMinutesProperty() {
+  plannedDurationMinutesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'plannedDurationMinutes');
     });

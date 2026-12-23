@@ -7,7 +7,7 @@ part of 'psychosomatic_scan.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetPsychosomaticScanCollection on Isar {
   IsarCollection<PsychosomaticScan> get psychosomaticScans => this.collection();
@@ -27,11 +27,7 @@ const PsychosomaticScanSchema = CollectionSchema(
       name: r'contextLabel',
       type: IsarType.string,
     ),
-    r'date': PropertySchema(
-      id: 2,
-      name: r'date',
-      type: IsarType.dateTime,
-    ),
+    r'date': PropertySchema(id: 2, name: r'date', type: IsarType.dateTime),
     r'energyLevel': PropertySchema(
       id: 3,
       name: r'energyLevel',
@@ -52,11 +48,7 @@ const PsychosomaticScanSchema = CollectionSchema(
       name: r'muscleTension',
       type: IsarType.long,
     ),
-    r'posture': PropertySchema(
-      id: 7,
-      name: r'posture',
-      type: IsarType.long,
-    ),
+    r'posture': PropertySchema(id: 7, name: r'posture', type: IsarType.long),
     r'skinReaction': PropertySchema(
       id: 8,
       name: r'skinReaction',
@@ -66,8 +58,9 @@ const PsychosomaticScanSchema = CollectionSchema(
       id: 9,
       name: r'stressScore',
       type: IsarType.double,
-    )
+    ),
   },
+
   estimateSize: _psychosomaticScanEstimateSize,
   serialize: _psychosomaticScanSerialize,
   deserialize: _psychosomaticScanDeserialize,
@@ -84,16 +77,17 @@ const PsychosomaticScanSchema = CollectionSchema(
           name: r'date',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _psychosomaticScanGetId,
   getLinks: _psychosomaticScanGetLinks,
   attach: _psychosomaticScanAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _psychosomaticScanEstimateSize(
@@ -181,12 +175,16 @@ Id _psychosomaticScanGetId(PsychosomaticScan object) {
 }
 
 List<IsarLinkBase<dynamic>> _psychosomaticScanGetLinks(
-    PsychosomaticScan object) {
+  PsychosomaticScan object,
+) {
   return [];
 }
 
 void _psychosomaticScanAttach(
-    IsarCollection<dynamic> col, Id id, PsychosomaticScan object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  PsychosomaticScan object,
+) {
   object.id = id;
 }
 
@@ -239,8 +237,10 @@ extension PsychosomaticScanByIndex on IsarCollection<PsychosomaticScan> {
     return putAllByIndex(r'date', objects);
   }
 
-  List<Id> putAllByDateSync(List<PsychosomaticScan> objects,
-      {bool saveLinks = true}) {
+  List<Id> putAllByDateSync(
+    List<PsychosomaticScan> objects, {
+    bool saveLinks = true,
+  }) {
     return putAllByIndexSync(r'date', objects, saveLinks: saveLinks);
   }
 }
@@ -265,17 +265,14 @@ extension PsychosomaticScanQueryWhereSort
 extension PsychosomaticScanQueryWhere
     on QueryBuilder<PsychosomaticScan, PsychosomaticScan, QWhereClause> {
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      idEqualTo(Id id) {
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -298,7 +295,7 @@ extension PsychosomaticScanQueryWhere
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -307,7 +304,7 @@ extension PsychosomaticScanQueryWhere
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      idLessThan(Id id, {bool include = false}) {
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -316,112 +313,121 @@ extension PsychosomaticScanQueryWhere
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      idBetween(
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      dateEqualTo(DateTime date) {
+  dateEqualTo(DateTime date) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'date',
-        value: [date],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'date', value: [date]),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      dateNotEqualTo(DateTime date) {
+  dateNotEqualTo(DateTime date) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [],
-              upper: [date],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [date],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [],
+                upper: [date],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [date],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [date],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [],
-              upper: [date],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [date],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [],
+                upper: [date],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      dateGreaterThan(
-    DateTime date, {
-    bool include = false,
-  }) {
+  dateGreaterThan(DateTime date, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'date',
-        lower: [date],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'date',
+          lower: [date],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      dateLessThan(
-    DateTime date, {
-    bool include = false,
-  }) {
+  dateLessThan(DateTime date, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'date',
-        lower: [],
-        upper: [date],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'date',
+          lower: [],
+          upper: [date],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterWhereClause>
-      dateBetween(
+  dateBetween(
     DateTime lowerDate,
     DateTime upperDate, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'date',
-        lower: [lowerDate],
-        includeLower: includeLower,
-        upper: [upperDate],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'date',
+          lower: [lowerDate],
+          includeLower: includeLower,
+          upper: [upperDate],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -429,109 +435,111 @@ extension PsychosomaticScanQueryWhere
 extension PsychosomaticScanQueryFilter
     on QueryBuilder<PsychosomaticScan, PsychosomaticScan, QFilterCondition> {
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      breathDepthEqualTo(int value) {
+  breathDepthEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'breathDepth',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'breathDepth', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      breathDepthGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  breathDepthGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'breathDepth',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'breathDepth',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      breathDepthLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  breathDepthLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'breathDepth',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'breathDepth',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      breathDepthBetween(
+  breathDepthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'breathDepth',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'breathDepth',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  contextLabelEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'contextLabel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'contextLabel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'contextLabel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelLessThan(
+  contextLabelGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'contextLabel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'contextLabel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelBetween(
+  contextLabelLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'contextLabel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
+  contextLabelBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -539,583 +547,586 @@ extension PsychosomaticScanQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'contextLabel',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'contextLabel',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  contextLabelStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'contextLabel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'contextLabel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  contextLabelEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'contextLabel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'contextLabel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelContains(String value, {bool caseSensitive = true}) {
+  contextLabelContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'contextLabel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'contextLabel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelMatches(String pattern, {bool caseSensitive = true}) {
+  contextLabelMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'contextLabel',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'contextLabel',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelIsEmpty() {
+  contextLabelIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'contextLabel',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'contextLabel', value: ''),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      contextLabelIsNotEmpty() {
+  contextLabelIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'contextLabel',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'contextLabel', value: ''),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      dateEqualTo(DateTime value) {
+  dateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'date',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'date', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      dateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  dateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'date',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'date',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      dateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  dateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'date',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'date',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      dateBetween(
+  dateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'date',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'date',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      energyLevelEqualTo(int value) {
+  energyLevelEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'energyLevel',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'energyLevel', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      energyLevelGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  energyLevelGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'energyLevel',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'energyLevel',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      energyLevelLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  energyLevelLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'energyLevel',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'energyLevel',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      energyLevelBetween(
+  energyLevelBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'energyLevel',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'energyLevel',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      headStomachDisturbanceEqualTo(int value) {
+  headStomachDisturbanceEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'headStomachDisturbance',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'headStomachDisturbance',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      headStomachDisturbanceGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  headStomachDisturbanceGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'headStomachDisturbance',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'headStomachDisturbance',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      headStomachDisturbanceLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  headStomachDisturbanceLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'headStomachDisturbance',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'headStomachDisturbance',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      headStomachDisturbanceBetween(
+  headStomachDisturbanceBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'headStomachDisturbance',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'headStomachDisturbance',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      idEqualTo(Id value) {
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      idBetween(
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      jawClenchEqualTo(int value) {
+  jawClenchEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'jawClench',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'jawClench', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      jawClenchGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  jawClenchGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'jawClench',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'jawClench',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      jawClenchLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  jawClenchLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'jawClench',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'jawClench',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      jawClenchBetween(
+  jawClenchBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'jawClench',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'jawClench',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      muscleTensionEqualTo(int value) {
+  muscleTensionEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'muscleTension',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'muscleTension', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      muscleTensionGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  muscleTensionGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'muscleTension',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'muscleTension',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      muscleTensionLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  muscleTensionLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'muscleTension',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'muscleTension',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      muscleTensionBetween(
+  muscleTensionBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'muscleTension',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'muscleTension',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      postureEqualTo(int value) {
+  postureEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'posture',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'posture', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      postureGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  postureGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'posture',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'posture',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      postureLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  postureLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'posture',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'posture',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      postureBetween(
+  postureBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'posture',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'posture',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      skinReactionEqualTo(int value) {
+  skinReactionEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'skinReaction',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'skinReaction', value: value),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      skinReactionGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  skinReactionGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'skinReaction',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'skinReaction',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      skinReactionLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  skinReactionLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'skinReaction',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'skinReaction',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      skinReactionBetween(
+  skinReactionBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'skinReaction',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'skinReaction',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      stressScoreEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  stressScoreEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'stressScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'stressScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      stressScoreGreaterThan(
+  stressScoreGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'stressScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'stressScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      stressScoreLessThan(
+  stressScoreLessThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'stressScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'stressScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterFilterCondition>
-      stressScoreBetween(
+  stressScoreBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1123,14 +1134,17 @@ extension PsychosomaticScanQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'stressScore',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'stressScore',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 }
@@ -1144,140 +1158,140 @@ extension PsychosomaticScanQueryLinks
 extension PsychosomaticScanQuerySortBy
     on QueryBuilder<PsychosomaticScan, PsychosomaticScan, QSortBy> {
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByBreathDepth() {
+  sortByBreathDepth() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'breathDepth', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByBreathDepthDesc() {
+  sortByBreathDepthDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'breathDepth', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByContextLabel() {
+  sortByContextLabel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'contextLabel', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByContextLabelDesc() {
+  sortByContextLabelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'contextLabel', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByDate() {
+  sortByDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByDateDesc() {
+  sortByDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByEnergyLevel() {
+  sortByEnergyLevel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'energyLevel', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByEnergyLevelDesc() {
+  sortByEnergyLevelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'energyLevel', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByHeadStomachDisturbance() {
+  sortByHeadStomachDisturbance() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'headStomachDisturbance', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByHeadStomachDisturbanceDesc() {
+  sortByHeadStomachDisturbanceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'headStomachDisturbance', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByJawClench() {
+  sortByJawClench() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'jawClench', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByJawClenchDesc() {
+  sortByJawClenchDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'jawClench', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByMuscleTension() {
+  sortByMuscleTension() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'muscleTension', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByMuscleTensionDesc() {
+  sortByMuscleTensionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'muscleTension', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByPosture() {
+  sortByPosture() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'posture', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByPostureDesc() {
+  sortByPostureDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'posture', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortBySkinReaction() {
+  sortBySkinReaction() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'skinReaction', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortBySkinReactionDesc() {
+  sortBySkinReactionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'skinReaction', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByStressScore() {
+  sortByStressScore() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'stressScore', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      sortByStressScoreDesc() {
+  sortByStressScoreDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'stressScore', Sort.desc);
     });
@@ -1287,70 +1301,70 @@ extension PsychosomaticScanQuerySortBy
 extension PsychosomaticScanQuerySortThenBy
     on QueryBuilder<PsychosomaticScan, PsychosomaticScan, QSortThenBy> {
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByBreathDepth() {
+  thenByBreathDepth() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'breathDepth', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByBreathDepthDesc() {
+  thenByBreathDepthDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'breathDepth', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByContextLabel() {
+  thenByContextLabel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'contextLabel', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByContextLabelDesc() {
+  thenByContextLabelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'contextLabel', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByDate() {
+  thenByDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByDateDesc() {
+  thenByDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByEnergyLevel() {
+  thenByEnergyLevel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'energyLevel', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByEnergyLevelDesc() {
+  thenByEnergyLevelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'energyLevel', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByHeadStomachDisturbance() {
+  thenByHeadStomachDisturbance() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'headStomachDisturbance', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByHeadStomachDisturbanceDesc() {
+  thenByHeadStomachDisturbanceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'headStomachDisturbance', Sort.desc);
     });
@@ -1363,77 +1377,77 @@ extension PsychosomaticScanQuerySortThenBy
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByJawClench() {
+  thenByJawClench() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'jawClench', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByJawClenchDesc() {
+  thenByJawClenchDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'jawClench', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByMuscleTension() {
+  thenByMuscleTension() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'muscleTension', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByMuscleTensionDesc() {
+  thenByMuscleTensionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'muscleTension', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByPosture() {
+  thenByPosture() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'posture', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByPostureDesc() {
+  thenByPostureDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'posture', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenBySkinReaction() {
+  thenBySkinReaction() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'skinReaction', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenBySkinReactionDesc() {
+  thenBySkinReactionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'skinReaction', Sort.desc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByStressScore() {
+  thenByStressScore() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'stressScore', Sort.asc);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QAfterSortBy>
-      thenByStressScoreDesc() {
+  thenByStressScoreDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'stressScore', Sort.desc);
     });
@@ -1443,70 +1457,70 @@ extension PsychosomaticScanQuerySortThenBy
 extension PsychosomaticScanQueryWhereDistinct
     on QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct> {
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByBreathDepth() {
+  distinctByBreathDepth() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'breathDepth');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByContextLabel({bool caseSensitive = true}) {
+  distinctByContextLabel({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'contextLabel', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByDate() {
+  distinctByDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'date');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByEnergyLevel() {
+  distinctByEnergyLevel() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'energyLevel');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByHeadStomachDisturbance() {
+  distinctByHeadStomachDisturbance() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'headStomachDisturbance');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByJawClench() {
+  distinctByJawClench() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'jawClench');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByMuscleTension() {
+  distinctByMuscleTension() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'muscleTension');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByPosture() {
+  distinctByPosture() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'posture');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctBySkinReaction() {
+  distinctBySkinReaction() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'skinReaction');
     });
   }
 
   QueryBuilder<PsychosomaticScan, PsychosomaticScan, QDistinct>
-      distinctByStressScore() {
+  distinctByStressScore() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'stressScore');
     });
@@ -1528,7 +1542,7 @@ extension PsychosomaticScanQueryProperty
   }
 
   QueryBuilder<PsychosomaticScan, String, QQueryOperations>
-      contextLabelProperty() {
+  contextLabelProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'contextLabel');
     });
@@ -1547,7 +1561,7 @@ extension PsychosomaticScanQueryProperty
   }
 
   QueryBuilder<PsychosomaticScan, int, QQueryOperations>
-      headStomachDisturbanceProperty() {
+  headStomachDisturbanceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'headStomachDisturbance');
     });
@@ -1560,7 +1574,7 @@ extension PsychosomaticScanQueryProperty
   }
 
   QueryBuilder<PsychosomaticScan, int, QQueryOperations>
-      muscleTensionProperty() {
+  muscleTensionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'muscleTension');
     });
@@ -1573,14 +1587,14 @@ extension PsychosomaticScanQueryProperty
   }
 
   QueryBuilder<PsychosomaticScan, int, QQueryOperations>
-      skinReactionProperty() {
+  skinReactionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'skinReaction');
     });
   }
 
   QueryBuilder<PsychosomaticScan, double, QQueryOperations>
-      stressScoreProperty() {
+  stressScoreProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'stressScore');
     });

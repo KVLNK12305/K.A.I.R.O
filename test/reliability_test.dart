@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:kairo/core/models/daily_plan.dart';
 import 'package:kairo/core/models/financial_event.dart';
 import 'package:kairo/core/models/focus_session.dart';

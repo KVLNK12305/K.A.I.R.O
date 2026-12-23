@@ -7,7 +7,7 @@ part of 'gita_shloka.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetGitaShlokaCollection on Isar {
   IsarCollection<GitaShloka> get gitaShlokas => this.collection();
@@ -17,21 +17,13 @@ const GitaShlokaSchema = CollectionSchema(
   name: r'GitaShloka',
   id: -4621519433409578866,
   properties: {
-    r'chapter': PropertySchema(
-      id: 0,
-      name: r'chapter',
-      type: IsarType.long,
-    ),
+    r'chapter': PropertySchema(id: 0, name: r'chapter', type: IsarType.long),
     r'hindiTranslation': PropertySchema(
       id: 1,
       name: r'hindiTranslation',
       type: IsarType.string,
     ),
-    r'slok': PropertySchema(
-      id: 2,
-      name: r'slok',
-      type: IsarType.string,
-    ),
+    r'slok': PropertySchema(id: 2, name: r'slok', type: IsarType.string),
     r'translation': PropertySchema(
       id: 3,
       name: r'translation',
@@ -42,12 +34,9 @@ const GitaShlokaSchema = CollectionSchema(
       name: r'transliteration',
       type: IsarType.string,
     ),
-    r'verse': PropertySchema(
-      id: 5,
-      name: r'verse',
-      type: IsarType.long,
-    )
+    r'verse': PropertySchema(id: 5, name: r'verse', type: IsarType.long),
   },
+
   estimateSize: _gitaShlokaEstimateSize,
   serialize: _gitaShlokaSerialize,
   deserialize: _gitaShlokaDeserialize,
@@ -64,16 +53,17 @@ const GitaShlokaSchema = CollectionSchema(
           name: r'chapter',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _gitaShlokaGetId,
   getLinks: _gitaShlokaGetLinks,
   attach: _gitaShlokaAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _gitaShlokaEstimateSize(
@@ -178,10 +168,7 @@ extension GitaShlokaQueryWhere
     on QueryBuilder<GitaShloka, GitaShloka, QWhereClause> {
   QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
@@ -207,8 +194,10 @@ extension GitaShlokaQueryWhere
     });
   }
 
-  QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> idGreaterThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> idGreaterThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -216,8 +205,10 @@ extension GitaShlokaQueryWhere
     });
   }
 
-  QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> idLessThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -232,56 +223,67 @@ extension GitaShlokaQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> chapterEqualTo(
-      int chapter) {
+    int chapter,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'chapter',
-        value: [chapter],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'chapter', value: [chapter]),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterWhereClause> chapterNotEqualTo(
-      int chapter) {
+    int chapter,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'chapter',
-              lower: [],
-              upper: [chapter],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'chapter',
-              lower: [chapter],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'chapter',
+                lower: [],
+                upper: [chapter],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'chapter',
+                lower: [chapter],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'chapter',
-              lower: [chapter],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'chapter',
-              lower: [],
-              upper: [chapter],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'chapter',
+                lower: [chapter],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'chapter',
+                lower: [],
+                upper: [chapter],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -291,12 +293,14 @@ extension GitaShlokaQueryWhere
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'chapter',
-        lower: [chapter],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'chapter',
+          lower: [chapter],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
@@ -305,12 +309,14 @@ extension GitaShlokaQueryWhere
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'chapter',
-        lower: [],
-        upper: [chapter],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'chapter',
+          lower: [],
+          upper: [chapter],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
@@ -321,13 +327,15 @@ extension GitaShlokaQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'chapter',
-        lower: [lowerChapter],
-        includeLower: includeLower,
-        upper: [upperChapter],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'chapter',
+          lower: [lowerChapter],
+          includeLower: includeLower,
+          upper: [upperChapter],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -335,26 +343,25 @@ extension GitaShlokaQueryWhere
 extension GitaShlokaQueryFilter
     on QueryBuilder<GitaShloka, GitaShloka, QFilterCondition> {
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> chapterEqualTo(
-      int value) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'chapter',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'chapter', value: value),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      chapterGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  chapterGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'chapter',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'chapter',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -363,11 +370,13 @@ extension GitaShlokaQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'chapter',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'chapter',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -378,64 +387,69 @@ extension GitaShlokaQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'chapter',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'chapter',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  hindiTranslationEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'hindiTranslation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'hindiTranslation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'hindiTranslation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationLessThan(
+  hindiTranslationGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'hindiTranslation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'hindiTranslation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationBetween(
+  hindiTranslationLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'hindiTranslation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
+  hindiTranslationBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -443,94 +457,96 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'hindiTranslation',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'hindiTranslation',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  hindiTranslationStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'hindiTranslation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'hindiTranslation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  hindiTranslationEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'hindiTranslation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'hindiTranslation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationContains(String value, {bool caseSensitive = true}) {
+  hindiTranslationContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'hindiTranslation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'hindiTranslation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationMatches(String pattern, {bool caseSensitive = true}) {
+  hindiTranslationMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'hindiTranslation',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'hindiTranslation',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationIsEmpty() {
+  hindiTranslationIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'hindiTranslation',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'hindiTranslation', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      hindiTranslationIsNotEmpty() {
+  hindiTranslationIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'hindiTranslation',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'hindiTranslation', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
@@ -539,11 +555,13 @@ extension GitaShlokaQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -552,11 +570,13 @@ extension GitaShlokaQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -567,13 +587,15 @@ extension GitaShlokaQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
@@ -582,11 +604,13 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'slok',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'slok',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -596,12 +620,14 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'slok',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'slok',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -611,12 +637,14 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'slok',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'slok',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -628,14 +656,16 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'slok',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'slok',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -644,11 +674,13 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'slok',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'slok',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -657,104 +689,113 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'slok',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'slok',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> slokContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'slok',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'slok',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> slokMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'slok',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'slok',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> slokIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'slok',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'slok', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> slokIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'slok',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'slok', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  translationEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'translation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'translation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationGreaterThan(
+  translationGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'translation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'translation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationLessThan(
+  translationLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'translation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'translation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationBetween(
+  translationBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -762,135 +803,140 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'translation',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'translation',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  translationStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'translation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'translation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  translationEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'translation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'translation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationContains(String value, {bool caseSensitive = true}) {
+  translationContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'translation',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'translation',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationMatches(String pattern, {bool caseSensitive = true}) {
+  translationMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'translation',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'translation',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationIsEmpty() {
+  translationIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'translation',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'translation', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      translationIsNotEmpty() {
+  translationIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'translation',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'translation', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  transliterationEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'transliteration',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'transliteration',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'transliteration',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationLessThan(
+  transliterationGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'transliteration',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'transliteration',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationBetween(
+  transliterationLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'transliteration',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
+  transliterationBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -898,94 +944,96 @@ extension GitaShlokaQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'transliteration',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'transliteration',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  transliterationStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'transliteration',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'transliteration',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  transliterationEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'transliteration',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'transliteration',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationContains(String value, {bool caseSensitive = true}) {
+  transliterationContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'transliteration',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'transliteration',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationMatches(String pattern, {bool caseSensitive = true}) {
+  transliterationMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'transliteration',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'transliteration',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationIsEmpty() {
+  transliterationIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'transliteration',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'transliteration', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition>
-      transliterationIsNotEmpty() {
+  transliterationIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'transliteration',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'transliteration', value: ''),
+      );
     });
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterFilterCondition> verseEqualTo(
-      int value) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'verse',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'verse', value: value),
+      );
     });
   }
 
@@ -994,11 +1042,13 @@ extension GitaShlokaQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'verse',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'verse',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1007,11 +1057,13 @@ extension GitaShlokaQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'verse',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'verse',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1022,13 +1074,15 @@ extension GitaShlokaQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'verse',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'verse',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -1060,7 +1114,7 @@ extension GitaShlokaQuerySortBy
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterSortBy>
-      sortByHindiTranslationDesc() {
+  sortByHindiTranslationDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hindiTranslation', Sort.desc);
     });
@@ -1097,7 +1151,7 @@ extension GitaShlokaQuerySortBy
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterSortBy>
-      sortByTransliterationDesc() {
+  sortByTransliterationDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'transliteration', Sort.desc);
     });
@@ -1137,7 +1191,7 @@ extension GitaShlokaQuerySortThenBy
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterSortBy>
-      thenByHindiTranslationDesc() {
+  thenByHindiTranslationDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hindiTranslation', Sort.desc);
     });
@@ -1186,7 +1240,7 @@ extension GitaShlokaQuerySortThenBy
   }
 
   QueryBuilder<GitaShloka, GitaShloka, QAfterSortBy>
-      thenByTransliterationDesc() {
+  thenByTransliterationDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'transliteration', Sort.desc);
     });
@@ -1213,33 +1267,41 @@ extension GitaShlokaQueryWhereDistinct
     });
   }
 
-  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctByHindiTranslation(
-      {bool caseSensitive = true}) {
+  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctByHindiTranslation({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'hindiTranslation',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'hindiTranslation',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
-  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctBySlok(
-      {bool caseSensitive = true}) {
+  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctBySlok({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'slok', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctByTranslation(
-      {bool caseSensitive = true}) {
+  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctByTranslation({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'translation', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctByTransliteration(
-      {bool caseSensitive = true}) {
+  QueryBuilder<GitaShloka, GitaShloka, QDistinct> distinctByTransliteration({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'transliteration',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'transliteration',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
@@ -1265,7 +1327,7 @@ extension GitaShlokaQueryProperty
   }
 
   QueryBuilder<GitaShloka, String, QQueryOperations>
-      hindiTranslationProperty() {
+  hindiTranslationProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'hindiTranslation');
     });

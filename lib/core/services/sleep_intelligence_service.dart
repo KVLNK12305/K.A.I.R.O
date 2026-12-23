@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/sleep_log.dart';
 import '../models/daily_plan.dart';
 import '../../main.dart';

@@ -7,7 +7,7 @@ part of 'brutalist_review.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetBrutalistReviewCollection on Isar {
   IsarCollection<BrutalistReview> get brutalistReviews => this.collection();
@@ -28,11 +28,7 @@ const BrutalistReviewSchema = CollectionSchema(
       type: IsarType.byte,
       enumMap: _BrutalistReviewcowardiceTagEnumValueMap,
     ),
-    r'date': PropertySchema(
-      id: 2,
-      name: r'date',
-      type: IsarType.dateTime,
-    ),
+    r'date': PropertySchema(id: 2, name: r'date', type: IsarType.dateTime),
     r'futureCostLost': PropertySchema(
       id: 3,
       name: r'futureCostLost',
@@ -48,12 +44,9 @@ const BrutalistReviewSchema = CollectionSchema(
       name: r'isCompleted',
       type: IsarType.bool,
     ),
-    r'vent': PropertySchema(
-      id: 6,
-      name: r'vent',
-      type: IsarType.string,
-    )
+    r'vent': PropertySchema(id: 6, name: r'vent', type: IsarType.string),
   },
+
   estimateSize: _brutalistReviewEstimateSize,
   serialize: _brutalistReviewSerialize,
   deserialize: _brutalistReviewDeserialize,
@@ -70,16 +63,17 @@ const BrutalistReviewSchema = CollectionSchema(
           name: r'date',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _brutalistReviewGetId,
   getLinks: _brutalistReviewGetLinks,
   attach: _brutalistReviewAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _brutalistReviewEstimateSize(
@@ -117,8 +111,10 @@ BrutalistReview _brutalistReviewDeserialize(
 ) {
   final object = BrutalistReview();
   object.cowardiceDescription = reader.readString(offsets[0]);
-  object.cowardiceTag = _BrutalistReviewcowardiceTagValueEnumMap[
-          reader.readByteOrNull(offsets[1])] ??
+  object.cowardiceTag =
+      _BrutalistReviewcowardiceTagValueEnumMap[reader.readByteOrNull(
+        offsets[1],
+      )] ??
       CowardiceTag.none;
   object.date = reader.readDateTime(offsets[2]);
   object.futureCostLost = reader.readDouble(offsets[3]);
@@ -139,9 +135,11 @@ P _brutalistReviewDeserializeProp<P>(
     case 0:
       return (reader.readString(offset)) as P;
     case 1:
-      return (_BrutalistReviewcowardiceTagValueEnumMap[
-              reader.readByteOrNull(offset)] ??
-          CowardiceTag.none) as P;
+      return (_BrutalistReviewcowardiceTagValueEnumMap[reader.readByteOrNull(
+                offset,
+              )] ??
+              CowardiceTag.none)
+          as P;
     case 2:
       return (reader.readDateTime(offset)) as P;
     case 3:
@@ -181,7 +179,10 @@ List<IsarLinkBase<dynamic>> _brutalistReviewGetLinks(BrutalistReview object) {
 }
 
 void _brutalistReviewAttach(
-    IsarCollection<dynamic> col, Id id, BrutalistReview object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  BrutalistReview object,
+) {
   object.id = id;
 }
 
@@ -234,8 +235,10 @@ extension BrutalistReviewByIndex on IsarCollection<BrutalistReview> {
     return putAllByIndex(r'date', objects);
   }
 
-  List<Id> putAllByDateSync(List<BrutalistReview> objects,
-      {bool saveLinks = true}) {
+  List<Id> putAllByDateSync(
+    List<BrutalistReview> objects, {
+    bool saveLinks = true,
+  }) {
     return putAllByIndexSync(r'date', objects, saveLinks: saveLinks);
   }
 }
@@ -260,17 +263,15 @@ extension BrutalistReviewQueryWhereSort
 extension BrutalistReviewQueryWhere
     on QueryBuilder<BrutalistReview, BrutalistReview, QWhereClause> {
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -293,7 +294,7 @@ extension BrutalistReviewQueryWhere
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -302,8 +303,9 @@ extension BrutalistReviewQueryWhere
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -318,87 +320,95 @@ extension BrutalistReviewQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause> dateEqualTo(
-      DateTime date) {
+    DateTime date,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'date',
-        value: [date],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'date', value: [date]),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause>
-      dateNotEqualTo(DateTime date) {
+  dateNotEqualTo(DateTime date) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [],
-              upper: [date],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [date],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [],
+                upper: [date],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [date],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [date],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'date',
-              lower: [],
-              upper: [date],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [date],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'date',
+                lower: [],
+                upper: [date],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause>
-      dateGreaterThan(
-    DateTime date, {
-    bool include = false,
-  }) {
+  dateGreaterThan(DateTime date, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'date',
-        lower: [date],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'date',
+          lower: [date],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterWhereClause>
-      dateLessThan(
-    DateTime date, {
-    bool include = false,
-  }) {
+  dateLessThan(DateTime date, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'date',
-        lower: [],
-        upper: [date],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'date',
+          lower: [],
+          upper: [date],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
@@ -409,13 +419,15 @@ extension BrutalistReviewQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'date',
-        lower: [lowerDate],
-        includeLower: includeLower,
-        upper: [upperDate],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'date',
+          lower: [lowerDate],
+          includeLower: includeLower,
+          upper: [upperDate],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -423,53 +435,56 @@ extension BrutalistReviewQueryWhere
 extension BrutalistReviewQueryFilter
     on QueryBuilder<BrutalistReview, BrutalistReview, QFilterCondition> {
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  cowardiceDescriptionEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'cowardiceDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'cowardiceDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'cowardiceDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionLessThan(
+  cowardiceDescriptionGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'cowardiceDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cowardiceDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionBetween(
+  cowardiceDescriptionLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cowardiceDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
+  cowardiceDescriptionBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -477,247 +492,256 @@ extension BrutalistReviewQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'cowardiceDescription',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cowardiceDescription',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  cowardiceDescriptionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'cowardiceDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'cowardiceDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  cowardiceDescriptionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'cowardiceDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'cowardiceDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionContains(String value, {bool caseSensitive = true}) {
+  cowardiceDescriptionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'cowardiceDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'cowardiceDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionMatches(String pattern, {bool caseSensitive = true}) {
+  cowardiceDescriptionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'cowardiceDescription',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'cowardiceDescription',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionIsEmpty() {
+  cowardiceDescriptionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'cowardiceDescription',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cowardiceDescription', value: ''),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceDescriptionIsNotEmpty() {
+  cowardiceDescriptionIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'cowardiceDescription',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'cowardiceDescription',
+          value: '',
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceTagEqualTo(CowardiceTag value) {
+  cowardiceTagEqualTo(CowardiceTag value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'cowardiceTag',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cowardiceTag', value: value),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceTagGreaterThan(
-    CowardiceTag value, {
-    bool include = false,
-  }) {
+  cowardiceTagGreaterThan(CowardiceTag value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'cowardiceTag',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cowardiceTag',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceTagLessThan(
-    CowardiceTag value, {
-    bool include = false,
-  }) {
+  cowardiceTagLessThan(CowardiceTag value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'cowardiceTag',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cowardiceTag',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      cowardiceTagBetween(
+  cowardiceTagBetween(
     CowardiceTag lower,
     CowardiceTag upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'cowardiceTag',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cowardiceTag',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      dateEqualTo(DateTime value) {
+  dateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'date',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'date', value: value),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      dateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  dateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'date',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'date',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      dateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  dateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'date',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'date',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      dateBetween(
+  dateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'date',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'date',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      futureCostLostEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  futureCostLostEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'futureCostLost',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'futureCostLost',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      futureCostLostGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'futureCostLost',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      futureCostLostLessThan(
+  futureCostLostGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'futureCostLost',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'futureCostLost',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      futureCostLostBetween(
+  futureCostLostLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'futureCostLost',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
+  futureCostLostBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -725,65 +749,71 @@ extension BrutalistReviewQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'futureCostLost',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'futureCostLost',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  highlightEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'highlight',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'highlight',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'highlight',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightLessThan(
+  highlightGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'highlight',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'highlight',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightBetween(
+  highlightLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'highlight',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
+  highlightBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -791,201 +821,204 @@ extension BrutalistReviewQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'highlight',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'highlight',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  highlightStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'highlight',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'highlight',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  highlightEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'highlight',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'highlight',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightContains(String value, {bool caseSensitive = true}) {
+  highlightContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'highlight',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'highlight',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightMatches(String pattern, {bool caseSensitive = true}) {
+  highlightMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'highlight',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'highlight',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightIsEmpty() {
+  highlightIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'highlight',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'highlight', value: ''),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      highlightIsNotEmpty() {
+  highlightIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'highlight',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'highlight', value: ''),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      idEqualTo(Id value) {
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      idBetween(
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      isCompletedEqualTo(bool value) {
+  isCompletedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isCompleted',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isCompleted', value: value),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  ventEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'vent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'vent',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'vent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventLessThan(
+  ventGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'vent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'vent',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventBetween(
+  ventLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'vent',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
+  ventBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -993,84 +1026,86 @@ extension BrutalistReviewQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'vent',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'vent',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  ventStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'vent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'vent',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  ventEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'vent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'vent',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventContains(String value, {bool caseSensitive = true}) {
+  ventContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'vent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'vent',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventMatches(String pattern, {bool caseSensitive = true}) {
+  ventMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'vent',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'vent',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventIsEmpty() {
+  ventIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'vent',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'vent', value: ''),
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterFilterCondition>
-      ventIsNotEmpty() {
+  ventIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'vent',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'vent', value: ''),
+      );
     });
   }
 }
@@ -1084,28 +1119,28 @@ extension BrutalistReviewQueryLinks
 extension BrutalistReviewQuerySortBy
     on QueryBuilder<BrutalistReview, BrutalistReview, QSortBy> {
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByCowardiceDescription() {
+  sortByCowardiceDescription() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceDescription', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByCowardiceDescriptionDesc() {
+  sortByCowardiceDescriptionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceDescription', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByCowardiceTag() {
+  sortByCowardiceTag() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceTag', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByCowardiceTagDesc() {
+  sortByCowardiceTagDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceTag', Sort.desc);
     });
@@ -1118,49 +1153,49 @@ extension BrutalistReviewQuerySortBy
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByDateDesc() {
+  sortByDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByFutureCostLost() {
+  sortByFutureCostLost() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'futureCostLost', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByFutureCostLostDesc() {
+  sortByFutureCostLostDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'futureCostLost', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByHighlight() {
+  sortByHighlight() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'highlight', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByHighlightDesc() {
+  sortByHighlightDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'highlight', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByIsCompleted() {
+  sortByIsCompleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isCompleted', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByIsCompletedDesc() {
+  sortByIsCompletedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isCompleted', Sort.desc);
     });
@@ -1173,7 +1208,7 @@ extension BrutalistReviewQuerySortBy
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      sortByVentDesc() {
+  sortByVentDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'vent', Sort.desc);
     });
@@ -1183,28 +1218,28 @@ extension BrutalistReviewQuerySortBy
 extension BrutalistReviewQuerySortThenBy
     on QueryBuilder<BrutalistReview, BrutalistReview, QSortThenBy> {
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByCowardiceDescription() {
+  thenByCowardiceDescription() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceDescription', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByCowardiceDescriptionDesc() {
+  thenByCowardiceDescriptionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceDescription', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByCowardiceTag() {
+  thenByCowardiceTag() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceTag', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByCowardiceTagDesc() {
+  thenByCowardiceTagDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cowardiceTag', Sort.desc);
     });
@@ -1217,35 +1252,35 @@ extension BrutalistReviewQuerySortThenBy
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByDateDesc() {
+  thenByDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByFutureCostLost() {
+  thenByFutureCostLost() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'futureCostLost', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByFutureCostLostDesc() {
+  thenByFutureCostLostDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'futureCostLost', Sort.desc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByHighlight() {
+  thenByHighlight() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'highlight', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByHighlightDesc() {
+  thenByHighlightDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'highlight', Sort.desc);
     });
@@ -1264,14 +1299,14 @@ extension BrutalistReviewQuerySortThenBy
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByIsCompleted() {
+  thenByIsCompleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isCompleted', Sort.asc);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByIsCompletedDesc() {
+  thenByIsCompletedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isCompleted', Sort.desc);
     });
@@ -1284,7 +1319,7 @@ extension BrutalistReviewQuerySortThenBy
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QAfterSortBy>
-      thenByVentDesc() {
+  thenByVentDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'vent', Sort.desc);
     });
@@ -1294,15 +1329,17 @@ extension BrutalistReviewQuerySortThenBy
 extension BrutalistReviewQueryWhereDistinct
     on QueryBuilder<BrutalistReview, BrutalistReview, QDistinct> {
   QueryBuilder<BrutalistReview, BrutalistReview, QDistinct>
-      distinctByCowardiceDescription({bool caseSensitive = true}) {
+  distinctByCowardiceDescription({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'cowardiceDescription',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'cowardiceDescription',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QDistinct>
-      distinctByCowardiceTag() {
+  distinctByCowardiceTag() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'cowardiceTag');
     });
@@ -1315,28 +1352,29 @@ extension BrutalistReviewQueryWhereDistinct
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QDistinct>
-      distinctByFutureCostLost() {
+  distinctByFutureCostLost() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'futureCostLost');
     });
   }
 
-  QueryBuilder<BrutalistReview, BrutalistReview, QDistinct> distinctByHighlight(
-      {bool caseSensitive = true}) {
+  QueryBuilder<BrutalistReview, BrutalistReview, QDistinct>
+  distinctByHighlight({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'highlight', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<BrutalistReview, BrutalistReview, QDistinct>
-      distinctByIsCompleted() {
+  distinctByIsCompleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isCompleted');
     });
   }
 
-  QueryBuilder<BrutalistReview, BrutalistReview, QDistinct> distinctByVent(
-      {bool caseSensitive = true}) {
+  QueryBuilder<BrutalistReview, BrutalistReview, QDistinct> distinctByVent({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'vent', caseSensitive: caseSensitive);
     });
@@ -1352,14 +1390,14 @@ extension BrutalistReviewQueryProperty
   }
 
   QueryBuilder<BrutalistReview, String, QQueryOperations>
-      cowardiceDescriptionProperty() {
+  cowardiceDescriptionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'cowardiceDescription');
     });
   }
 
   QueryBuilder<BrutalistReview, CowardiceTag, QQueryOperations>
-      cowardiceTagProperty() {
+  cowardiceTagProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'cowardiceTag');
     });
@@ -1372,7 +1410,7 @@ extension BrutalistReviewQueryProperty
   }
 
   QueryBuilder<BrutalistReview, double, QQueryOperations>
-      futureCostLostProperty() {
+  futureCostLostProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'futureCostLost');
     });

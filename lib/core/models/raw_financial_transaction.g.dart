@@ -7,7 +7,7 @@ part of 'raw_financial_transaction.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetRawFinancialTransactionCollection on Isar {
   IsarCollection<RawFinancialTransaction> get rawFinancialTransactions =>
@@ -18,11 +18,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
   name: r'RawFinancialTransaction',
   id: 4029167950303230722,
   properties: {
-    r'amount': PropertySchema(
-      id: 0,
-      name: r'amount',
-      type: IsarType.double,
-    ),
+    r'amount': PropertySchema(id: 0, name: r'amount', type: IsarType.double),
     r'currency': PropertySchema(
       id: 1,
       name: r'currency',
@@ -48,11 +44,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
       name: r'paymentMethod',
       type: IsarType.string,
     ),
-    r'rawBody': PropertySchema(
-      id: 6,
-      name: r'rawBody',
-      type: IsarType.string,
-    ),
+    r'rawBody': PropertySchema(id: 6, name: r'rawBody', type: IsarType.string),
     r'rawMerchant': PropertySchema(
       id: 7,
       name: r'rawMerchant',
@@ -78,11 +70,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
       name: r'resolvedFinancialEventId',
       type: IsarType.long,
     ),
-    r'source': PropertySchema(
-      id: 12,
-      name: r'source',
-      type: IsarType.string,
-    ),
+    r'source': PropertySchema(id: 12, name: r'source', type: IsarType.string),
     r'sourceAccountHint': PropertySchema(
       id: 13,
       name: r'sourceAccountHint',
@@ -97,8 +85,9 @@ const RawFinancialTransactionSchema = CollectionSchema(
       id: 15,
       name: r'timestamp',
       type: IsarType.dateTime,
-    )
+    ),
   },
+
   estimateSize: _rawFinancialTransactionEstimateSize,
   serialize: _rawFinancialTransactionSerialize,
   deserialize: _rawFinancialTransactionDeserialize,
@@ -115,7 +104,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
           name: r'source',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
     ),
     r'sourceTransactionId': IndexSchema(
@@ -128,7 +117,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
           name: r'sourceTransactionId',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
     ),
     r'fingerprint': IndexSchema(
@@ -141,7 +130,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
           name: r'fingerprint',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
     ),
     r'timestamp': IndexSchema(
@@ -154,7 +143,7 @@ const RawFinancialTransactionSchema = CollectionSchema(
           name: r'timestamp',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
     ),
     r'referenceNumber': IndexSchema(
@@ -167,16 +156,17 @@ const RawFinancialTransactionSchema = CollectionSchema(
           name: r'referenceNumber',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _rawFinancialTransactionGetId,
   getLinks: _rawFinancialTransactionGetLinks,
   attach: _rawFinancialTransactionAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _rawFinancialTransactionEstimateSize(
@@ -314,26 +304,30 @@ Id _rawFinancialTransactionGetId(RawFinancialTransaction object) {
 }
 
 List<IsarLinkBase<dynamic>> _rawFinancialTransactionGetLinks(
-    RawFinancialTransaction object) {
+  RawFinancialTransaction object,
+) {
   return [];
 }
 
 void _rawFinancialTransactionAttach(
-    IsarCollection<dynamic> col, Id id, RawFinancialTransaction object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  RawFinancialTransaction object,
+) {
   object.id = id;
 }
 
 extension RawFinancialTransactionQueryWhereSort
     on QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QWhere> {
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterWhere>
-      anyId() {
+  anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterWhere>
-      anyTimestamp() {
+  anyTimestamp() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'timestamp'),
@@ -342,20 +336,30 @@ extension RawFinancialTransactionQueryWhereSort
   }
 }
 
-extension RawFinancialTransactionQueryWhere on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QWhereClause> {
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> idEqualTo(Id id) {
+extension RawFinancialTransactionQueryWhere
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QWhereClause
+        > {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> idNotEqualTo(Id id) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -377,8 +381,12 @@ extension RawFinancialTransactionQueryWhere on QueryBuilder<
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> idGreaterThan(Id id, {bool include = false}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -386,8 +394,12 @@ extension RawFinancialTransactionQueryWhere on QueryBuilder<
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> idLessThan(Id id, {bool include = false}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -395,393 +407,541 @@ extension RawFinancialTransactionQueryWhere on QueryBuilder<
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> idBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> sourceEqualTo(String source) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  sourceEqualTo(String source) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'source',
-        value: [source],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'source', value: [source]),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> sourceNotEqualTo(String source) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  sourceNotEqualTo(String source) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'source',
-              lower: [],
-              upper: [source],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'source',
-              lower: [source],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'source',
+                lower: [],
+                upper: [source],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'source',
+                lower: [source],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'source',
-              lower: [source],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'source',
-              lower: [],
-              upper: [source],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'source',
+                lower: [source],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'source',
+                lower: [],
+                upper: [source],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> sourceTransactionIdIsNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  sourceTransactionIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'sourceTransactionId',
-        value: [null],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'sourceTransactionId',
+          value: [null],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> sourceTransactionIdIsNotNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  sourceTransactionIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'sourceTransactionId',
-        lower: [null],
-        includeLower: false,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'sourceTransactionId',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterWhereClause>
-      sourceTransactionIdEqualTo(String? sourceTransactionId) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  sourceTransactionIdEqualTo(String? sourceTransactionId) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'sourceTransactionId',
-        value: [sourceTransactionId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'sourceTransactionId',
+          value: [sourceTransactionId],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterWhereClause>
-      sourceTransactionIdNotEqualTo(String? sourceTransactionId) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  sourceTransactionIdNotEqualTo(String? sourceTransactionId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sourceTransactionId',
-              lower: [],
-              upper: [sourceTransactionId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sourceTransactionId',
-              lower: [sourceTransactionId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sourceTransactionId',
+                lower: [],
+                upper: [sourceTransactionId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sourceTransactionId',
+                lower: [sourceTransactionId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sourceTransactionId',
-              lower: [sourceTransactionId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sourceTransactionId',
-              lower: [],
-              upper: [sourceTransactionId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sourceTransactionId',
+                lower: [sourceTransactionId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sourceTransactionId',
+                lower: [],
+                upper: [sourceTransactionId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> fingerprintEqualTo(String fingerprint) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  fingerprintEqualTo(String fingerprint) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'fingerprint',
-        value: [fingerprint],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'fingerprint',
+          value: [fingerprint],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> fingerprintNotEqualTo(String fingerprint) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  fingerprintNotEqualTo(String fingerprint) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'fingerprint',
-              lower: [],
-              upper: [fingerprint],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'fingerprint',
-              lower: [fingerprint],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'fingerprint',
+                lower: [],
+                upper: [fingerprint],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'fingerprint',
+                lower: [fingerprint],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'fingerprint',
-              lower: [fingerprint],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'fingerprint',
-              lower: [],
-              upper: [fingerprint],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'fingerprint',
+                lower: [fingerprint],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'fingerprint',
+                lower: [],
+                upper: [fingerprint],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> timestampEqualTo(DateTime timestamp) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  timestampEqualTo(DateTime timestamp) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'timestamp',
-        value: [timestamp],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'timestamp', value: [timestamp]),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> timestampNotEqualTo(DateTime timestamp) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  timestampNotEqualTo(DateTime timestamp) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'timestamp',
-              lower: [],
-              upper: [timestamp],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'timestamp',
-              lower: [timestamp],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'timestamp',
+                lower: [],
+                upper: [timestamp],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'timestamp',
+                lower: [timestamp],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'timestamp',
-              lower: [timestamp],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'timestamp',
-              lower: [],
-              upper: [timestamp],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'timestamp',
+                lower: [timestamp],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'timestamp',
+                lower: [],
+                upper: [timestamp],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> timestampGreaterThan(
-    DateTime timestamp, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  timestampGreaterThan(DateTime timestamp, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'timestamp',
-        lower: [timestamp],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'timestamp',
+          lower: [timestamp],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> timestampLessThan(
-    DateTime timestamp, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  timestampLessThan(DateTime timestamp, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'timestamp',
-        lower: [],
-        upper: [timestamp],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'timestamp',
+          lower: [],
+          upper: [timestamp],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> timestampBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  timestampBetween(
     DateTime lowerTimestamp,
     DateTime upperTimestamp, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'timestamp',
-        lower: [lowerTimestamp],
-        includeLower: includeLower,
-        upper: [upperTimestamp],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'timestamp',
+          lower: [lowerTimestamp],
+          includeLower: includeLower,
+          upper: [upperTimestamp],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> referenceNumberIsNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  referenceNumberIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'referenceNumber',
-        value: [null],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'referenceNumber', value: [null]),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> referenceNumberIsNotNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  referenceNumberIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'referenceNumber',
-        lower: [null],
-        includeLower: false,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'referenceNumber',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> referenceNumberEqualTo(String? referenceNumber) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  referenceNumberEqualTo(String? referenceNumber) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'referenceNumber',
-        value: [referenceNumber],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'referenceNumber',
+          value: [referenceNumber],
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterWhereClause> referenceNumberNotEqualTo(String? referenceNumber) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterWhereClause
+  >
+  referenceNumberNotEqualTo(String? referenceNumber) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'referenceNumber',
-              lower: [],
-              upper: [referenceNumber],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'referenceNumber',
-              lower: [referenceNumber],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'referenceNumber',
+                lower: [],
+                upper: [referenceNumber],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'referenceNumber',
+                lower: [referenceNumber],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'referenceNumber',
-              lower: [referenceNumber],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'referenceNumber',
-              lower: [],
-              upper: [referenceNumber],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'referenceNumber',
+                lower: [referenceNumber],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'referenceNumber',
+                lower: [],
+                upper: [referenceNumber],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 }
 
-extension RawFinancialTransactionQueryFilter on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QFilterCondition> {
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> amountEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+extension RawFinancialTransactionQueryFilter
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  amountEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'amount',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'amount',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> amountGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'amount',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> amountLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  amountGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'amount',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'amount',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> amountBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  amountLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'amount',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  amountBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -789,65 +949,87 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'amount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'amount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -855,137 +1037,180 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'currency',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'currency',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      currencyContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      currencyMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'currency',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'currency',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'currency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'currency', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> currencyIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  currencyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'currency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'currency', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fingerprint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'fingerprint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fingerprint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fingerprint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fingerprint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fingerprint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -993,259 +1218,335 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fingerprint',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fingerprint',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'fingerprint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'fingerprint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'fingerprint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'fingerprint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      fingerprintContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'fingerprint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'fingerprint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      fingerprintMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'fingerprint',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'fingerprint',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fingerprint',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fingerprint', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> fingerprintIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  fingerprintIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'fingerprint',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'fingerprint', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> idEqualTo(Id value) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> idBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> ingestedAtEqualTo(DateTime value) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  ingestedAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ingestedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'ingestedAt', value: value),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> ingestedAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  ingestedAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'ingestedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'ingestedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> ingestedAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  ingestedAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'ingestedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'ingestedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> ingestedAtBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  ingestedAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'ingestedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'ingestedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> isResolvedEqualTo(bool value) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  isResolvedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isResolved',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isResolved', value: value),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'paymentMethod',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'paymentMethod',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'paymentMethod',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'paymentMethod',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'paymentMethod',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'paymentMethod',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1253,137 +1554,180 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'paymentMethod',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'paymentMethod',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'paymentMethod',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'paymentMethod',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'paymentMethod',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'paymentMethod',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      paymentMethodContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'paymentMethod',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'paymentMethod',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      paymentMethodMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'paymentMethod',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'paymentMethod',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'paymentMethod',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'paymentMethod', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> paymentMethodIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  paymentMethodIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'paymentMethod',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'paymentMethod', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawBody',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawBody',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'rawBody',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawBody',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'rawBody',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawBody',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1391,137 +1735,180 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'rawBody',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawBody',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'rawBody',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawBody',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'rawBody',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawBody',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawBodyContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'rawBody',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawBody',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawBodyMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'rawBody',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawBody',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawBody',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawBody', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawBodyIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawBodyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'rawBody',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawBody', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawMerchant',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'rawMerchant',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'rawMerchant',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1529,137 +1916,180 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'rawMerchant',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawMerchant',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'rawMerchant',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'rawMerchant',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawMerchantContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'rawMerchant',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawMerchant',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawMerchantMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'rawMerchant',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawMerchant',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawMerchant',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawMerchant', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawMerchantIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawMerchantIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'rawMerchant',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawMerchant', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawPayload',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawPayload',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'rawPayload',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawPayload',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'rawPayload',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawPayload',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1667,137 +2097,180 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'rawPayload',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawPayload',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'rawPayload',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawPayload',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'rawPayload',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawPayload',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawPayloadContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'rawPayload',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawPayload',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawPayloadMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'rawPayload',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawPayload',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawPayload',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawPayload', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawPayloadIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawPayloadIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'rawPayload',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawPayload', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'rawTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'rawTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1805,155 +2278,206 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'rawTitle',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawTitle',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'rawTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'rawTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawTitleContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'rawTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      rawTitleMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'rawTitle',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawTitle',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawTitle',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawTitle', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> rawTitleIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  rawTitleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'rawTitle',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawTitle', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberIsNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'referenceNumber',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'referenceNumber'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberIsNotNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'referenceNumber',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'referenceNumber'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberEqualTo(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'referenceNumber',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberGreaterThan(
     String? value, {
+    bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'referenceNumber',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'referenceNumber',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'referenceNumber',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'referenceNumber',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'referenceNumber',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1961,211 +2485,280 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'referenceNumber',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'referenceNumber',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'referenceNumber',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'referenceNumber',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'referenceNumber',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'referenceNumber',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      referenceNumberContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'referenceNumber',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'referenceNumber',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      referenceNumberMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'referenceNumber',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'referenceNumber',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'referenceNumber',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'referenceNumber', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> referenceNumberIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  referenceNumberIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'referenceNumber',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'referenceNumber', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> resolvedFinancialEventIdIsNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  resolvedFinancialEventIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'resolvedFinancialEventId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'resolvedFinancialEventId'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> resolvedFinancialEventIdIsNotNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  resolvedFinancialEventIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'resolvedFinancialEventId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'resolvedFinancialEventId'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> resolvedFinancialEventIdEqualTo(int? value) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  resolvedFinancialEventIdEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'resolvedFinancialEventId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'resolvedFinancialEventId',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> resolvedFinancialEventIdGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  resolvedFinancialEventIdGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'resolvedFinancialEventId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'resolvedFinancialEventId',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> resolvedFinancialEventIdLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  resolvedFinancialEventIdLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'resolvedFinancialEventId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'resolvedFinancialEventId',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> resolvedFinancialEventIdBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  resolvedFinancialEventIdBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'resolvedFinancialEventId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'resolvedFinancialEventId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -2173,155 +2766,206 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'source',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'source',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      sourceContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'source',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'source',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      sourceMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'source',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'source',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'source',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'source', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'source',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'source', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintIsNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'sourceAccountHint',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'sourceAccountHint'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintIsNotNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'sourceAccountHint',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'sourceAccountHint'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sourceAccountHint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'sourceAccountHint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'sourceAccountHint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'sourceAccountHint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'sourceAccountHint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'sourceAccountHint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2329,155 +2973,206 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'sourceAccountHint',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'sourceAccountHint',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'sourceAccountHint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'sourceAccountHint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'sourceAccountHint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'sourceAccountHint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      sourceAccountHintContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'sourceAccountHint',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'sourceAccountHint',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      sourceAccountHintMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'sourceAccountHint',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'sourceAccountHint',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sourceAccountHint',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'sourceAccountHint', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceAccountHintIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceAccountHintIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'sourceAccountHint',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'sourceAccountHint', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdIsNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'sourceTransactionId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'sourceTransactionId'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdIsNotNull() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'sourceTransactionId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'sourceTransactionId'),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sourceTransactionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'sourceTransactionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdGreaterThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'sourceTransactionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'sourceTransactionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdLessThan(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'sourceTransactionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'sourceTransactionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2485,741 +3180,816 @@ extension RawFinancialTransactionQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'sourceTransactionId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'sourceTransactionId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'sourceTransactionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'sourceTransactionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'sourceTransactionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'sourceTransactionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      sourceTransactionIdContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'sourceTransactionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'sourceTransactionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-          QAfterFilterCondition>
-      sourceTransactionIdMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'sourceTransactionId',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'sourceTransactionId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdIsEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sourceTransactionId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'sourceTransactionId', value: ''),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> sourceTransactionIdIsNotEmpty() {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  sourceTransactionIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'sourceTransactionId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'sourceTransactionId',
+          value: '',
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> timestampEqualTo(DateTime value) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  timestampEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'timestamp',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'timestamp', value: value),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> timestampGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  timestampGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'timestamp',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'timestamp',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> timestampLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  timestampLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'timestamp',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'timestamp',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<RawFinancialTransaction, RawFinancialTransaction,
-      QAfterFilterCondition> timestampBetween(
+  QueryBuilder<
+    RawFinancialTransaction,
+    RawFinancialTransaction,
+    QAfterFilterCondition
+  >
+  timestampBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'timestamp',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'timestamp',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
 
-extension RawFinancialTransactionQueryObject on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QFilterCondition> {}
+extension RawFinancialTransactionQueryObject
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QFilterCondition
+        > {}
 
-extension RawFinancialTransactionQueryLinks on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QFilterCondition> {}
+extension RawFinancialTransactionQueryLinks
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QFilterCondition
+        > {}
 
 extension RawFinancialTransactionQuerySortBy
     on QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QSortBy> {
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByAmount() {
+  sortByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByAmountDesc() {
+  sortByAmountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByCurrency() {
+  sortByCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByCurrencyDesc() {
+  sortByCurrencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByFingerprint() {
+  sortByFingerprint() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fingerprint', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByFingerprintDesc() {
+  sortByFingerprintDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fingerprint', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByIngestedAt() {
+  sortByIngestedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ingestedAt', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByIngestedAtDesc() {
+  sortByIngestedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ingestedAt', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByIsResolved() {
+  sortByIsResolved() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isResolved', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByIsResolvedDesc() {
+  sortByIsResolvedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isResolved', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByPaymentMethod() {
+  sortByPaymentMethod() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'paymentMethod', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByPaymentMethodDesc() {
+  sortByPaymentMethodDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'paymentMethod', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawBody() {
+  sortByRawBody() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawBody', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawBodyDesc() {
+  sortByRawBodyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawBody', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawMerchant() {
+  sortByRawMerchant() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMerchant', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawMerchantDesc() {
+  sortByRawMerchantDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMerchant', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawPayload() {
+  sortByRawPayload() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawPayload', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawPayloadDesc() {
+  sortByRawPayloadDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawPayload', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawTitle() {
+  sortByRawTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawTitle', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByRawTitleDesc() {
+  sortByRawTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawTitle', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByReferenceNumber() {
+  sortByReferenceNumber() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceNumber', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByReferenceNumberDesc() {
+  sortByReferenceNumberDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceNumber', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByResolvedFinancialEventId() {
+  sortByResolvedFinancialEventId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'resolvedFinancialEventId', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByResolvedFinancialEventIdDesc() {
+  sortByResolvedFinancialEventIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'resolvedFinancialEventId', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortBySource() {
+  sortBySource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'source', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortBySourceDesc() {
+  sortBySourceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'source', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortBySourceAccountHint() {
+  sortBySourceAccountHint() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceAccountHint', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortBySourceAccountHintDesc() {
+  sortBySourceAccountHintDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceAccountHint', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortBySourceTransactionId() {
+  sortBySourceTransactionId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceTransactionId', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortBySourceTransactionIdDesc() {
+  sortBySourceTransactionIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceTransactionId', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByTimestamp() {
+  sortByTimestamp() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      sortByTimestampDesc() {
+  sortByTimestampDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.desc);
     });
   }
 }
 
-extension RawFinancialTransactionQuerySortThenBy on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QSortThenBy> {
+extension RawFinancialTransactionQuerySortThenBy
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QSortThenBy
+        > {
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByAmount() {
+  thenByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByAmountDesc() {
+  thenByAmountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByCurrency() {
+  thenByCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByCurrencyDesc() {
+  thenByCurrencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByFingerprint() {
+  thenByFingerprint() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fingerprint', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByFingerprintDesc() {
+  thenByFingerprintDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fingerprint', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenById() {
+  thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByIngestedAt() {
+  thenByIngestedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ingestedAt', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByIngestedAtDesc() {
+  thenByIngestedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ingestedAt', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByIsResolved() {
+  thenByIsResolved() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isResolved', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByIsResolvedDesc() {
+  thenByIsResolvedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isResolved', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByPaymentMethod() {
+  thenByPaymentMethod() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'paymentMethod', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByPaymentMethodDesc() {
+  thenByPaymentMethodDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'paymentMethod', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawBody() {
+  thenByRawBody() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawBody', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawBodyDesc() {
+  thenByRawBodyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawBody', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawMerchant() {
+  thenByRawMerchant() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMerchant', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawMerchantDesc() {
+  thenByRawMerchantDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMerchant', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawPayload() {
+  thenByRawPayload() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawPayload', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawPayloadDesc() {
+  thenByRawPayloadDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawPayload', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawTitle() {
+  thenByRawTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawTitle', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByRawTitleDesc() {
+  thenByRawTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawTitle', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByReferenceNumber() {
+  thenByReferenceNumber() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceNumber', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByReferenceNumberDesc() {
+  thenByReferenceNumberDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceNumber', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByResolvedFinancialEventId() {
+  thenByResolvedFinancialEventId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'resolvedFinancialEventId', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByResolvedFinancialEventIdDesc() {
+  thenByResolvedFinancialEventIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'resolvedFinancialEventId', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenBySource() {
+  thenBySource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'source', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenBySourceDesc() {
+  thenBySourceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'source', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenBySourceAccountHint() {
+  thenBySourceAccountHint() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceAccountHint', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenBySourceAccountHintDesc() {
+  thenBySourceAccountHintDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceAccountHint', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenBySourceTransactionId() {
+  thenBySourceTransactionId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceTransactionId', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenBySourceTransactionIdDesc() {
+  thenBySourceTransactionIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourceTransactionId', Sort.desc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByTimestamp() {
+  thenByTimestamp() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.asc);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QAfterSortBy>
-      thenByTimestampDesc() {
+  thenByTimestampDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.desc);
     });
   }
 }
 
-extension RawFinancialTransactionQueryWhereDistinct on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QDistinct> {
+extension RawFinancialTransactionQueryWhereDistinct
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QDistinct
+        > {
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByAmount() {
+  distinctByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'amount');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByCurrency({bool caseSensitive = true}) {
+  distinctByCurrency({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'currency', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByFingerprint({bool caseSensitive = true}) {
+  distinctByFingerprint({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fingerprint', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByIngestedAt() {
+  distinctByIngestedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'ingestedAt');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByIsResolved() {
+  distinctByIsResolved() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isResolved');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByPaymentMethod({bool caseSensitive = true}) {
+  distinctByPaymentMethod({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'paymentMethod',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'paymentMethod',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByRawBody({bool caseSensitive = true}) {
+  distinctByRawBody({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'rawBody', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByRawMerchant({bool caseSensitive = true}) {
+  distinctByRawMerchant({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'rawMerchant', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByRawPayload({bool caseSensitive = true}) {
+  distinctByRawPayload({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'rawPayload', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByRawTitle({bool caseSensitive = true}) {
+  distinctByRawTitle({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'rawTitle', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByReferenceNumber({bool caseSensitive = true}) {
+  distinctByReferenceNumber({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'referenceNumber',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'referenceNumber',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByResolvedFinancialEventId() {
+  distinctByResolvedFinancialEventId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'resolvedFinancialEventId');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctBySource({bool caseSensitive = true}) {
+  distinctBySource({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'source', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctBySourceAccountHint({bool caseSensitive = true}) {
+  distinctBySourceAccountHint({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'sourceAccountHint',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'sourceAccountHint',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctBySourceTransactionId({bool caseSensitive = true}) {
+  distinctBySourceTransactionId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'sourceTransactionId',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'sourceTransactionId',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<RawFinancialTransaction, RawFinancialTransaction, QDistinct>
-      distinctByTimestamp() {
+  distinctByTimestamp() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'timestamp');
     });
   }
 }
 
-extension RawFinancialTransactionQueryProperty on QueryBuilder<
-    RawFinancialTransaction, RawFinancialTransaction, QQueryProperty> {
+extension RawFinancialTransactionQueryProperty
+    on
+        QueryBuilder<
+          RawFinancialTransaction,
+          RawFinancialTransaction,
+          QQueryProperty
+        > {
   QueryBuilder<RawFinancialTransaction, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
@@ -3227,112 +3997,112 @@ extension RawFinancialTransactionQueryProperty on QueryBuilder<
   }
 
   QueryBuilder<RawFinancialTransaction, double, QQueryOperations>
-      amountProperty() {
+  amountProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'amount');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      currencyProperty() {
+  currencyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'currency');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      fingerprintProperty() {
+  fingerprintProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fingerprint');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, DateTime, QQueryOperations>
-      ingestedAtProperty() {
+  ingestedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'ingestedAt');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, bool, QQueryOperations>
-      isResolvedProperty() {
+  isResolvedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isResolved');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      paymentMethodProperty() {
+  paymentMethodProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'paymentMethod');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      rawBodyProperty() {
+  rawBodyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawBody');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      rawMerchantProperty() {
+  rawMerchantProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawMerchant');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      rawPayloadProperty() {
+  rawPayloadProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawPayload');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      rawTitleProperty() {
+  rawTitleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawTitle');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String?, QQueryOperations>
-      referenceNumberProperty() {
+  referenceNumberProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'referenceNumber');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, int?, QQueryOperations>
-      resolvedFinancialEventIdProperty() {
+  resolvedFinancialEventIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'resolvedFinancialEventId');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String, QQueryOperations>
-      sourceProperty() {
+  sourceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'source');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String?, QQueryOperations>
-      sourceAccountHintProperty() {
+  sourceAccountHintProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'sourceAccountHint');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, String?, QQueryOperations>
-      sourceTransactionIdProperty() {
+  sourceTransactionIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'sourceTransactionId');
     });
   }
 
   QueryBuilder<RawFinancialTransaction, DateTime, QQueryOperations>
-      timestampProperty() {
+  timestampProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'timestamp');
     });

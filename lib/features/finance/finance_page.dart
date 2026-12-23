@@ -1,6 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/kairo_design_system.dart';
@@ -252,14 +253,13 @@ class _FinancePageState extends ConsumerState<FinancePage> with WidgetsBindingOb
   Future<void> _handleCsvImport() async {
     setState(() => _isImporting = true);
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['csv', 'txt'],
       );
 
-      if (result != null && result.files.single.path != null) {
-        final file = File(result.files.single.path!);
-        final content = await file.readAsString();
+      if (result != null) {
+        final content = utf8.decode(await result.readAsBytes());
         final ledger = ref.read(financialLedgerServiceProvider);
         final ingestion = await ledger.ingestCsv(content);
 

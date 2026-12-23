@@ -7,7 +7,7 @@ part of 'architecture_artifact.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetArchitectureArtifactCollection on Isar {
   IsarCollection<ArchitectureArtifact> get architectureArtifacts =>
@@ -57,8 +57,9 @@ const ArchitectureArtifactSchema = CollectionSchema(
       id: 7,
       name: r'sourcePath',
       type: IsarType.string,
-    )
+    ),
   },
+
   estimateSize: _architectureArtifactEstimateSize,
   serialize: _architectureArtifactSerialize,
   deserialize: _architectureArtifactDeserialize,
@@ -75,16 +76,17 @@ const ArchitectureArtifactSchema = CollectionSchema(
           name: r'projectId',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _architectureArtifactGetId,
   getLinks: _architectureArtifactGetLinks,
   attach: _architectureArtifactAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _architectureArtifactEstimateSize(
@@ -182,26 +184,30 @@ Id _architectureArtifactGetId(ArchitectureArtifact object) {
 }
 
 List<IsarLinkBase<dynamic>> _architectureArtifactGetLinks(
-    ArchitectureArtifact object) {
+  ArchitectureArtifact object,
+) {
   return [];
 }
 
 void _architectureArtifactAttach(
-    IsarCollection<dynamic> col, Id id, ArchitectureArtifact object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  ArchitectureArtifact object,
+) {
   object.id = id;
 }
 
 extension ArchitectureArtifactQueryWhereSort
     on QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QWhere> {
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhere>
-      anyId() {
+  anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhere>
-      anyProjectId() {
+  anyProjectId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'projectId'),
@@ -213,17 +219,14 @@ extension ArchitectureArtifactQueryWhereSort
 extension ArchitectureArtifactQueryWhere
     on QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QWhereClause> {
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      idEqualTo(Id id) {
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -246,7 +249,7 @@ extension ArchitectureArtifactQueryWhere
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -255,7 +258,7 @@ extension ArchitectureArtifactQueryWhere
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      idLessThan(Id id, {bool include = false}) {
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -264,166 +267,199 @@ extension ArchitectureArtifactQueryWhere
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      idBetween(
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      projectIdEqualTo(int projectId) {
+  projectIdEqualTo(int projectId) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'projectId',
-        value: [projectId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'projectId', value: [projectId]),
+      );
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      projectIdNotEqualTo(int projectId) {
+  projectIdNotEqualTo(int projectId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'projectId',
-              lower: [],
-              upper: [projectId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'projectId',
-              lower: [projectId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'projectId',
+                lower: [],
+                upper: [projectId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'projectId',
+                lower: [projectId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'projectId',
-              lower: [projectId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'projectId',
-              lower: [],
-              upper: [projectId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'projectId',
+                lower: [projectId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'projectId',
+                lower: [],
+                upper: [projectId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      projectIdGreaterThan(
-    int projectId, {
-    bool include = false,
-  }) {
+  projectIdGreaterThan(int projectId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'projectId',
-        lower: [projectId],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'projectId',
+          lower: [projectId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      projectIdLessThan(
-    int projectId, {
-    bool include = false,
-  }) {
+  projectIdLessThan(int projectId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'projectId',
-        lower: [],
-        upper: [projectId],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'projectId',
+          lower: [],
+          upper: [projectId],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterWhereClause>
-      projectIdBetween(
+  projectIdBetween(
     int lowerProjectId,
     int upperProjectId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'projectId',
-        lower: [lowerProjectId],
-        includeLower: includeLower,
-        upper: [upperProjectId],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'projectId',
+          lower: [lowerProjectId],
+          includeLower: includeLower,
+          upper: [upperProjectId],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
 
-extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
-    ArchitectureArtifact, QFilterCondition> {
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+extension ArchitectureArtifactQueryFilter
+    on
+        QueryBuilder<
+          ArchitectureArtifact,
+          ArchitectureArtifact,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'architectureType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'architectureType',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'architectureType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeLessThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'architectureType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'architectureType',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'architectureType',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -431,137 +467,180 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'architectureType',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'architectureType',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'architectureType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'architectureType',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'architectureType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'architectureType',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      architectureTypeContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'architectureType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'architectureType',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      architectureTypeMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'architectureType',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'architectureType',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeIsEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'architectureType',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'architectureType', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> architectureTypeIsNotEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  architectureTypeIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'architectureType',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'architectureType', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'declaredEdges',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'declaredEdges',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementGreaterThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'declaredEdges',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'declaredEdges',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementLessThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'declaredEdges',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'declaredEdges',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -569,162 +648,174 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'declaredEdges',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'declaredEdges',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'declaredEdges',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      declaredEdgesElementContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'declaredEdges',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      declaredEdgesElementMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'declaredEdges',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'declaredEdges',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'declaredEdges',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredEdges',
-        length,
-        true,
-        length,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'declaredEdges',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesIsEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredEdges',
-        0,
-        true,
-        0,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'declaredEdges',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesIsNotEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredEdges',
-        0,
-        false,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'declaredEdges',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredEdges',
-        0,
-        true,
-        length,
-        include,
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'declaredEdges',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredEdges',
-        length,
-        include,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'declaredEdges',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredEdgesLengthBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'declaredEdges', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'declaredEdges', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredEdges', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredEdges', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredEdges', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredEdges', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredEdges', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredEdgesLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -741,54 +832,73 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'declaredNodes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'declaredNodes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'declaredNodes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementLessThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'declaredNodes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'declaredNodes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'declaredNodes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -796,162 +906,174 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'declaredNodes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'declaredNodes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'declaredNodes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      declaredNodesElementContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'declaredNodes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      declaredNodesElementMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'declaredNodes',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'declaredNodes',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'declaredNodes',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredNodes',
-        length,
-        true,
-        length,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'declaredNodes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesIsEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredNodes',
-        0,
-        true,
-        0,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'declaredNodes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesIsNotEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredNodes',
-        0,
-        false,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'declaredNodes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredNodes',
-        0,
-        true,
-        length,
-        include,
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'declaredNodes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'declaredNodes',
-        length,
-        include,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'declaredNodes',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> declaredNodesLengthBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'declaredNodes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'declaredNodes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredNodes', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredNodes', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredNodes', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredNodes', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'declaredNodes', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  declaredNodesLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -968,222 +1090,286 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> idEqualTo(Id value) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> idBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> lastSyncedAtEqualTo(DateTime value) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  lastSyncedAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastSyncedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'lastSyncedAt', value: value),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> lastSyncedAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  lastSyncedAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastSyncedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lastSyncedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> lastSyncedAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  lastSyncedAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastSyncedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lastSyncedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> lastSyncedAtBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  lastSyncedAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastSyncedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lastSyncedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectIdEqualTo(int value) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'projectId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'projectId', value: value),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'projectId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'projectId',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'projectId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'projectId',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectIdBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'projectId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'projectId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'projectTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'projectTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'projectTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleLessThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'projectTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'projectTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'projectTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1191,137 +1377,180 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'projectTitle',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'projectTitle',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'projectTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'projectTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'projectTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'projectTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      projectTitleContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'projectTitle',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'projectTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      projectTitleMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'projectTitle',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'projectTitle',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleIsEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'projectTitle',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'projectTitle', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> projectTitleIsNotEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  projectTitleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'projectTitle',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'projectTitle', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawMermaid',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawMermaid',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidGreaterThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'rawMermaid',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawMermaid',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidLessThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'rawMermaid',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawMermaid',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1329,137 +1558,180 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'rawMermaid',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawMermaid',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'rawMermaid',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawMermaid',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'rawMermaid',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawMermaid',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      rawMermaidContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'rawMermaid',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawMermaid',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      rawMermaidMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'rawMermaid',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawMermaid',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidIsEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawMermaid',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawMermaid', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> rawMermaidIsNotEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  rawMermaidIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'rawMermaid',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawMermaid', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sourcePath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'sourcePath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathGreaterThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'sourcePath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'sourcePath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathLessThan(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'sourcePath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'sourcePath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathBetween(
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1467,177 +1739,211 @@ extension ArchitectureArtifactQueryFilter on QueryBuilder<ArchitectureArtifact,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'sourcePath',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'sourcePath',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'sourcePath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'sourcePath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'sourcePath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'sourcePath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      sourcePathContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'sourcePath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'sourcePath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-          QAfterFilterCondition>
-      sourcePathMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'sourcePath',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'sourcePath',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathIsEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sourcePath',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'sourcePath', value: ''),
+      );
     });
   }
 
-  QueryBuilder<ArchitectureArtifact, ArchitectureArtifact,
-      QAfterFilterCondition> sourcePathIsNotEmpty() {
+  QueryBuilder<
+    ArchitectureArtifact,
+    ArchitectureArtifact,
+    QAfterFilterCondition
+  >
+  sourcePathIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'sourcePath',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'sourcePath', value: ''),
+      );
     });
   }
 }
 
-extension ArchitectureArtifactQueryObject on QueryBuilder<ArchitectureArtifact,
-    ArchitectureArtifact, QFilterCondition> {}
+extension ArchitectureArtifactQueryObject
+    on
+        QueryBuilder<
+          ArchitectureArtifact,
+          ArchitectureArtifact,
+          QFilterCondition
+        > {}
 
-extension ArchitectureArtifactQueryLinks on QueryBuilder<ArchitectureArtifact,
-    ArchitectureArtifact, QFilterCondition> {}
+extension ArchitectureArtifactQueryLinks
+    on
+        QueryBuilder<
+          ArchitectureArtifact,
+          ArchitectureArtifact,
+          QFilterCondition
+        > {}
 
 extension ArchitectureArtifactQuerySortBy
     on QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QSortBy> {
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByArchitectureType() {
+  sortByArchitectureType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'architectureType', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByArchitectureTypeDesc() {
+  sortByArchitectureTypeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'architectureType', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByLastSyncedAt() {
+  sortByLastSyncedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastSyncedAt', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByLastSyncedAtDesc() {
+  sortByLastSyncedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastSyncedAt', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByProjectId() {
+  sortByProjectId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectId', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByProjectIdDesc() {
+  sortByProjectIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectId', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByProjectTitle() {
+  sortByProjectTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectTitle', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByProjectTitleDesc() {
+  sortByProjectTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectTitle', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByRawMermaid() {
+  sortByRawMermaid() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMermaid', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortByRawMermaidDesc() {
+  sortByRawMermaidDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMermaid', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortBySourcePath() {
+  sortBySourcePath() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourcePath', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      sortBySourcePathDesc() {
+  sortBySourcePathDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourcePath', Sort.desc);
     });
@@ -1647,98 +1953,98 @@ extension ArchitectureArtifactQuerySortBy
 extension ArchitectureArtifactQuerySortThenBy
     on QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QSortThenBy> {
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByArchitectureType() {
+  thenByArchitectureType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'architectureType', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByArchitectureTypeDesc() {
+  thenByArchitectureTypeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'architectureType', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenById() {
+  thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByLastSyncedAt() {
+  thenByLastSyncedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastSyncedAt', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByLastSyncedAtDesc() {
+  thenByLastSyncedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastSyncedAt', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByProjectId() {
+  thenByProjectId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectId', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByProjectIdDesc() {
+  thenByProjectIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectId', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByProjectTitle() {
+  thenByProjectTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectTitle', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByProjectTitleDesc() {
+  thenByProjectTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'projectTitle', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByRawMermaid() {
+  thenByRawMermaid() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMermaid', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenByRawMermaidDesc() {
+  thenByRawMermaidDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawMermaid', Sort.desc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenBySourcePath() {
+  thenBySourcePath() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourcePath', Sort.asc);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QAfterSortBy>
-      thenBySourcePathDesc() {
+  thenBySourcePathDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sourcePath', Sort.desc);
     });
@@ -1748,65 +2054,72 @@ extension ArchitectureArtifactQuerySortThenBy
 extension ArchitectureArtifactQueryWhereDistinct
     on QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct> {
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByArchitectureType({bool caseSensitive = true}) {
+  distinctByArchitectureType({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'architectureType',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'architectureType',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByDeclaredEdges() {
+  distinctByDeclaredEdges() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'declaredEdges');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByDeclaredNodes() {
+  distinctByDeclaredNodes() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'declaredNodes');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByLastSyncedAt() {
+  distinctByLastSyncedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastSyncedAt');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByProjectId() {
+  distinctByProjectId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'projectId');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByProjectTitle({bool caseSensitive = true}) {
+  distinctByProjectTitle({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'projectTitle', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctByRawMermaid({bool caseSensitive = true}) {
+  distinctByRawMermaid({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'rawMermaid', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ArchitectureArtifact, ArchitectureArtifact, QDistinct>
-      distinctBySourcePath({bool caseSensitive = true}) {
+  distinctBySourcePath({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'sourcePath', caseSensitive: caseSensitive);
     });
   }
 }
 
-extension ArchitectureArtifactQueryProperty on QueryBuilder<
-    ArchitectureArtifact, ArchitectureArtifact, QQueryProperty> {
+extension ArchitectureArtifactQueryProperty
+    on
+        QueryBuilder<
+          ArchitectureArtifact,
+          ArchitectureArtifact,
+          QQueryProperty
+        > {
   QueryBuilder<ArchitectureArtifact, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
@@ -1814,56 +2127,56 @@ extension ArchitectureArtifactQueryProperty on QueryBuilder<
   }
 
   QueryBuilder<ArchitectureArtifact, String, QQueryOperations>
-      architectureTypeProperty() {
+  architectureTypeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'architectureType');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, List<String>, QQueryOperations>
-      declaredEdgesProperty() {
+  declaredEdgesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'declaredEdges');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, List<String>, QQueryOperations>
-      declaredNodesProperty() {
+  declaredNodesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'declaredNodes');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, DateTime, QQueryOperations>
-      lastSyncedAtProperty() {
+  lastSyncedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastSyncedAt');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, int, QQueryOperations>
-      projectIdProperty() {
+  projectIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'projectId');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, String, QQueryOperations>
-      projectTitleProperty() {
+  projectTitleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'projectTitle');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, String, QQueryOperations>
-      rawMermaidProperty() {
+  rawMermaidProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawMermaid');
     });
   }
 
   QueryBuilder<ArchitectureArtifact, String, QQueryOperations>
-      sourcePathProperty() {
+  sourcePathProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'sourcePath');
     });

@@ -1,10 +1,10 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/theme/kairo_design_system.dart';
 import '../../core/models/clothing_item.dart';
 import '../../main.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 class WardrobePage extends StatefulWidget {
   const WardrobePage({super.key});

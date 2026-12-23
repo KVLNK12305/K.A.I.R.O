@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/providers/current_day_provider.dart';
@@ -42,7 +42,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget build(BuildContext context) {
     final day = ref.watch(currentDayProvider);
     final planAsync = ref.watch(todayPlanProvider);
-    final streak = ref.watch(currentStreakProvider).valueOrNull ?? 0;
+    final streak = ref.watch(currentStreakProvider).value ?? 0;
     final isEvening = widget.clock().hour >= TodayPage.eveningHour;
 
     return Scaffold(

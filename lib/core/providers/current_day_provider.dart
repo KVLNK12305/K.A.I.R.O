@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 /// The current local date (midnight). Rolls over at midnight and on app resume, so
 /// providers that watch it never keep showing yesterday's data.

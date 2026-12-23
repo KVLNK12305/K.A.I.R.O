@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/kairo_design_system.dart';
 import '../../core/services/weekly_roulette_service.dart';
 import '../../core/models/report.dart';
 import '../../main.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 class RoulettePage extends ConsumerStatefulWidget {
   const RoulettePage({super.key});

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/kairo_design_system.dart';
@@ -9,7 +9,7 @@ import '../../core/models/daily_plan.dart';
 import '../../core/models/report.dart';
 import '../../core/services/weekly_autopsy_service.dart';
 import '../../main.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 class MirrorPage extends ConsumerStatefulWidget {
   const MirrorPage({super.key});

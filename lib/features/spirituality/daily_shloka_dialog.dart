@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../main.dart';
 import '../../core/models/gita_shloka.dart';
 import '../../core/services/gita_service.dart';

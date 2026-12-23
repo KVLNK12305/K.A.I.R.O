@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/financial_event.dart';
 import '../models/focus_session.dart';
 import '../models/weekly_autopsy.dart';

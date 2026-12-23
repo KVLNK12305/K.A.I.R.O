@@ -7,7 +7,7 @@ part of 'crucible_state.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetCrucibleStateCollection on Isar {
   IsarCollection<CrucibleState> get crucibleStates => this.collection();
@@ -27,11 +27,7 @@ const CrucibleStateSchema = CollectionSchema(
       name: r'hoursRemaining',
       type: IsarType.long,
     ),
-    r'isActive': PropertySchema(
-      id: 2,
-      name: r'isActive',
-      type: IsarType.bool,
-    ),
+    r'isActive': PropertySchema(id: 2, name: r'isActive', type: IsarType.bool),
     r'isExpired': PropertySchema(
       id: 3,
       name: r'isExpired',
@@ -56,8 +52,9 @@ const CrucibleStateSchema = CollectionSchema(
       id: 7,
       name: r'triggeredAt',
       type: IsarType.dateTime,
-    )
+    ),
   },
+
   estimateSize: _crucibleStateEstimateSize,
   serialize: _crucibleStateSerialize,
   deserialize: _crucibleStateDeserialize,
@@ -66,10 +63,11 @@ const CrucibleStateSchema = CollectionSchema(
   indexes: {},
   links: {},
   embeddedSchemas: {},
+
   getId: _crucibleStateGetId,
   getLinks: _crucibleStateGetLinks,
   attach: _crucibleStateAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _crucibleStateEstimateSize(
@@ -153,7 +151,10 @@ List<IsarLinkBase<dynamic>> _crucibleStateGetLinks(CrucibleState object) {
 }
 
 void _crucibleStateAttach(
-    IsarCollection<dynamic> col, Id id, CrucibleState object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  CrucibleState object,
+) {
   object.id = id;
 }
 
@@ -169,17 +170,16 @@ extension CrucibleStateQueryWhereSort
 extension CrucibleStateQueryWhere
     on QueryBuilder<CrucibleState, CrucibleState, QWhereClause> {
   QueryBuilder<CrucibleState, CrucibleState, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -202,8 +202,9 @@ extension CrucibleStateQueryWhere
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -212,8 +213,9 @@ extension CrucibleStateQueryWhere
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -228,12 +230,14 @@ extension CrucibleStateQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -241,53 +245,56 @@ extension CrucibleStateQueryWhere
 extension CrucibleStateQueryFilter
     on QueryBuilder<CrucibleState, CrucibleState, QFilterCondition> {
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  commitmentEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'commitment',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'commitment',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'commitment',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentLessThan(
+  commitmentGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'commitment',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'commitment',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentBetween(
+  commitmentLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'commitment',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
+  commitmentBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -295,164 +302,164 @@ extension CrucibleStateQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'commitment',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'commitment',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  commitmentStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'commitment',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'commitment',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  commitmentEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'commitment',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'commitment',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentContains(String value, {bool caseSensitive = true}) {
+  commitmentContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'commitment',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'commitment',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentMatches(String pattern, {bool caseSensitive = true}) {
+  commitmentMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'commitment',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'commitment',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentIsEmpty() {
+  commitmentIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'commitment',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'commitment', value: ''),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      commitmentIsNotEmpty() {
+  commitmentIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'commitment',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'commitment', value: ''),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      hoursRemainingEqualTo(int value) {
+  hoursRemainingEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'hoursRemaining',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'hoursRemaining', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      hoursRemainingGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  hoursRemainingGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'hoursRemaining',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'hoursRemaining',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      hoursRemainingLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  hoursRemainingLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'hoursRemaining',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'hoursRemaining',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      hoursRemainingBetween(
+  hoursRemainingBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'hoursRemaining',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'hoursRemaining',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -461,11 +468,13 @@ extension CrucibleStateQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -476,84 +485,87 @@ extension CrucibleStateQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      isActiveEqualTo(bool value) {
+  isActiveEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isActive',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isActive', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      isExpiredEqualTo(bool value) {
+  isExpiredEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isExpired',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isExpired', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  proofTextEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'proofText',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'proofText',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'proofText',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextLessThan(
+  proofTextGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'proofText',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'proofText',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextBetween(
+  proofTextLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'proofText',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
+  proofTextBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -561,288 +573,287 @@ extension CrucibleStateQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'proofText',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'proofText',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  proofTextStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'proofText',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'proofText',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  proofTextEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'proofText',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'proofText',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextContains(String value, {bool caseSensitive = true}) {
+  proofTextContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'proofText',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'proofText',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextMatches(String pattern, {bool caseSensitive = true}) {
+  proofTextMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'proofText',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'proofText',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextIsEmpty() {
+  proofTextIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'proofText',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'proofText', value: ''),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      proofTextIsNotEmpty() {
+  proofTextIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'proofText',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'proofText', value: ''),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      resolvedAtIsNull() {
+  resolvedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'resolvedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'resolvedAt'),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      resolvedAtIsNotNull() {
+  resolvedAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'resolvedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'resolvedAt'),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      resolvedAtEqualTo(DateTime? value) {
+  resolvedAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'resolvedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'resolvedAt', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      resolvedAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  resolvedAtGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'resolvedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'resolvedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      resolvedAtLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  resolvedAtLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'resolvedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'resolvedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      resolvedAtBetween(
+  resolvedAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'resolvedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'resolvedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      timesTriggeredEqualTo(int value) {
+  timesTriggeredEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'timesTriggered',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'timesTriggered', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      timesTriggeredGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  timesTriggeredGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'timesTriggered',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'timesTriggered',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      timesTriggeredLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  timesTriggeredLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'timesTriggered',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'timesTriggered',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      timesTriggeredBetween(
+  timesTriggeredBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'timesTriggered',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'timesTriggered',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      triggeredAtIsNull() {
+  triggeredAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'triggeredAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'triggeredAt'),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      triggeredAtIsNotNull() {
+  triggeredAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'triggeredAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'triggeredAt'),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      triggeredAtEqualTo(DateTime? value) {
+  triggeredAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'triggeredAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'triggeredAt', value: value),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      triggeredAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  triggeredAtGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'triggeredAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'triggeredAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      triggeredAtLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  triggeredAtLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'triggeredAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'triggeredAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterFilterCondition>
-      triggeredAtBetween(
+  triggeredAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'triggeredAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'triggeredAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -862,21 +873,21 @@ extension CrucibleStateQuerySortBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByCommitmentDesc() {
+  sortByCommitmentDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'commitment', Sort.desc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByHoursRemaining() {
+  sortByHoursRemaining() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hoursRemaining', Sort.asc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByHoursRemainingDesc() {
+  sortByHoursRemainingDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hoursRemaining', Sort.desc);
     });
@@ -889,7 +900,7 @@ extension CrucibleStateQuerySortBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByIsActiveDesc() {
+  sortByIsActiveDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isActive', Sort.desc);
     });
@@ -902,7 +913,7 @@ extension CrucibleStateQuerySortBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByIsExpiredDesc() {
+  sortByIsExpiredDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isExpired', Sort.desc);
     });
@@ -915,7 +926,7 @@ extension CrucibleStateQuerySortBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByProofTextDesc() {
+  sortByProofTextDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'proofText', Sort.desc);
     });
@@ -928,21 +939,21 @@ extension CrucibleStateQuerySortBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByResolvedAtDesc() {
+  sortByResolvedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'resolvedAt', Sort.desc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByTimesTriggered() {
+  sortByTimesTriggered() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timesTriggered', Sort.asc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByTimesTriggeredDesc() {
+  sortByTimesTriggeredDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timesTriggered', Sort.desc);
     });
@@ -955,7 +966,7 @@ extension CrucibleStateQuerySortBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      sortByTriggeredAtDesc() {
+  sortByTriggeredAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'triggeredAt', Sort.desc);
     });
@@ -971,21 +982,21 @@ extension CrucibleStateQuerySortThenBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByCommitmentDesc() {
+  thenByCommitmentDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'commitment', Sort.desc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByHoursRemaining() {
+  thenByHoursRemaining() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hoursRemaining', Sort.asc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByHoursRemainingDesc() {
+  thenByHoursRemainingDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hoursRemaining', Sort.desc);
     });
@@ -1010,7 +1021,7 @@ extension CrucibleStateQuerySortThenBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByIsActiveDesc() {
+  thenByIsActiveDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isActive', Sort.desc);
     });
@@ -1023,7 +1034,7 @@ extension CrucibleStateQuerySortThenBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByIsExpiredDesc() {
+  thenByIsExpiredDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isExpired', Sort.desc);
     });
@@ -1036,7 +1047,7 @@ extension CrucibleStateQuerySortThenBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByProofTextDesc() {
+  thenByProofTextDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'proofText', Sort.desc);
     });
@@ -1049,21 +1060,21 @@ extension CrucibleStateQuerySortThenBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByResolvedAtDesc() {
+  thenByResolvedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'resolvedAt', Sort.desc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByTimesTriggered() {
+  thenByTimesTriggered() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timesTriggered', Sort.asc);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByTimesTriggeredDesc() {
+  thenByTimesTriggeredDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timesTriggered', Sort.desc);
     });
@@ -1076,7 +1087,7 @@ extension CrucibleStateQuerySortThenBy
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QAfterSortBy>
-      thenByTriggeredAtDesc() {
+  thenByTriggeredAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'triggeredAt', Sort.desc);
     });
@@ -1085,15 +1096,16 @@ extension CrucibleStateQuerySortThenBy
 
 extension CrucibleStateQueryWhereDistinct
     on QueryBuilder<CrucibleState, CrucibleState, QDistinct> {
-  QueryBuilder<CrucibleState, CrucibleState, QDistinct> distinctByCommitment(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CrucibleState, CrucibleState, QDistinct> distinctByCommitment({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'commitment', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QDistinct>
-      distinctByHoursRemaining() {
+  distinctByHoursRemaining() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'hoursRemaining');
     });
@@ -1111,8 +1123,9 @@ extension CrucibleStateQueryWhereDistinct
     });
   }
 
-  QueryBuilder<CrucibleState, CrucibleState, QDistinct> distinctByProofText(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CrucibleState, CrucibleState, QDistinct> distinctByProofText({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'proofText', caseSensitive: caseSensitive);
     });
@@ -1125,14 +1138,14 @@ extension CrucibleStateQueryWhereDistinct
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QDistinct>
-      distinctByTimesTriggered() {
+  distinctByTimesTriggered() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'timesTriggered');
     });
   }
 
   QueryBuilder<CrucibleState, CrucibleState, QDistinct>
-      distinctByTriggeredAt() {
+  distinctByTriggeredAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'triggeredAt');
     });
@@ -1178,7 +1191,7 @@ extension CrucibleStateQueryProperty
   }
 
   QueryBuilder<CrucibleState, DateTime?, QQueryOperations>
-      resolvedAtProperty() {
+  resolvedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'resolvedAt');
     });
@@ -1191,7 +1204,7 @@ extension CrucibleStateQueryProperty
   }
 
   QueryBuilder<CrucibleState, DateTime?, QQueryOperations>
-      triggeredAtProperty() {
+  triggeredAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'triggeredAt');
     });

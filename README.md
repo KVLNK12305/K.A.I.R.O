@@ -35,7 +35,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run --release
 ```
 
-Known to work with Flutter 3.47.9, JDK 17 and Android SDK 36.
+Requires Flutter 3.50.4 (stable), JDK 17 and Android SDK 37. Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20 are the newest versions Flutter 3.50 supports, so upgrade them together with Flutter.
 
 Release builds are signed with this machine's `~/.android/debug.keystore`. A build signed with a different key can't update an installed app, and uninstalling deletes its data, so make a backup first in **Profile → Back up**.
 

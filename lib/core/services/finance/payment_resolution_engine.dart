@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../../models/financial_event.dart';
 import '../../models/raw_financial_transaction.dart';
 import '../../models/account.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -220,8 +220,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final service = BackupExportService(isar);
       final content = isMarkdown ? await service.buildDossierMarkdown() : await service.buildBackupJson();
       final stamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
-      final path = await FilePicker.platform.saveFile(
+      final path = await FilePicker.saveFile(
         fileName: isMarkdown ? 'kairo_dossier_$stamp.md' : 'kairo_backup_$stamp.json',
+        mimeType: isMarkdown ? 'text/markdown' : 'application/json',
         bytes: utf8.encode(content),
       );
       _showMessage(path == null ? 'Export cancelled.' : 'Saved to the location you chose.');
@@ -234,9 +235,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   Future<void> _restoreBackup() async {
     try {
-      final picked = await FilePicker.platform.pickFiles(withData: true);
-      final bytes = picked?.files.single.bytes;
-      if (bytes == null) return;
+      final picked = await FilePicker.pickFile();
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
 
       final service = BackupExportService(isar);
       final backup = service.parse(utf8.decode(bytes));
@@ -274,7 +275,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Widget build(BuildContext context) {
     final timeString = DateFormat('HH:mm:ss').format(_now);
     final dateString = DateFormat('EEEE, MMMM d, yyyy').format(_now);
-    final user = ref.watch(authProvider);
+    final googleConnected = ref.watch(googleConnectionProvider);
 
     return Scaffold(
       backgroundColor: KairoTheme.background,
@@ -435,22 +436,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              user != null ? "Connected: ${user.email}" : "Sign in to sync calendar load",
+                              googleConnected ? "Connected" : "Connect to count calendar events",
                               style: const TextStyle(color: KairoTheme.textMuted, fontSize: 10),
                             ),
                           ],
                         ),
                       ),
                       KairoButton(
-                        text: user != null ? "DISCONNECT" : "CONNECT",
+                        text: googleConnected ? "DISCONNECT" : "CONNECT",
                         onPressed: () async {
-                          final auth = ref.read(authProvider.notifier);
-                          await (user == null ? auth.login() : auth.logout());
+                          final google = ref.read(googleConnectionProvider.notifier);
+                          if (googleConnected) {
+                            await google.disconnect();
+                          } else if (!await google.connect()) {
+                            _showMessage('Could not connect to Google Calendar.', isError: true);
+                          }
                           if (!mounted) return;
                           ref.invalidate(weeklyLedgerProvider);
-                          if (user == null && ref.read(authProvider) == null) {
-                            _showMessage('Google sign-in did not complete.', isError: true);
-                          }
                         },
                       ),
                     ],

@@ -7,7 +7,7 @@ part of 'weekly_autopsy.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetWeeklyAutopsyCollection on Isar {
   IsarCollection<WeeklyAutopsy> get weeklyAutopsys => this.collection();
@@ -76,8 +76,9 @@ const WeeklyAutopsySchema = CollectionSchema(
       id: 11,
       name: r'weekStartDate',
       type: IsarType.dateTime,
-    )
+    ),
   },
+
   estimateSize: _weeklyAutopsyEstimateSize,
   serialize: _weeklyAutopsySerialize,
   deserialize: _weeklyAutopsyDeserialize,
@@ -94,16 +95,17 @@ const WeeklyAutopsySchema = CollectionSchema(
           name: r'weekStartDate',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _weeklyAutopsyGetId,
   getLinks: _weeklyAutopsyGetLinks,
   attach: _weeklyAutopsyAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _weeklyAutopsyEstimateSize(
@@ -206,7 +208,10 @@ List<IsarLinkBase<dynamic>> _weeklyAutopsyGetLinks(WeeklyAutopsy object) {
 }
 
 void _weeklyAutopsyAttach(
-    IsarCollection<dynamic> col, Id id, WeeklyAutopsy object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  WeeklyAutopsy object,
+) {
   object.id = id;
 }
 
@@ -228,13 +233,15 @@ extension WeeklyAutopsyByIndex on IsarCollection<WeeklyAutopsy> {
   }
 
   Future<List<WeeklyAutopsy?>> getAllByWeekStartDate(
-      List<DateTime> weekStartDateValues) {
+    List<DateTime> weekStartDateValues,
+  ) {
     final values = weekStartDateValues.map((e) => [e]).toList();
     return getAllByIndex(r'weekStartDate', values);
   }
 
   List<WeeklyAutopsy?> getAllByWeekStartDateSync(
-      List<DateTime> weekStartDateValues) {
+    List<DateTime> weekStartDateValues,
+  ) {
     final values = weekStartDateValues.map((e) => [e]).toList();
     return getAllByIndexSync(r'weekStartDate', values);
   }
@@ -261,8 +268,10 @@ extension WeeklyAutopsyByIndex on IsarCollection<WeeklyAutopsy> {
     return putAllByIndex(r'weekStartDate', objects);
   }
 
-  List<Id> putAllByWeekStartDateSync(List<WeeklyAutopsy> objects,
-      {bool saveLinks = true}) {
+  List<Id> putAllByWeekStartDateSync(
+    List<WeeklyAutopsy> objects, {
+    bool saveLinks = true,
+  }) {
     return putAllByIndexSync(r'weekStartDate', objects, saveLinks: saveLinks);
   }
 }
@@ -287,17 +296,16 @@ extension WeeklyAutopsyQueryWhereSort
 extension WeeklyAutopsyQueryWhere
     on QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QWhereClause> {
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -320,8 +328,9 @@ extension WeeklyAutopsyQueryWhere
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -330,8 +339,9 @@ extension WeeklyAutopsyQueryWhere
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -346,105 +356,117 @@ extension WeeklyAutopsyQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause>
-      weekStartDateEqualTo(DateTime weekStartDate) {
+  weekStartDateEqualTo(DateTime weekStartDate) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'weekStartDate',
-        value: [weekStartDate],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'weekStartDate',
+          value: [weekStartDate],
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause>
-      weekStartDateNotEqualTo(DateTime weekStartDate) {
+  weekStartDateNotEqualTo(DateTime weekStartDate) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'weekStartDate',
-              lower: [],
-              upper: [weekStartDate],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'weekStartDate',
-              lower: [weekStartDate],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'weekStartDate',
+                lower: [],
+                upper: [weekStartDate],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'weekStartDate',
+                lower: [weekStartDate],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'weekStartDate',
-              lower: [weekStartDate],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'weekStartDate',
-              lower: [],
-              upper: [weekStartDate],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'weekStartDate',
+                lower: [weekStartDate],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'weekStartDate',
+                lower: [],
+                upper: [weekStartDate],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause>
-      weekStartDateGreaterThan(
-    DateTime weekStartDate, {
-    bool include = false,
-  }) {
+  weekStartDateGreaterThan(DateTime weekStartDate, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'weekStartDate',
-        lower: [weekStartDate],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'weekStartDate',
+          lower: [weekStartDate],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause>
-      weekStartDateLessThan(
-    DateTime weekStartDate, {
-    bool include = false,
-  }) {
+  weekStartDateLessThan(DateTime weekStartDate, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'weekStartDate',
-        lower: [],
-        upper: [weekStartDate],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'weekStartDate',
+          lower: [],
+          upper: [weekStartDate],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterWhereClause>
-      weekStartDateBetween(
+  weekStartDateBetween(
     DateTime lowerWeekStartDate,
     DateTime upperWeekStartDate, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'weekStartDate',
-        lower: [lowerWeekStartDate],
-        includeLower: includeLower,
-        upper: [upperWeekStartDate],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'weekStartDate',
+          lower: [lowerWeekStartDate],
+          includeLower: includeLower,
+          upper: [upperWeekStartDate],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -452,53 +474,56 @@ extension WeeklyAutopsyQueryWhere
 extension WeeklyAutopsyQueryFilter
     on QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QFilterCondition> {
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiRequiredPivotEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aiRequiredPivot',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'aiRequiredPivot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'aiRequiredPivot',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotLessThan(
+  aiRequiredPivotGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'aiRequiredPivot',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'aiRequiredPivot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotBetween(
+  aiRequiredPivotLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'aiRequiredPivot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  aiRequiredPivotBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -506,135 +531,140 @@ extension WeeklyAutopsyQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'aiRequiredPivot',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'aiRequiredPivot',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiRequiredPivotStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'aiRequiredPivot',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'aiRequiredPivot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiRequiredPivotEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'aiRequiredPivot',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'aiRequiredPivot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotContains(String value, {bool caseSensitive = true}) {
+  aiRequiredPivotContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'aiRequiredPivot',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'aiRequiredPivot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotMatches(String pattern, {bool caseSensitive = true}) {
+  aiRequiredPivotMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'aiRequiredPivot',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'aiRequiredPivot',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotIsEmpty() {
+  aiRequiredPivotIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aiRequiredPivot',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'aiRequiredPivot', value: ''),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRequiredPivotIsNotEmpty() {
+  aiRequiredPivotIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'aiRequiredPivot',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'aiRequiredPivot', value: ''),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiRootCauseEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aiRootCause',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'aiRootCause',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'aiRootCause',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseLessThan(
+  aiRootCauseGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'aiRootCause',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'aiRootCause',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseBetween(
+  aiRootCauseLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'aiRootCause',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  aiRootCauseBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -642,135 +672,140 @@ extension WeeklyAutopsyQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'aiRootCause',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'aiRootCause',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiRootCauseStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'aiRootCause',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'aiRootCause',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiRootCauseEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'aiRootCause',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'aiRootCause',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseContains(String value, {bool caseSensitive = true}) {
+  aiRootCauseContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'aiRootCause',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'aiRootCause',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseMatches(String pattern, {bool caseSensitive = true}) {
+  aiRootCauseMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'aiRootCause',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'aiRootCause',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseIsEmpty() {
+  aiRootCauseIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aiRootCause',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'aiRootCause', value: ''),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiRootCauseIsNotEmpty() {
+  aiRootCauseIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'aiRootCause',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'aiRootCause', value: ''),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiVerdictEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aiVerdict',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'aiVerdict',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'aiVerdict',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictLessThan(
+  aiVerdictGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'aiVerdict',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'aiVerdict',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictBetween(
+  aiVerdictLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'aiVerdict',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  aiVerdictBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -778,135 +813,143 @@ extension WeeklyAutopsyQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'aiVerdict',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'aiVerdict',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiVerdictStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'aiVerdict',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'aiVerdict',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  aiVerdictEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'aiVerdict',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'aiVerdict',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictContains(String value, {bool caseSensitive = true}) {
+  aiVerdictContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'aiVerdict',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'aiVerdict',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictMatches(String pattern, {bool caseSensitive = true}) {
+  aiVerdictMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'aiVerdict',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'aiVerdict',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictIsEmpty() {
+  aiVerdictIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aiVerdict',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'aiVerdict', value: ''),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      aiVerdictIsNotEmpty() {
+  aiVerdictIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'aiVerdict',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'aiVerdict', value: ''),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      averageStressScoreEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  averageStressScoreEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'averageStressScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'averageStressScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      averageStressScoreGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'averageStressScore',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      averageStressScoreLessThan(
+  averageStressScoreGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'averageStressScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'averageStressScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      averageStressScoreBetween(
+  averageStressScoreLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'averageStressScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  averageStressScoreBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -914,121 +957,129 @@ extension WeeklyAutopsyQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'averageStressScore',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'averageStressScore',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      createdAtEqualTo(DateTime value) {
+  createdAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'createdAt', value: value),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      createdAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  createdAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      createdAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  createdAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      createdAtBetween(
+  createdAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'createdAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'createdAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      financeBurnRateEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  financeBurnRateEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'financeBurnRate',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'financeBurnRate',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      financeBurnRateGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'financeBurnRate',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      financeBurnRateLessThan(
+  financeBurnRateGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'financeBurnRate',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'financeBurnRate',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      financeBurnRateBetween(
+  financeBurnRateLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'financeBurnRate',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  financeBurnRateBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1036,94 +1087,95 @@ extension WeeklyAutopsyQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'financeBurnRate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'financeBurnRate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      githubPrCountEqualTo(int value) {
+  githubPrCountEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'githubPrCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'githubPrCount', value: value),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      githubPrCountGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  githubPrCountGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'githubPrCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'githubPrCount',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      githubPrCountLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  githubPrCountLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'githubPrCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'githubPrCount',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      githubPrCountBetween(
+  githubPrCountBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'githubPrCount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'githubPrCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1132,11 +1184,13 @@ extension WeeklyAutopsyQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1147,64 +1201,72 @@ extension WeeklyAutopsyQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      peakExecutionRateEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  peakExecutionRateEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'peakExecutionRate',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'peakExecutionRate',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      peakExecutionRateGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'peakExecutionRate',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      peakExecutionRateLessThan(
+  peakExecutionRateGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'peakExecutionRate',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'peakExecutionRate',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      peakExecutionRateBetween(
+  peakExecutionRateLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'peakExecutionRate',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  peakExecutionRateBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1212,65 +1274,74 @@ extension WeeklyAutopsyQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'peakExecutionRate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'peakExecutionRate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      powerScoreEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  powerScoreEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'powerScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'powerScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      powerScoreGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'powerScore',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      powerScoreLessThan(
+  powerScoreGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'powerScore',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'powerScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      powerScoreBetween(
+  powerScoreLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'powerScore',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  powerScoreBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1278,65 +1349,74 @@ extension WeeklyAutopsyQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'powerScore',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'powerScore',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      wakatimeTotalHoursEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  wakatimeTotalHoursEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'wakatimeTotalHours',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'wakatimeTotalHours',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      wakatimeTotalHoursGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'wakatimeTotalHours',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      wakatimeTotalHoursLessThan(
+  wakatimeTotalHoursGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'wakatimeTotalHours',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'wakatimeTotalHours',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      wakatimeTotalHoursBetween(
+  wakatimeTotalHoursLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'wakatimeTotalHours',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
+  wakatimeTotalHoursBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1344,126 +1424,127 @@ extension WeeklyAutopsyQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'wakatimeTotalHours',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'wakatimeTotalHours',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekEndDateEqualTo(DateTime value) {
+  weekEndDateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'weekEndDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'weekEndDate', value: value),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekEndDateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  weekEndDateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'weekEndDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'weekEndDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekEndDateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  weekEndDateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'weekEndDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'weekEndDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekEndDateBetween(
+  weekEndDateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'weekEndDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'weekEndDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekStartDateEqualTo(DateTime value) {
+  weekStartDateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'weekStartDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'weekStartDate', value: value),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekStartDateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  weekStartDateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'weekStartDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'weekStartDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekStartDateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  weekStartDateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'weekStartDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'weekStartDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterFilterCondition>
-      weekStartDateBetween(
+  weekStartDateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'weekStartDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'weekStartDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -1477,14 +1558,14 @@ extension WeeklyAutopsyQueryLinks
 extension WeeklyAutopsyQuerySortBy
     on QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QSortBy> {
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByAiRequiredPivot() {
+  sortByAiRequiredPivot() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiRequiredPivot', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByAiRequiredPivotDesc() {
+  sortByAiRequiredPivotDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiRequiredPivot', Sort.desc);
     });
@@ -1497,7 +1578,7 @@ extension WeeklyAutopsyQuerySortBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByAiRootCauseDesc() {
+  sortByAiRootCauseDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiRootCause', Sort.desc);
     });
@@ -1510,21 +1591,21 @@ extension WeeklyAutopsyQuerySortBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByAiVerdictDesc() {
+  sortByAiVerdictDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiVerdict', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByAverageStressScore() {
+  sortByAverageStressScore() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageStressScore', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByAverageStressScoreDesc() {
+  sortByAverageStressScoreDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageStressScore', Sort.desc);
     });
@@ -1537,49 +1618,49 @@ extension WeeklyAutopsyQuerySortBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByCreatedAtDesc() {
+  sortByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByFinanceBurnRate() {
+  sortByFinanceBurnRate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'financeBurnRate', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByFinanceBurnRateDesc() {
+  sortByFinanceBurnRateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'financeBurnRate', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByGithubPrCount() {
+  sortByGithubPrCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'githubPrCount', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByGithubPrCountDesc() {
+  sortByGithubPrCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'githubPrCount', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByPeakExecutionRate() {
+  sortByPeakExecutionRate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'peakExecutionRate', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByPeakExecutionRateDesc() {
+  sortByPeakExecutionRateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'peakExecutionRate', Sort.desc);
     });
@@ -1592,21 +1673,21 @@ extension WeeklyAutopsyQuerySortBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByPowerScoreDesc() {
+  sortByPowerScoreDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'powerScore', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByWakatimeTotalHours() {
+  sortByWakatimeTotalHours() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'wakatimeTotalHours', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByWakatimeTotalHoursDesc() {
+  sortByWakatimeTotalHoursDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'wakatimeTotalHours', Sort.desc);
     });
@@ -1619,21 +1700,21 @@ extension WeeklyAutopsyQuerySortBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByWeekEndDateDesc() {
+  sortByWeekEndDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'weekEndDate', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByWeekStartDate() {
+  sortByWeekStartDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'weekStartDate', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      sortByWeekStartDateDesc() {
+  sortByWeekStartDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'weekStartDate', Sort.desc);
     });
@@ -1643,14 +1724,14 @@ extension WeeklyAutopsyQuerySortBy
 extension WeeklyAutopsyQuerySortThenBy
     on QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QSortThenBy> {
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByAiRequiredPivot() {
+  thenByAiRequiredPivot() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiRequiredPivot', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByAiRequiredPivotDesc() {
+  thenByAiRequiredPivotDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiRequiredPivot', Sort.desc);
     });
@@ -1663,7 +1744,7 @@ extension WeeklyAutopsyQuerySortThenBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByAiRootCauseDesc() {
+  thenByAiRootCauseDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiRootCause', Sort.desc);
     });
@@ -1676,21 +1757,21 @@ extension WeeklyAutopsyQuerySortThenBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByAiVerdictDesc() {
+  thenByAiVerdictDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aiVerdict', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByAverageStressScore() {
+  thenByAverageStressScore() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageStressScore', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByAverageStressScoreDesc() {
+  thenByAverageStressScoreDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageStressScore', Sort.desc);
     });
@@ -1703,35 +1784,35 @@ extension WeeklyAutopsyQuerySortThenBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByCreatedAtDesc() {
+  thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByFinanceBurnRate() {
+  thenByFinanceBurnRate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'financeBurnRate', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByFinanceBurnRateDesc() {
+  thenByFinanceBurnRateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'financeBurnRate', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByGithubPrCount() {
+  thenByGithubPrCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'githubPrCount', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByGithubPrCountDesc() {
+  thenByGithubPrCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'githubPrCount', Sort.desc);
     });
@@ -1750,14 +1831,14 @@ extension WeeklyAutopsyQuerySortThenBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByPeakExecutionRate() {
+  thenByPeakExecutionRate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'peakExecutionRate', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByPeakExecutionRateDesc() {
+  thenByPeakExecutionRateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'peakExecutionRate', Sort.desc);
     });
@@ -1770,21 +1851,21 @@ extension WeeklyAutopsyQuerySortThenBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByPowerScoreDesc() {
+  thenByPowerScoreDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'powerScore', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByWakatimeTotalHours() {
+  thenByWakatimeTotalHours() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'wakatimeTotalHours', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByWakatimeTotalHoursDesc() {
+  thenByWakatimeTotalHoursDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'wakatimeTotalHours', Sort.desc);
     });
@@ -1797,21 +1878,21 @@ extension WeeklyAutopsyQuerySortThenBy
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByWeekEndDateDesc() {
+  thenByWeekEndDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'weekEndDate', Sort.desc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByWeekStartDate() {
+  thenByWeekStartDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'weekStartDate', Sort.asc);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QAfterSortBy>
-      thenByWeekStartDateDesc() {
+  thenByWeekStartDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'weekStartDate', Sort.desc);
     });
@@ -1821,29 +1902,33 @@ extension WeeklyAutopsyQuerySortThenBy
 extension WeeklyAutopsyQueryWhereDistinct
     on QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct> {
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByAiRequiredPivot({bool caseSensitive = true}) {
+  distinctByAiRequiredPivot({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'aiRequiredPivot',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'aiRequiredPivot',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct> distinctByAiRootCause(
-      {bool caseSensitive = true}) {
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct> distinctByAiRootCause({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'aiRootCause', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct> distinctByAiVerdict(
-      {bool caseSensitive = true}) {
+  QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct> distinctByAiVerdict({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'aiVerdict', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByAverageStressScore() {
+  distinctByAverageStressScore() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'averageStressScore');
     });
@@ -1856,21 +1941,21 @@ extension WeeklyAutopsyQueryWhereDistinct
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByFinanceBurnRate() {
+  distinctByFinanceBurnRate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'financeBurnRate');
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByGithubPrCount() {
+  distinctByGithubPrCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'githubPrCount');
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByPeakExecutionRate() {
+  distinctByPeakExecutionRate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'peakExecutionRate');
     });
@@ -1883,21 +1968,21 @@ extension WeeklyAutopsyQueryWhereDistinct
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByWakatimeTotalHours() {
+  distinctByWakatimeTotalHours() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'wakatimeTotalHours');
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByWeekEndDate() {
+  distinctByWeekEndDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'weekEndDate');
     });
   }
 
   QueryBuilder<WeeklyAutopsy, WeeklyAutopsy, QDistinct>
-      distinctByWeekStartDate() {
+  distinctByWeekStartDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'weekStartDate');
     });
@@ -1913,7 +1998,7 @@ extension WeeklyAutopsyQueryProperty
   }
 
   QueryBuilder<WeeklyAutopsy, String, QQueryOperations>
-      aiRequiredPivotProperty() {
+  aiRequiredPivotProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'aiRequiredPivot');
     });
@@ -1932,7 +2017,7 @@ extension WeeklyAutopsyQueryProperty
   }
 
   QueryBuilder<WeeklyAutopsy, double, QQueryOperations>
-      averageStressScoreProperty() {
+  averageStressScoreProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'averageStressScore');
     });
@@ -1945,7 +2030,7 @@ extension WeeklyAutopsyQueryProperty
   }
 
   QueryBuilder<WeeklyAutopsy, double, QQueryOperations>
-      financeBurnRateProperty() {
+  financeBurnRateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'financeBurnRate');
     });
@@ -1958,7 +2043,7 @@ extension WeeklyAutopsyQueryProperty
   }
 
   QueryBuilder<WeeklyAutopsy, double, QQueryOperations>
-      peakExecutionRateProperty() {
+  peakExecutionRateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'peakExecutionRate');
     });
@@ -1971,21 +2056,21 @@ extension WeeklyAutopsyQueryProperty
   }
 
   QueryBuilder<WeeklyAutopsy, double, QQueryOperations>
-      wakatimeTotalHoursProperty() {
+  wakatimeTotalHoursProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'wakatimeTotalHours');
     });
   }
 
   QueryBuilder<WeeklyAutopsy, DateTime, QQueryOperations>
-      weekEndDateProperty() {
+  weekEndDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'weekEndDate');
     });
   }
 
   QueryBuilder<WeeklyAutopsy, DateTime, QQueryOperations>
-      weekStartDateProperty() {
+  weekStartDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'weekStartDate');
     });

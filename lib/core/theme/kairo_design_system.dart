@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// K.A.I.R.O. Design System Tokens & Semantic Primitives
 /// Principles: Sharp, Sparse, Editorial, High Information Density, Zero Slop.

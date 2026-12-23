@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/sleep_log.dart';
 import '../../../core/services/ledger_service.dart';
@@ -22,7 +22,7 @@ class SleepRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final log = ref.watch(todaySleepLogProvider).valueOrNull;
+    final log = ref.watch(todaySleepLogProvider).value;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       onTap: () => _open(context, ref, log),

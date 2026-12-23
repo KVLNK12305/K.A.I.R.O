@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'google_api_service.dart';
 import 'wellbeing_service.dart';
 import '../models/focus_session.dart';
@@ -81,7 +81,7 @@ class LedgerService {
     double calendarHours = 0.0;
     try {
       final googleApi = GoogleApiService();
-      if (googleApi.currentUser != null || await googleApi.signInSilently() != null) {
+      if (googleApi.isConnected || await googleApi.reconnectSilently()) {
         final events = await googleApi.fetchWeeklyEvents();
         for (final event in events) {
           if (event.start?.dateTime == null || event.end?.dateTime == null) continue;

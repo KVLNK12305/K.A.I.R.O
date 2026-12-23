@@ -1,4 +1,6 @@
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis_auth/googleapis_auth.dart' show AuthClient;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:googleapis/calendar/v3.dart' as calendar;
 import 'package:googleapis/tasks/v1.dart' as tasks_api;
 import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
@@ -10,36 +12,66 @@ class GoogleApiService {
   factory GoogleApiService() => _instance;
   GoogleApiService._internal();
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: [
-      calendar.CalendarApi.calendarScope,
-      tasks_api.TasksApi.tasksScope,
-    ],
-  );
+  static const _scopes = [calendar.CalendarApi.calendarScope, tasks_api.TasksApi.tasksScope];
+  static const _connectedKey = 'kairo_google_connected';
 
-  GoogleSignInAccount? get currentUser => _googleSignIn.currentUser;
-
-  Future<GoogleSignInAccount?> signIn() async {
+  // Only access to Calendar and Tasks is requested, never the user's identity. Signing in
+  // would additionally need a web client ID, which this app doesn't have.
+  Future<void>? _initializing;
+  Future<void> _ensureInitialized() async {
     try {
-      return await _googleSignIn.signIn();
+      await (_initializing ??= GoogleSignIn.instance.initialize());
+    } catch (_) {
+      _initializing = null;
+      rethrow;
+    }
+  }
+
+  bool _connected = false;
+  bool get isConnected => _connected;
+
+  /// Asks for access, showing Google's consent screen if needed.
+  Future<bool> connect() async {
+    try {
+      await _ensureInitialized();
+      await GoogleSignIn.instance.authorizationClient.authorizeScopes(_scopes);
+      _connected = true;
+      await (await SharedPreferences.getInstance()).setBool(_connectedKey, true);
     } catch (e) {
-      debugPrint("Google Sign In Error: $e");
+      debugPrint("Google connection failed: $e");
+      _connected = false;
+    }
+    return _connected;
+  }
+
+  /// Picks up access granted earlier, without showing any UI.
+  Future<bool> reconnectSilently() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_connectedKey) == false) return _connected = false;
+    return _connected = await _client() != null;
+  }
+
+  Future<void> disconnect() async {
+    _connected = false;
+    await (await SharedPreferences.getInstance()).setBool(_connectedKey, false);
+  }
+
+  /// Tokens expire after about an hour, so a client is requested for each use.
+  Future<AuthClient?> _client() async {
+    try {
+      await _ensureInitialized();
+      final authorization = await GoogleSignIn.instance.authorizationClient.authorizationForScopes(_scopes);
+      return authorization?.authClient(scopes: _scopes);
+    } catch (e) {
+      debugPrint("Google access unavailable: $e");
       return null;
     }
   }
 
-  Future<GoogleSignInAccount?> signInSilently() async {
-    return await _googleSignIn.signInSilently();
-  }
-
-  Future<void> signOut() async {
-    await _googleSignIn.signOut();
-  }
-
   Future<List<calendar.Event>> fetchTodayEvents() async {
-    if (currentUser == null) return [];
+    if (!_connected) return [];
     
-    final authClient = await _googleSignIn.authenticatedClient();
+    final authClient = await _client();
     if (authClient == null) return [];
 
     final calendarApi = calendar.CalendarApi(authClient);
@@ -70,9 +102,9 @@ class GoogleApiService {
   }
 
   Future<List<calendar.Event>> fetchWeeklyEvents() async {
-    if (currentUser == null) return [];
+    if (!_connected) return [];
     
-    final authClient = await _googleSignIn.authenticatedClient();
+    final authClient = await _client();
     if (authClient == null) return [];
 
     final calendarApi = calendar.CalendarApi(authClient);
@@ -96,9 +128,9 @@ class GoogleApiService {
   }
 
   Future<List<calendar.Event>> fetchTomorrowEvents() async {
-    if (currentUser == null) return [];
+    if (!_connected) return [];
     
-    final authClient = await _googleSignIn.authenticatedClient();
+    final authClient = await _client();
     if (authClient == null) return [];
 
     final calendarApi = calendar.CalendarApi(authClient);
@@ -123,9 +155,9 @@ class GoogleApiService {
   }
 
   Future<List<tasks_api.Task>> fetchPendingTasks() async {
-    if (currentUser == null) return [];
+    if (!_connected) return [];
 
-    final authClient = await _googleSignIn.authenticatedClient();
+    final authClient = await _client();
     if (authClient == null) return [];
 
     final tasksApi = tasks_api.TasksApi(authClient);
@@ -140,8 +172,8 @@ class GoogleApiService {
   }
 
   Future<bool> createEvent(String title, DateTime start, DateTime end, {String? description, List<String>? recurrence}) async {
-    if (currentUser == null) return false;
-    final authClient = await _googleSignIn.authenticatedClient();
+    if (!_connected) return false;
+    final authClient = await _client();
     if (authClient == null) return false;
 
     final calendarApi = calendar.CalendarApi(authClient);
@@ -164,7 +196,7 @@ class GoogleApiService {
   }
 
   Future<bool> createKairoRitualBlocks() async {
-    if (currentUser == null) return false;
+    if (!_connected) return false;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
@@ -216,7 +248,7 @@ class GoogleApiService {
   }
 
   Future<bool> syncPeakTasksToCalendar(String peak1Title, String peak2Title) async {
-    if (currentUser == null) return false;
+    if (!_connected) return false;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 

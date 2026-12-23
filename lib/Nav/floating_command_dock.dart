@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../core/theme/kairo_design_system.dart';
 
 class FloatingCommandDock extends StatelessWidget {

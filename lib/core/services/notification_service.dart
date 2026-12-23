@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
 
@@ -34,7 +34,7 @@ class NotificationService {
 
     tz.initializeTimeZones();
     try {
-      final String timeZoneName = await FlutterTimezone.getLocalTimezone();
+      final timeZoneName = (await FlutterTimezone.getLocalTimezone()).identifier;
       tz.setLocalLocation(tz.getLocation(timeZoneName));
     } catch (e) {
       debugPrint("Could not set local timezone: $e. Falling back to UTC.");
@@ -55,7 +55,7 @@ class NotificationService {
     const initSettings = InitializationSettings(android: androidSettings);
 
     await _notifications.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: (response) {
         debugPrint("Notification tapped: ${response.payload}");
       },
@@ -83,7 +83,7 @@ class NotificationService {
     // 12 and 13 belonged to the retired scan / liar-goal checks and are cancelled for upgraders)
     // so old slots don't ghost when state changes between app launches
     for (final id in [1, 2, 3, 10, 11, 12, 13]) {
-      await _notifications.cancel(id);
+      await _notifications.cancel(id: id);
     }
 
     final now = DateTime.now();
@@ -164,13 +164,12 @@ class NotificationService {
       ),
     );
     Future<void> schedule(AndroidScheduleMode mode) => _notifications.zonedSchedule(
-          focusEndId,
-          'K.A.I.R.O — Focus complete',
-          title,
-          tz.TZDateTime.from(endsAt, tz.local),
-          details,
+          id: focusEndId,
+          title: 'K.A.I.R.O — Focus complete',
+          body: title,
+          scheduledDate: tz.TZDateTime.from(endsAt, tz.local),
+          notificationDetails: details,
           androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         );
     try {
       await schedule(AndroidScheduleMode.exactAllowWhileIdle);
@@ -179,7 +178,7 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelFocusEnd() => _notifications.cancel(focusEndId);
+  Future<void> cancelFocusEnd() => _notifications.cancel(id: focusEndId);
 
   Future<void> _scheduleSlots(List<Map<String, dynamic>> slots) async {
     const details = NotificationDetails(
@@ -198,24 +197,22 @@ class NotificationService {
     for (final slot in slots) {
       try {
         await _notifications.zonedSchedule(
-          slot['id'] as int,
-          slot['title'] as String,
-          slot['body'] as String,
-          _nextInstanceOfTime(slot['hour'] as int, slot['min'] as int),
-          details,
+          id: slot['id'] as int,
+          title: slot['title'] as String,
+          body: slot['body'] as String,
+          scheduledDate: _nextInstanceOfTime(slot['hour'] as int, slot['min'] as int),
+          notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: slot['repeats'] == true ? DateTimeComponents.time : null,
         );
       } catch (e) {
         await _notifications.zonedSchedule(
-          slot['id'] as int,
-          slot['title'] as String,
-          slot['body'] as String,
-          _nextInstanceOfTime(slot['hour'] as int, slot['min'] as int),
-          details,
+          id: slot['id'] as int,
+          title: slot['title'] as String,
+          body: slot['body'] as String,
+          scheduledDate: _nextInstanceOfTime(slot['hour'] as int, slot['min'] as int),
+          notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: slot['repeats'] == true ? DateTimeComponents.time : null,
         );
       }
@@ -238,7 +235,7 @@ class NotificationService {
       ),
     );
     final formattedTitle = title.startsWith('K.A.I.R.O') ? title : 'K.A.I.R.O — $title';
-    await _notifications.show(id, formattedTitle, body, details);
+    await _notifications.show(id: id, title: formattedTitle, body: body, notificationDetails: details);
   }
 
   Future<void> showAdaptiveAlarmRecommendation(String reason) async {
@@ -256,10 +253,10 @@ class NotificationService {
       ),
     );
     await _notifications.show(
-      200,
-      "K.A.I.R.O — ⚡ Adaptive Alarm Adjustment",
-      reason,
-      details,
+      id: 200,
+      title: "K.A.I.R.O — ⚡ Adaptive Alarm Adjustment",
+      body: reason,
+      notificationDetails: details,
     );
   }
 

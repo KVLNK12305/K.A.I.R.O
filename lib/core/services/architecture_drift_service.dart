@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/project.dart';
 import '../models/architecture_artifact.dart';
 import '../models/architecture_drift.dart';

@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
 import 'streak_service.dart';
