@@ -15,11 +15,6 @@ import '../../core/services/ledger_service.dart';
 import '../../core/services/home_widget_sync_service.dart';
 import '../../core/providers/wakatime_provider.dart';
 import '../../core/providers/github_provider.dart';
-import '../wardrobe/wardrobe_page.dart';
-import '../workout/workout_page.dart';
-import '../projects/projects_page.dart';
-import '../needs/needs_page.dart';
-import '../../Nav/smooth_page_route.dart';
 import '../../main.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
@@ -712,72 +707,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           const SizedBox(width: KairoTheme.sm),
                           KairoButton(text: "SAVE", onPressed: _saveMsTodoToken),
                         ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: KairoTheme.lg),
-
-            // 4. Operator Extensions
-            const KairoSectionHeader(
-              title: "OPERATOR EXTENSIONS",
-              padding: EdgeInsets.only(bottom: KairoTheme.sm),
-            ),
-            KairoCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Secondary cognitive-load reducers, architectural control plane, and decision systems.",
-                    style: TextStyle(color: KairoTheme.textSecondary, fontSize: 12, height: 1.4),
-                  ),
-                  const SizedBox(height: KairoTheme.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: KairoButton(
-                          text: "PROJECTS & DNA",
-                          icon: Icons.hub_outlined,
-                          onPressed: () {
-                            Navigator.push(context, SmoothPageRoute(page: const ProjectsPage()));
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: KairoTheme.sm),
-                      Expanded(
-                        child: KairoButton(
-                          text: "NEEDS MATRIX",
-                          icon: Icons.inventory_2_outlined,
-                          onPressed: () {
-                            Navigator.push(context, SmoothPageRoute(page: const NeedsPage()));
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: KairoTheme.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: KairoButton(
-                          text: "CAPSULE WARDROBE",
-                          icon: Icons.checkroom_outlined,
-                          onPressed: () {
-                            Navigator.push(context, SmoothPageRoute(page: const WardrobePage()));
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: KairoTheme.sm),
-                      Expanded(
-                        child: KairoButton(
-                          text: "WORKOUT TRACKER",
-                          icon: Icons.fitness_center_rounded,
-                          onPressed: () {
-                            Navigator.push(context, SmoothPageRoute(page: const WorkoutPage()));
-                          },
-                        ),
                       ),
                     ],
                   ),

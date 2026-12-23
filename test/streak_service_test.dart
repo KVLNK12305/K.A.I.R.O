@@ -6,7 +6,7 @@ void main() {
   DateTime d(int day) => DateTime(2026, 10, day);
 
   group('Peak streak', () {
-    test('A day counts only when both Peaks are set and completed', () {
+    test('A day counts when everything planned is completed; one Peak is enough', () {
       final both = DailyPlan()
         ..peak1Title = 'A'
         ..peak2Title = 'B'
@@ -22,7 +22,8 @@ void main() {
 
       expect(StreakService.isDayComplete(both), isTrue);
       expect(StreakService.isDayComplete(oneDone), isFalse);
-      expect(StreakService.isDayComplete(onlyOneSet), isFalse);
+      expect(StreakService.isDayComplete(DailyPlan()), isFalse);
+      expect(StreakService.isDayComplete(onlyOneSet), isTrue);
     });
 
     test('Unfinished today does not break a run that reached yesterday', () {

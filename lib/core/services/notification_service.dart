@@ -91,7 +91,7 @@ class NotificationService {
     // because its text goes stale.
     final slots = <Map<String, dynamic>>[
       {'id': 1, 'hour': 7, 'min': 0, 'repeats': true, 'title': 'K.A.I.R.O — 🌅 Daily Anchor', 'body': 'What is your single non-negotiable objective today?'},
-      {'id': 3, 'hour': 18, 'min': 30, 'repeats': true, 'title': 'K.A.I.R.O — 🧘 Evening Reflection', 'body': 'Close today\'s open loops and log your reality review.'},
+      {'id': 3, 'hour': 18, 'min': 30, 'repeats': true, 'title': 'K.A.I.R.O — 🧘 Evening Reflection', 'body': 'Close the day: did you do it, and what matters tomorrow?'},
     ];
 
     // 1. Check for Pending Overdue Decision Logs

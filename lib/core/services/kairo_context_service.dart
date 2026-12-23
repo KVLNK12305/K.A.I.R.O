@@ -38,7 +38,7 @@ class SystemicDossier {
   String toFormattedPromptContext() {
     final streakStr = streakDays == 0
         ? 'No current run'
-        : '$streakDays consecutive day${streakDays == 1 ? '' : 's'} with both Peaks completed';
+        : '$streakDays consecutive day${streakDays == 1 ? '' : 's'} with every planned Peak completed';
 
     final peaksListStr = todayPeaksSummary.isEmpty
         ? '  - No Peaks set yet today.'

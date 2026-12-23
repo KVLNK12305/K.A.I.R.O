@@ -3,8 +3,7 @@ import 'package:flutter/rendering.dart';
 import '../features/today/today_page.dart';
 import '../features/mirror/mirror_page.dart';
 import '../features/finance/finance_page.dart';
-import '../features/order/order_page.dart';
-import '../features/roulette/roulette_page.dart';
+import '../features/more/more_page.dart';
 import '../core/theme/kairo_design_system.dart';
 import 'floating_command_dock.dart';
 
@@ -23,8 +22,7 @@ class _MainScaffoldState extends State<MainScaffold> {
     TodayPage(),
     MirrorPage(),
     FinancePage(),
-    OrderPage(),
-    RoulettePage(),
+    MorePage(),
   ];
 
   @override

@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Logo: scale up + fade in (0 → 1s)
     _logoController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 500),
     );
     _logoScale = Tween<double>(begin: 0.6, end: 1.0).animate(
       CurvedAnimation(parent: _logoController, curve: Curves.easeOutBack),
@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Text: staggered fade + slide (0.6s → 1.4s)
     _textController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 400),
     );
     _textOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
@@ -78,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Exit: fade everything out before navigation
     _exitController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 200),
     );
     _exitOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(parent: _exitController, curve: Curves.easeIn),
@@ -89,17 +89,17 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _startSequence() async {
     // Wait a beat, then start logo animation
-    await Future.delayed(const Duration(milliseconds: 200));
+    await Future.delayed(const Duration(milliseconds: 50));
     if (!mounted) return;
     _logoController.forward();
 
     // Start text after logo is mostly done
-    await Future.delayed(const Duration(milliseconds: 700));
+    await Future.delayed(const Duration(milliseconds: 250));
     if (!mounted) return;
     _textController.forward();
 
     // Wait for the full splash experience
-    await Future.delayed(const Duration(milliseconds: 1800));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
     // Fade out

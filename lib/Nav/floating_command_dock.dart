@@ -21,7 +21,7 @@ class FloatingCommandDock extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
-            height: 56,
+            height: 60,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: const Color(0xFF0C0C0C).withValues(alpha: 0.90),
@@ -39,15 +39,10 @@ class FloatingCommandDock extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildNavItem(0, Icons.adjust_rounded, 'TODAY'),
-                const SizedBox(width: 4),
-                _buildNavItem(1, Icons.hourglass_bottom_rounded, 'TIME'),
-                const SizedBox(width: 4),
-                _buildNavItem(2, Icons.account_balance_wallet_outlined, 'MONEY'),
-                const SizedBox(width: 4),
-                _buildNavItem(3, Icons.shield_outlined, 'WORK'),
-                const SizedBox(width: 4),
-                _buildNavItem(4, Icons.explore_outlined, 'REVIEW'),
+                _buildNavItem(0, Icons.adjust_rounded, 'Today'),
+                _buildNavItem(1, Icons.hourglass_bottom_rounded, 'Time'),
+                _buildNavItem(2, Icons.account_balance_wallet_outlined, 'Money'),
+                _buildNavItem(3, Icons.more_horiz_rounded, 'More'),
               ],
             ),
           ),
@@ -58,43 +53,30 @@ class FloatingCommandDock extends StatelessWidget {
 
   Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
-    return GestureDetector(
-      onTap: () => onItemSelected(index),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutQuart,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 12 : 8,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? KairoTheme.surfaceElevated : Colors.transparent,
-          borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
-          border: isSelected ? Border.all(color: KairoTheme.borderActive, width: 1) : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isSelected ? KairoTheme.textPrimary : KairoTheme.textMuted,
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: KairoTheme.textPrimary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'monospace',
-                  letterSpacing: 1,
-                ),
-              ),
+    final color = isSelected ? KairoTheme.textPrimary : KairoTheme.textSecondary;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: () => onItemSelected(index),
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutQuart,
+          width: 76,
+          height: 50,
+          decoration: BoxDecoration(
+            color: isSelected ? KairoTheme.surfaceElevated : Colors.transparent,
+            borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
             ],
-          ],
+          ),
         ),
       ),
     );

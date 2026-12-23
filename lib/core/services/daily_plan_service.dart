@@ -22,42 +22,58 @@ class DailyPlanService {
     return await isar.dailyPlans.filter().dateEqualTo(dateKey).findFirst();
   }
 
-  Future<DailyPlan> setTodayPeaks({
-    required String peak1Title,
-    required String peak1Outcome,
-    int peak1DurationMinutes = 90,
-    required String peak2Title,
-    required String peak2Outcome,
-    int peak2DurationMinutes = 90,
-    String? nonNegotiableNote,
-  }) async {
-    final dateKey = _todayStart();
-    var plan = await isar.dailyPlans.filter().dateEqualTo(dateKey).findFirst();
-    plan ??= DailyPlan()..date = dateKey;
+  Future<DailyPlan?> getPlanFor(DateTime day) {
+    return isar.dailyPlans.filter().dateEqualTo(DateTime(day.year, day.month, day.day)).findFirst();
+  }
 
-    plan.peak1Title = peak1Title.trim();
-    plan.peak1Outcome = peak1Outcome.trim();
-    plan.peak1DurationMinutes = peak1DurationMinutes;
-    plan.peak2Title = peak2Title.trim();
-    plan.peak2Outcome = peak2Outcome.trim();
-    plan.peak2DurationMinutes = peak2DurationMinutes;
-    plan.nonNegotiableNote = nonNegotiableNote?.trim();
+  /// Saves the day's one required priority and an optional second one.
+  /// Renaming a priority clears its tick, since it is now a different thing.
+  Future<DailyPlan> savePlan({required String priority, String second = '', DateTime? day}) async {
+    final title1 = priority.trim();
+    final title2 = second.trim();
+    if (title1.isEmpty) throw ArgumentError('A priority is required');
+
+    final target = day ?? DateTime.now();
+    final dateKey = DateTime(target.year, target.month, target.day);
+    final plan = await getPlanFor(dateKey) ?? (DailyPlan()..date = dateKey);
+
+    if (plan.peak1Title != title1) plan.peak1Completed = false;
+    if (plan.peak2Title != title2) plan.peak2Completed = false;
+    plan.peak1Title = title1;
+    plan.peak2Title = title2;
     plan.plannedAt = DateTime.now();
+    await isar.writeTxn(() => isar.dailyPlans.put(plan));
 
-    await isar.writeTxn(() async {
-      await isar.dailyPlans.put(plan!);
-    });
+    _afterPlanChange(plan);
+    return plan;
+  }
 
-    // Update Android Home Widgets
+  /// Evening review: records whether today's priority got done and, optionally,
+  /// a note and tomorrow's priority.
+  Future<void> closeDay({required DateTime day, required bool priorityDone, String note = '', String tomorrow = ''}) async {
+    final dateKey = DateTime(day.year, day.month, day.day);
+    final plan = await getPlanFor(dateKey) ?? (DailyPlan()..date = dateKey);
+    if (plan.peak1Title.trim().isNotEmpty) plan.peak1Completed = priorityDone;
+    plan.nonNegotiableNote = note.trim().isEmpty ? null : note.trim();
+    plan.reviewedAt = DateTime.now();
+    await isar.writeTxn(() => isar.dailyPlans.put(plan));
+
+    if (tomorrow.trim().isNotEmpty) {
+      final next = DateTime(day.year, day.month, day.day + 1);
+      final existing = await getPlanFor(next);
+      await savePlan(priority: tomorrow, second: existing?.peak2Title ?? '', day: next);
+    }
+    _afterPlanChange(plan);
+  }
+
+  void _afterPlanChange(DailyPlan plan) {
     HomeWidgetSyncService.syncDailyPeaks(
       peak1: plan.peak1Title,
       peak1Done: plan.peak1Completed,
       peak2: plan.peak2Title,
       peak2Done: plan.peak2Completed,
     );
-
     _refreshReminders();
-    return plan;
   }
 
   Future<DailyPlan?> togglePeak({required int peakNumber}) async {
@@ -70,21 +86,9 @@ class DailyPlanService {
     } else if (peakNumber == 2) {
       plan.peak2Completed = !plan.peak2Completed;
     }
-    plan.reviewedAt = DateTime.now();
 
-    await isar.writeTxn(() async {
-      await isar.dailyPlans.put(plan);
-    });
-
-    // Update Android Home Widgets
-    HomeWidgetSyncService.syncDailyPeaks(
-      peak1: plan.peak1Title,
-      peak1Done: plan.peak1Completed,
-      peak2: plan.peak2Title,
-      peak2Done: plan.peak2Completed,
-    );
-
-    _refreshReminders();
+    await isar.writeTxn(() => isar.dailyPlans.put(plan));
+    _afterPlanChange(plan);
     return plan;
   }
 
@@ -117,6 +121,12 @@ class DailyPlanService {
   Future<int> countPlannedDaysSince(DateTime start) async {
     final plans = await isar.dailyPlans.filter().dateGreaterThan(start, include: true).findAll();
     return plans.where((p) => p.peak1Title.trim().isNotEmpty || p.peak2Title.trim().isNotEmpty).length;
+  }
+
+  Future<Task> addTask(String title) async {
+    final task = Task(title.trim(), '');
+    await isar.writeTxn(() => isar.tasks.put(task));
+    return task;
   }
 
   /// Tasks committed from Needs / Project DNA that are not yet done.
@@ -158,6 +168,11 @@ final todayPlanProvider = FutureProvider<DailyPlan?>((ref) async {
   ref.watch(currentDayProvider);
   final service = ref.watch(dailyPlanServiceProvider);
   return await service.getTodayPlan();
+});
+
+final tomorrowPlanProvider = FutureProvider<DailyPlan?>((ref) async {
+  final today = ref.watch(currentDayProvider);
+  return await ref.watch(dailyPlanServiceProvider).getPlanFor(DateTime(today.year, today.month, today.day + 1));
 });
 
 final openTasksProvider = FutureProvider.autoDispose<List<Task>>((ref) async {

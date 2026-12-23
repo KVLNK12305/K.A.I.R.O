@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import '../../main.dart';
 import '../models/daily_plan.dart';
+import 'daily_plan_service.dart';
 
-/// Peak streak: consecutive days on which both Peaks were set and completed.
+/// Streak: consecutive days on which everything planned got done. One priority is enough;
+/// a second one counts only if it was set.
 ///
 /// Derived directly from [DailyPlan] records, so ticking (or un-ticking) a Peak
 /// is reflected immediately with no separate bookkeeping.
@@ -13,9 +16,8 @@ class StreakService {
 
   static bool isDayComplete(DailyPlan plan) {
     return plan.peak1Title.trim().isNotEmpty &&
-        plan.peak2Title.trim().isNotEmpty &&
         plan.peak1Completed &&
-        plan.peak2Completed;
+        (plan.peak2Title.trim().isEmpty || plan.peak2Completed);
   }
 
   Future<Set<DateTime>> _completedDays() async {
@@ -62,3 +64,8 @@ class StreakService {
     return best;
   }
 }
+
+final currentStreakProvider = FutureProvider<int>((ref) async {
+  ref.watch(todayPlanProvider);
+  return await StreakService().getCurrentStreak();
+});
