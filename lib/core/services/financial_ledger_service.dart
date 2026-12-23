@@ -3,6 +3,7 @@ import 'package:isar/isar.dart';
 import '../models/financial_event.dart';
 import '../models/account.dart';
 import '../../main.dart';
+import '../providers/current_day_provider.dart';
 import 'finance/payment_ingestion_adapter.dart';
 import 'finance/payment_resolution_engine.dart';
 import 'finance/csv_payment_adapter.dart';
@@ -431,6 +432,7 @@ final financialLedgerServiceProvider = Provider<FinancialLedgerService>((ref) {
 });
 
 final financialOverviewProvider = FutureProvider<FinancialOverview>((ref) async {
+  ref.watch(currentDayProvider);
   final service = ref.watch(financialLedgerServiceProvider);
   return await service.getOverview();
 });

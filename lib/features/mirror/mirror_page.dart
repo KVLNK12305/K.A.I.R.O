@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/kairo_design_system.dart';
+import '../../core/services/daily_plan_service.dart';
 import '../../core/services/ledger_service.dart';
+import 'widgets/commitments_card.dart';
 import '../../core/models/daily_plan.dart';
 import '../../core/models/report.dart';
 import '../../core/services/weekly_autopsy_service.dart';
@@ -124,6 +126,13 @@ class _MirrorPageState extends ConsumerState<MirrorPage> {
                       child: Text("Ledger error: $err", style: const TextStyle(color: KairoTheme.warning)),
                     ),
                   ),
+                ),
+              ),
+
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.sm, KairoTheme.xl, KairoTheme.sm),
+                  child: CommitmentsCard(),
                 ),
               ),
 
@@ -479,40 +488,19 @@ class _MirrorPageState extends ConsumerState<MirrorPage> {
   Future<void> _generateAutopsy() async {
     setState(() => _isGeneratingReport = true);
     try {
-      final now = DateTime.now();
-      final weekStart = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
-      final weekEnd = weekStart.add(const Duration(days: 7));
-
       final ledger = await ref.read(weeklyLedgerProvider.future);
-      final plans = await ref.read(weeklyPlansProvider.future);
-
-      int totalPlanned = 0;
-      int completed = 0;
-      for (final p in plans) {
-        if (p.peak1Title.isNotEmpty) {
-          totalPlanned++;
-          if (p.peak1Completed) completed++;
-        }
-        if (p.peak2Title.isNotEmpty) {
-          totalPlanned++;
-          if (p.peak2Completed) completed++;
-        }
-      }
-
-      final autopsyService = WeeklyAutopsyService(isar);
-      final weeklyAutopsy = await autopsyService.generateOrUpdateWeeklyAutopsy(
-        focusHours: ledger.observedFocusHours,
-        githubPrs: 0,
-        burnRate: 0.0,
-      );
+      final result = await WeeklyAutopsyService(isar).generateOrUpdateWeeklyAutopsy();
+      final weeklyAutopsy = result.autopsy;
+      final completed = result.peaks.completed;
+      final totalPlanned = result.peaks.committed;
 
       final report = Report()
         ..type = ReportType.weekly
-        ..periodStart = weekStart
-        ..periodEnd = weekEnd
+        ..periodStart = weeklyAutopsy.weekStartDate
+        ..periodEnd = weeklyAutopsy.weekEndDate
         ..plannedPeaks = totalPlanned
         ..completedPeaks = completed
-        ..observedFocusHours = ledger.observedFocusHours
+        ..observedFocusHours = result.focusHours
         ..observedCalendarHours = ledger.calendarHours
         ..observedScreenTimeHours = ledger.screenTimeHours
         ..mirrorSummary = weeklyAutopsy.aiVerdict
@@ -584,12 +572,19 @@ class _MirrorPageState extends ConsumerState<MirrorPage> {
                     ),
                     const SizedBox(width: KairoTheme.sm),
                     Text(
-                      "$completed/$totalPlanned Peaks • ${ledger.observedFocusHours.toStringAsFixed(1)}h Deep Work",
+                      "$completed/$totalPlanned Peaks • ${result.focusHours.toStringAsFixed(1)}h Deep Work",
                       style: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
                     ),
                   ],
                 ),
                 const SizedBox(height: KairoTheme.md),
+                if (result.aiError != null) ...[
+                  Text(
+                    "Written from fixed rules, not AI. ${result.aiError}",
+                    style: const TextStyle(color: KairoTheme.warning, fontSize: 12, height: 1.3),
+                  ),
+                  const SizedBox(height: KairoTheme.sm),
+                ],
                 Text(report.mirrorSummary, style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13, height: 1.4)),
                 const SizedBox(height: KairoTheme.md),
                 const Text("DIAGNOSIS:", style: TextStyle(color: KairoTheme.recommended, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.1, fontFamily: 'monospace')),
@@ -625,6 +620,7 @@ class _MirrorPageState extends ConsumerState<MirrorPage> {
 
 // Simple weekly provider for plans
 final weeklyPlansProvider = FutureProvider<List<DailyPlan>>((ref) async {
+  ref.watch(todayPlanProvider); // recompute when Peaks change or the day rolls over
   final now = DateTime.now();
   final weekStart = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
   return await isar.dailyPlans.filter().dateGreaterThan(weekStart.subtract(const Duration(seconds: 1))).findAll();

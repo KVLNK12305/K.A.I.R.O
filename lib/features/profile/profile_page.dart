@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
+import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'providers/auth_provider.dart';
@@ -29,6 +31,7 @@ class ProfilePage extends ConsumerStatefulWidget {
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   late Timer _timer;
+  late final AppLifecycleListener _lifecycle;
   DateTime _now = DateTime.now();
 
   final _identityCtrl = TextEditingController();
@@ -51,7 +54,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) setState(() => _now = DateTime.now());
     });
+    // Permissions are granted in Android settings, so re-check on return.
+    _lifecycle = AppLifecycleListener(onResume: _refreshPermissions);
     _loadTelemetryConfigs();
+  }
+
+  Future<void> _refreshPermissions() async {
+    final usage = await WellbeingService.checkUsagePermission();
+    final dnd = await WellbeingService.checkDndPermission();
+    if (mounted) {
+      setState(() {
+        _hasUsagePerm = usage;
+        _hasDndPerm = dnd;
+      });
+    }
   }
 
   Future<void> _loadTelemetryConfigs() async {
@@ -66,14 +82,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
     final sleepBaseline = await TimeAuditService().getSleepBaseline();
     if (mounted) _sleepBaselineCtrl.text = sleepBaseline.toStringAsFixed(1);
-    final usage = await WellbeingService.checkUsagePermission();
-    final dnd = await WellbeingService.checkDndPermission();
-    if (mounted) {
-      setState(() {
-        _hasUsagePerm = usage;
-        _hasDndPerm = dnd;
-      });
-    }
+    await _refreshPermissions();
   }
 
   @override
@@ -91,6 +100,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   void dispose() {
     _timer.cancel();
+    _lifecycle.dispose();
     _identityCtrl.dispose();
     _rateCtrl.dispose();
     _ageCtrl.dispose();
@@ -198,35 +208,70 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
+  void _showMessage(String text, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text),
+        backgroundColor: isError ? KairoTheme.warning : KairoTheme.surfaceElevated,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _exportBackup(bool isMarkdown) async {
     setState(() => _isExporting = true);
     try {
-      final exportService = BackupExportService(isar);
-      final file = isMarkdown
-          ? await exportService.exportSystemDossierMarkdown()
-          : await exportService.exportFullSystemJson();
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Export saved: ${file.path.split('/').last}"),
-            backgroundColor: KairoTheme.surfaceElevated,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      final service = BackupExportService(isar);
+      final content = isMarkdown ? await service.buildDossierMarkdown() : await service.buildBackupJson();
+      final stamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
+      final path = await FilePicker.platform.saveFile(
+        fileName: isMarkdown ? 'kairo_dossier_$stamp.md' : 'kairo_backup_$stamp.json',
+        bytes: utf8.encode(content),
+      );
+      _showMessage(path == null ? 'Export cancelled.' : 'Saved to the location you chose.');
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Export failed: $e"),
-            backgroundColor: KairoTheme.warning,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      _showMessage('Export failed: $e', isError: true);
     } finally {
       if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  Future<void> _restoreBackup() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(withData: true);
+      final bytes = picked?.files.single.bytes;
+      if (bytes == null) return;
+
+      final service = BackupExportService(isar);
+      final backup = service.parse(utf8.decode(bytes));
+      if (!mounted) return;
+
+      final when = backup.exportedAt == null ? 'an unknown date' : DateFormat('d MMM yyyy, HH:mm').format(backup.exportedAt!);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: KairoTheme.surface,
+          title: const Text('Replace everything on this phone?', style: TextStyle(color: KairoTheme.textPrimary, fontSize: 16)),
+          content: Text(
+            'The backup from $when has ${backup.recordCount} records. It will replace your current data, and this cannot be undone.',
+            style: const TextStyle(color: KairoTheme.textSecondary, fontSize: 14),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Replace my data')),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+
+      await service.restore(backup);
+      HomeWidgetSyncService.syncAllWidgets();
+      appGeneration.value++;
+    } on BackupFormatException catch (e) {
+      _showMessage(e.message, isError: true);
+    } catch (e) {
+      _showMessage('Restore failed, your data is unchanged: $e', isError: true);
     }
   }
 
@@ -403,11 +448,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       ),
                       KairoButton(
                         text: user != null ? "DISCONNECT" : "CONNECT",
-                        onPressed: () {
-                          if (user == null) {
-                            ref.read(authProvider.notifier).login();
-                          } else {
-                            ref.read(authProvider.notifier).logout();
+                        onPressed: () async {
+                          final auth = ref.read(authProvider.notifier);
+                          await (user == null ? auth.login() : auth.logout());
+                          if (!mounted) return;
+                          ref.invalidate(weeklyLedgerProvider);
+                          if (user == null && ref.read(authProvider) == null) {
+                            _showMessage('Google sign-in did not complete.', isError: true);
                           }
                         },
                       ),
@@ -749,7 +796,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "All data lives exclusively in local Isar storage on this device. Export full snapshots in standard open formats anytime.",
+                    "Your data lives only on this phone, and uninstalling the app deletes it. A JSON backup holds every record and can be restored. API keys and wardrobe photos are not included.",
                     style: TextStyle(color: KairoTheme.textSecondary, fontSize: 12, height: 1.4),
                   ),
                   const SizedBox(height: KairoTheme.md),
@@ -757,7 +804,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     children: [
                       Expanded(
                         child: KairoButton(
-                          text: _isExporting ? "EXPORTING..." : "EXPORT JSON",
+                          text: _isExporting ? "EXPORTING..." : "BACK UP",
                           icon: Icons.data_object_rounded,
                           onPressed: _isExporting ? () {} : () => _exportBackup(false),
                         ),
@@ -765,12 +812,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       const SizedBox(width: KairoTheme.sm),
                       Expanded(
                         child: KairoButton(
-                          text: _isExporting ? "EXPORTING..." : "EXPORT MARKDOWN",
+                          text: _isExporting ? "EXPORTING..." : "SUMMARY",
                           icon: Icons.article_outlined,
                           onPressed: _isExporting ? () {} : () => _exportBackup(true),
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: KairoTheme.sm),
+                  KairoButton(
+                    text: "RESTORE FROM BACKUP",
+                    icon: Icons.restore_rounded,
+                    isPrimary: false,
+                    isFullWidth: true,
+                    onPressed: _isExporting ? null : _restoreBackup,
                   ),
                 ],
               ),

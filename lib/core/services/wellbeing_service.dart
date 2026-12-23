@@ -27,20 +27,30 @@ class WellbeingService {
     }
   }
 
-  /// Enables or disables Focus Mode (Priority Only Do Not Disturb).
-  /// Requires DND permission to be granted first.
-  static Future<void> setFocusMode(bool enabled) async {
+  /// Enables or disables Focus Mode (Priority Only Do Not Disturb). A no-op without DND access.
+  ///
+  /// With [endsAt], Android restores the previous DND setting at that time even if the
+  /// app has been killed.
+  static Future<void> setFocusMode(bool enabled, {DateTime? endsAt}) async {
     try {
-      await _channel.invokeMethod('setFocusMode', {'enabled': enabled});
+      await _channel.invokeMethod('setFocusMode', {
+        'enabled': enabled,
+        'endsAtMillis': endsAt?.millisecondsSinceEpoch,
+      });
     } on PlatformException catch (e) {
-      if (e.code == 'PERMISSION_DENIED') {
-        debugPrint('Cannot set Focus Mode: Notification Policy Access denied. Requesting permission...');
-        await requestDndPermission();
-      } else {
-        debugPrint('Error setting Focus Mode: $e');
-      }
+      debugPrint('Focus Mode unchanged: ${e.message}');
     } catch (e) {
       debugPrint('Unknown error setting Focus Mode: $e');
+    }
+  }
+
+  /// False when the screen is off or locked, i.e. the user put the phone down.
+  static Future<bool> isDeviceInUse() async {
+    try {
+      return await _channel.invokeMethod<bool>('isDeviceInUse') ?? true;
+    } catch (e) {
+      debugPrint('Error checking device state: $e');
+      return true;
     }
   }
 

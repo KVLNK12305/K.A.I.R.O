@@ -31,11 +31,19 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   double _screenTimeHours = 0.0;
   bool _hasUsagePerm = false;
   bool _dndActive = false;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _loadTelemetry);
     _loadTelemetry();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> _loadTelemetry() async {
@@ -452,7 +460,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (_dndActive)
+                          if (_dndActive && focusState.isRunning && !focusState.isPaused)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               margin: const EdgeInsets.only(right: 8),

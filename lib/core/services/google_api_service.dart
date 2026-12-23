@@ -5,6 +5,11 @@ import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sig
 import 'package:flutter/foundation.dart';
 
 class GoogleApiService {
+  // Sign-in state lives on the GoogleSignIn instance, so every caller must share one.
+  static final GoogleApiService _instance = GoogleApiService._internal();
+  factory GoogleApiService() => _instance;
+  GoogleApiService._internal();
+
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: [
       calendar.CalendarApi.calendarScope,

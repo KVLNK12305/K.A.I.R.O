@@ -16,9 +16,21 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  Future<void>? _initializing;
 
+  static const int focusEndId = 300;
+
+  /// Safe to call concurrently; permission prompts are only shown once.
   Future<void> init() async {
     if (_initialized) return;
+    try {
+      await (_initializing ??= _init());
+    } finally {
+      _initializing = null;
+    }
+  }
+
+  Future<void> _init() async {
 
     tz.initializeTimeZones();
     try {
@@ -62,16 +74,6 @@ class NotificationService {
     return scheduledDate;
   }
 
-  Future<void> scheduleDailyNotifications() async {
-    // Kept for initial boot fallback
-    final slots = [
-      {'id': 1, 'hour': 7, 'min': 0, 'title': 'K.A.I.R.O — 🌅 Daily Anchor', 'body': 'What is your single non-negotiable objective today?'},
-      {'id': 2, 'hour': 13, 'min': 30, 'title': 'K.A.I.R.O — ⚡ Cognitive Checkpoint', 'body': 'Check your energy reserve before taking on unplanned commitments.'},
-      {'id': 3, 'hour': 18, 'min': 30, 'title': 'K.A.I.R.O — 🧘 Evening Reflection', 'body': 'Close today\'s open loops and log your reality review.'},
-    ];
-    await _scheduleSlots(slots);
-  }
-
   /// Evaluates user's live database state and generates customized, non-generic reminders.
   /// Cancels previously scheduled static slots before rescheduling to prevent ghost notifications.
   Future<void> scheduleContextualNotifications(Isar isar) async {
@@ -85,7 +87,12 @@ class NotificationService {
     }
 
     final now = DateTime.now();
-    final List<Map<String, dynamic>> customizedSlots = [];
+    // Generic prompts repeat daily; anything naming a specific Peak or decision fires once,
+    // because its text goes stale.
+    final slots = <Map<String, dynamic>>[
+      {'id': 1, 'hour': 7, 'min': 0, 'repeats': true, 'title': 'K.A.I.R.O — 🌅 Daily Anchor', 'body': 'What is your single non-negotiable objective today?'},
+      {'id': 3, 'hour': 18, 'min': 30, 'repeats': true, 'title': 'K.A.I.R.O — 🧘 Evening Reflection', 'body': 'Close today\'s open loops and log your reality review.'},
+    ];
 
     // 1. Check for Pending Overdue Decision Logs
     try {
@@ -99,7 +106,7 @@ class NotificationService {
 
       if (overdueDecisions.isNotEmpty) {
         final d = overdueDecisions.first;
-        customizedSlots.add({
+        slots.add({
           'id': 10,
           'hour': 12,
           'min': 30,
@@ -116,29 +123,63 @@ class NotificationService {
       final todayStart = DateTime(now.year, now.month, now.day);
       final plan = await isar.dailyPlans.filter().dateEqualTo(todayStart).findFirst();
 
-      if (plan != null && plan.peak1Title.trim().isNotEmpty && !plan.peak1Completed) {
-        customizedSlots.add({
+      if (shouldRemindPeak1(plan, now)) {
+        slots.add({
           'id': 11,
           'hour': 14,
           'min': 45,
           'title': 'K.A.I.R.O — ⚡ Peak 1 Momentum',
-          'body': 'Circadian drop ahead: Priority "${plan.peak1Title.trim()}" is still unfinished.',
+          'body': 'Circadian drop ahead: Priority "${plan!.peak1Title.trim()}" is still unfinished.',
         });
       }
     } catch (e) {
       debugPrint("Notice: Contextual peak query failed: $e");
     }
 
-    // Fallback baseline slots if specific conditions aren't active
-    if (customizedSlots.isEmpty) {
-      await scheduleDailyNotifications();
-      return;
-    }
-
-    // Schedule the contextual slots
-    await _scheduleSlots(customizedSlots);
-    debugPrint("Scheduled ${customizedSlots.length} situational contextual notifications tailored to user state.");
+    await _scheduleSlots(slots);
   }
+
+  /// Only for today's unfinished Peak 1, and only while the 14:45 slot is still ahead.
+  static bool shouldRemindPeak1(DailyPlan? plan, DateTime now) {
+    return plan != null &&
+        plan.peak1Title.trim().isNotEmpty &&
+        !plan.peak1Completed &&
+        now.isBefore(DateTime(now.year, now.month, now.day, 14, 45));
+  }
+
+  /// Alerts when a focus session's time is up. Uses the alarm category so it can sound
+  /// through the DND mode the session itself turned on.
+  Future<void> scheduleFocusEnd(DateTime endsAt, String title) async {
+    if (!_initialized) await init();
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'kairo_focus_end_v1',
+        'Focus Session Complete',
+        channelDescription: 'Alerts you when a focus session ends',
+        importance: Importance.max,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.alarm,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        icon: '@drawable/ic_notification',
+      ),
+    );
+    Future<void> schedule(AndroidScheduleMode mode) => _notifications.zonedSchedule(
+          focusEndId,
+          'K.A.I.R.O — Focus complete',
+          title,
+          tz.TZDateTime.from(endsAt, tz.local),
+          details,
+          androidScheduleMode: mode,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        );
+    try {
+      await schedule(AndroidScheduleMode.exactAllowWhileIdle);
+    } catch (_) {
+      await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+    }
+  }
+
+  Future<void> cancelFocusEnd() => _notifications.cancel(focusEndId);
 
   Future<void> _scheduleSlots(List<Map<String, dynamic>> slots) async {
     const details = NotificationDetails(
@@ -164,7 +205,7 @@ class NotificationService {
           details,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
+          matchDateTimeComponents: slot['repeats'] == true ? DateTimeComponents.time : null,
         );
       } catch (e) {
         await _notifications.zonedSchedule(
@@ -175,7 +216,7 @@ class NotificationService {
           details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
+          matchDateTimeComponents: slot['repeats'] == true ? DateTimeComponents.time : null,
         );
       }
     }

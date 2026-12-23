@@ -4,6 +4,7 @@ import '../models/sleep_log.dart';
 import '../models/daily_plan.dart';
 import '../../main.dart';
 import 'home_widget_sync_service.dart';
+import '../providers/current_day_provider.dart';
 
 class SleepCorrelationReport {
   final double averageHoursSlept;
@@ -126,6 +127,7 @@ final sleepIntelligenceProvider = FutureProvider<SleepCorrelationReport>((ref) a
 });
 
 final todaySleepLogProvider = FutureProvider<SleepLog?>((ref) async {
+  ref.watch(currentDayProvider);
   final service = SleepIntelligenceService(isar);
   return await service.getTodayLog();
 });

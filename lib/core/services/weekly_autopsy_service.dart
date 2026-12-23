@@ -1,15 +1,28 @@
 import 'dart:convert';
 import 'package:isar/isar.dart';
+import '../models/financial_event.dart';
+import '../models/focus_session.dart';
 import '../models/weekly_autopsy.dart';
 import 'ai_service.dart';
 import 'daily_plan_service.dart';
 import 'streak_service.dart';
 
+class AutopsyResult {
+  final WeeklyAutopsy autopsy;
+  final PeakExecutionStats peaks;
+  final double focusHours;
+
+  /// Why the text is rule-based instead of AI-written; null when the AI wrote it.
+  final String? aiError;
+
+  const AutopsyResult({required this.autopsy, required this.peaks, required this.focusHours, this.aiError});
+}
+
 class WeeklyAutopsyService {
   final Isar isar;
-  final AiService _aiService = AiService();
+  final AiService _aiService;
 
-  WeeklyAutopsyService(this.isar);
+  WeeklyAutopsyService(this.isar, [AiService? aiService]) : _aiService = aiService ?? AiService();
 
   Future<WeeklyAutopsy?> getLatestAutopsy() async {
     return await isar.weeklyAutopsys.where().sortByWeekStartDateDesc().findFirst();
@@ -19,19 +32,25 @@ class WeeklyAutopsyService {
     return await isar.weeklyAutopsys.where().sortByWeekStartDateDesc().findAll();
   }
 
-  Future<WeeklyAutopsy> generateOrUpdateWeeklyAutopsy({
-    double focusHours = 0.0,
-    int githubPrs = 0,
-    double burnRate = 0.0,
-  }) async {
+  /// Reviews the last 7 days, today included. Every figure is read from the database.
+  Future<AutopsyResult> generateOrUpdateWeeklyAutopsy() async {
     final now = DateTime.now();
     final weekEndDate = now;
-    final weekStartDate = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 7));
+    final weekStartDate = DateTime(now.year, now.month, now.day - 6);
+
+    final sessions = await isar.focusSessions.filter().startTimeGreaterThan(weekStartDate, include: true).findAll();
+    final focusHours = sessions.fold<int>(0, (sum, s) => sum + s.actualDurationMinutes) / 60.0;
+    final spending = await isar.financialEvents
+        .filter()
+        .typeEqualTo(FinancialEventType.outflow)
+        .timestampGreaterThan(weekStartDate, include: true)
+        .findAll();
+    final burnRate = spending.fold<double>(0, (sum, e) => sum + e.amount);
 
     // 1. Peak Execution Rate (committed DailyPlan Peaks)
     final dailyPlans = DailyPlanService(isar);
     final peakStats = await dailyPlans.getPeakExecutionSince(weekStartDate);
-    final peakRate = peakStats.rate ?? 0.5; // Neutral baseline if no peaks committed
+    final peakRate = peakStats.rate ?? 0.0;
 
     // 2. Planning consistency: share of the last 7 days with at least one Peak set
     final plannedDays = await dailyPlans.countPlannedDaysSince(weekStartDate);
@@ -51,7 +70,6 @@ You are the K.A.I.R.O. Weekly Review Engine. Review this user's quantitative per
 - Days with Peaks planned: $plannedDays of 7
 - Current Peak Streak: $streakDays days
 - Deep Work (Focus Engine sessions): ${focusHours.toStringAsFixed(1)} hours
-- GitHub PRs Logged: $githubPrs
 - Spend This Week: ₹${burnRate.toStringAsFixed(2)}
 =====================
 
@@ -68,6 +86,7 @@ Do not include markdown code block formatting (like ```json), output raw JSON on
     String rootCause = "Peak completion was inconsistent across the week.";
     String requiredPivot = "Plan both Peaks each morning and protect the first focus block.";
 
+    String? aiError;
     try {
       final response = await _aiService.chat([
         {'role': 'system', 'content': 'You are K.A.I.R.O. Respond only with valid JSON.'},
@@ -80,6 +99,7 @@ Do not include markdown code block formatting (like ```json), output raw JSON on
       if (decoded['rootCause'] != null) rootCause = decoded['rootCause'].toString();
       if (decoded['requiredPivot'] != null) requiredPivot = decoded['requiredPivot'].toString();
     } catch (e) {
+      aiError = e is AiServiceException ? e.message : 'The AI reply could not be read.';
       // Fallback if AI synthesis errors or returns non-JSON — use structured fallbacks based on score
       if (powerScore < 40) {
         verdict = "A hard week: Power score ${powerScore.toStringAsFixed(1)}/100, with ${peakStats.completed} of ${peakStats.committed} Peaks completed.";
@@ -99,7 +119,6 @@ Do not include markdown code block formatting (like ```json), output raw JSON on
       ..weekEndDate = weekEndDate
       ..powerScore = powerScore
       ..peakExecutionRate = peakRate
-      ..githubPrCount = githubPrs
       ..financeBurnRate = burnRate
       ..aiVerdict = verdict
       ..aiRootCause = rootCause
@@ -110,6 +129,6 @@ Do not include markdown code block formatting (like ```json), output raw JSON on
       await isar.weeklyAutopsys.put(autopsy);
     });
 
-    return autopsy;
+    return AutopsyResult(autopsy: autopsy, peaks: peakStats, focusHours: focusHours, aiError: aiError);
   }
 }

@@ -5,6 +5,8 @@ import 'wellbeing_service.dart';
 import '../models/focus_session.dart';
 import '../models/sleep_log.dart';
 import 'time_audit_service.dart';
+import 'focus_timer_service.dart';
+import '../providers/current_day_provider.dart';
 import '../../main.dart';
 
 class LedgerBreakdown {
@@ -79,7 +81,7 @@ class LedgerService {
     double calendarHours = 0.0;
     try {
       final googleApi = GoogleApiService();
-      if (googleApi.currentUser != null) {
+      if (googleApi.currentUser != null || await googleApi.signInSilently() != null) {
         final events = await googleApi.fetchWeeklyEvents();
         for (final event in events) {
           if (event.start?.dateTime == null || event.end?.dateTime == null) continue;
@@ -143,6 +145,8 @@ final ledgerServiceProvider = Provider<LedgerService>((ref) {
 });
 
 final weeklyLedgerProvider = FutureProvider<LedgerBreakdown>((ref) async {
+  ref.watch(currentDayProvider);
+  ref.watch(focusTimerProvider.select((s) => s.isRunning));
   final service = ref.watch(ledgerServiceProvider);
   return await service.calculateWeeklyBreakdown();
 });

@@ -8,7 +8,7 @@ class AiService {
   // Dev-only fallbacks via `--dart-define-from-file=.env`. Anything passed this way is
   // compiled into the binary, so release builds should rely on the key entered in Profile.
   static const String _devApiKey = String.fromEnvironment('GROQ_API_KEY');
-  static const String _model = String.fromEnvironment('MODEL', defaultValue: 'llama-3.3-70b-versatile');
+  static const String _model = String.fromEnvironment('MODEL', defaultValue: 'openai/gpt-oss-120b');
 
   Future<String> _getApiKey() async {
     final prefs = await SharedPreferences.getInstance();
@@ -17,20 +17,18 @@ class AiService {
     return _devApiKey.trim();
   }
 
+  /// Only blames the API key when the key is actually the problem.
+  static String describeStatus(int status) => switch (status) {
+        401 || 403 => 'Groq rejected the API key ($status). Check it in Profile.',
+        400 || 404 => 'Groq could not serve the model "$_model" ($status). It may have been retired.',
+        429 => 'Groq rate limit reached. Try again in a few minutes.',
+        _ => 'Groq returned an error ($status). Try again later.',
+      };
+
   Future<String> chat(List<Map<String, dynamic>> messages) async {
     final apiKey = await _getApiKey();
     if (apiKey.isEmpty) {
       throw AiServiceException('Groq API Key not configured. Configure your key in Profile Settings.');
-    }
-
-    String model = _model;
-
-    // Auto-detect vision payload
-    for (final msg in messages) {
-      if (msg['content'] is! String) {
-        model = 'llama-3.2-90b-vision-preview';
-        break;
-      }
     }
 
     try {
@@ -41,7 +39,7 @@ class AiService {
           'Authorization': 'Bearer $apiKey',
         },
         body: jsonEncode({
-          'model': model,
+          'model': _model,
           'messages': messages,
           'stream': false,
         }),
@@ -56,7 +54,7 @@ class AiService {
         return 'No response from AI Guide.';
       } else {
         debugPrint('Direct Groq API Error (${response.statusCode}): ${response.body}');
-        throw AiServiceException('Groq API returned status ${response.statusCode}. Please verify your API key.');
+        throw AiServiceException(describeStatus(response.statusCode));
       }
     } on TimeoutException {
       throw AiServiceException('Request timed out. The AI model took too long to respond.');

@@ -45,32 +45,12 @@ import 'core/services/accountability_service.dart';
 // Create a global instance of Isar so any screen can access it easily
 late Isar isar;
 
+/// Bumped after a restore to rebuild the app with fresh providers.
+final appGeneration = ValueNotifier<int>(0);
+
 Future<void> main() async {
   // 1. Ensure Flutter engine bindings are ready before doing async native disk tasks
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize notifications
-  try {
-    await NotificationService().init();
-
-    final prefs = await SharedPreferences.getInstance();
-    final adaptiveEnabled = prefs.getBool('kairo_adaptive_alarms_enabled') ?? true;
-    if (adaptiveEnabled) {
-      GoogleApiService().signInSilently().then((account) async {
-        if (account != null) {
-          final tomorrowEvents = await GoogleApiService().fetchTomorrowEvents();
-          final rec = await AlarmService().analyzeAndRecommendAlarm(tomorrowEvents);
-          if (rec.hour != 6 || rec.minute != 0) {
-            await NotificationService().showAdaptiveAlarmRecommendation(rec.reason);
-          }
-        }
-      }).catchError((e) {
-        debugPrint("Notice: Adaptive alarm check error: $e");
-      });
-    }
-  } catch (e) {
-    debugPrint("Notice: Notification/Streak init warning: $e");
-  }
 
   // 2. Find a safe, secure folder on your phone to save the database file
   final dir = await getApplicationDocumentsDirectory();
@@ -112,23 +92,12 @@ Future<void> main() async {
   ], directory: dir.path);
 
 
-  // 4. Schedule situational contextual notifications based on live DB state
-  NotificationService().scheduleContextualNotifications(isar).catchError((e) {
-    debugPrint("Notice: Contextual notification scheduling error: $e");
-  });
-
-  // 5. Sync home screen widgets
+  // 4. Sync home screen widgets
   HomeWidgetSyncService.syncAllWidgets().catchError((e) {
     debugPrint("Notice: Initial widget sync error: $e");
   });
 
-  // 6. Run accountability checks (weekly peak execution rate)
-  AccountabilityService(isar).runAccountabilityChecks().catchError((e) {
-    debugPrint("Notice: Accountability check error: $e");
-    return <String>[];
-  });
-
-  // 7. Ingest pending payment notifications and migrate legacy kairo_node files if present
+  // 5. Ingest pending payment notifications and migrate legacy kairo_node files if present
   final financeLedger = FinancialLedgerService(isar);
   financeLedger.migrateKairoNodeIfPresent().then((_) {}).catchError((e) {
     debugPrint("Notice: Kairo node expense migration warning: $e");
@@ -137,7 +106,39 @@ Future<void> main() async {
     debugPrint("Notice: Android payment notification sync warning: $e");
   });
 
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(ValueListenableBuilder<int>(
+    valueListenable: appGeneration,
+    builder: (_, generation, _) => ProviderScope(key: ValueKey(generation), child: const MyApp()),
+  ));
+
+  // 6. After first frame: may show permission prompts, so it must never block startup
+  await _initNotifications();
+}
+
+Future<void> _initNotifications() async {
+  try {
+    await NotificationService().init();
+    await NotificationService().scheduleContextualNotifications(isar);
+    await AccountabilityService(isar).runAccountabilityChecks();
+
+    final prefs = await SharedPreferences.getInstance();
+    final adaptiveEnabled = prefs.getBool('kairo_adaptive_alarms_enabled') ?? true;
+    if (adaptiveEnabled) {
+      GoogleApiService().signInSilently().then((account) async {
+        if (account != null) {
+          final tomorrowEvents = await GoogleApiService().fetchTomorrowEvents();
+          final rec = await AlarmService().analyzeAndRecommendAlarm(tomorrowEvents);
+          if (rec.hour != 6 || rec.minute != 0) {
+            await NotificationService().showAdaptiveAlarmRecommendation(rec.reason);
+          }
+        }
+      }).catchError((e) {
+        debugPrint("Notice: Adaptive alarm check error: $e");
+      });
+    }
+  } catch (e) {
+    debugPrint("Notice: Notification/Streak init warning: $e");
+  }
 }
 
 class MyApp extends StatelessWidget {

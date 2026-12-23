@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'google_api_service.dart';
 import 'ledger_service.dart';
@@ -95,7 +96,7 @@ class TimeAuditService {
   static const String _keyUrgentOverrides = 'kairo_urgent_overrides';
   static const String _keyUrgentWeekStart = 'kairo_urgent_week_start';
   static const String _keyCustomBlocks = 'kairo_custom_recurring_blocks';
-  static const String _keyCustomSeeded = 'kairo_custom_recurring_seeded';
+  static const _legacySeedIds = {'classes_default', 'gym_default', 'commute_default'};
 
   Future<double> getSleepBaseline() async {
     final prefs = await SharedPreferences.getInstance();
@@ -148,25 +149,16 @@ class TimeAuditService {
 
   Future<List<CustomRecurringBlock>> getCustomRecurringBlocks() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_keyCustomSeeded) != true) {
-      final defaults = [
-        CustomRecurringBlock(id: 'classes_default', title: 'University Classes & Labs', hoursPerWeek: 15.0, category: 'Classes / Lectures', colorHex: 0xFF8E24AA),
-        CustomRecurringBlock(id: 'gym_default', title: 'Physical Training / Gym', hoursPerWeek: 6.0, category: 'Physical / Training', colorHex: 0xFF00ACC1),
-        CustomRecurringBlock(id: 'commute_default', title: 'Commute & Transit', hoursPerWeek: 5.0, category: 'Commute', colorHex: 0xFFFB8C00),
-      ];
-      await prefs.setStringList(_keyCustomBlocks, defaults.map((b) => jsonEncode(b.toJson())).toList());
-      await prefs.setBool(_keyCustomSeeded, true);
-      return defaults;
-    }
-
     final list = prefs.getStringList(_keyCustomBlocks) ?? [];
-    return list.map((item) {
+    final blocks = list.map((item) {
       try {
         return CustomRecurringBlock.fromJson(jsonDecode(item) as Map<String, dynamic>);
       } catch (e) {
         return CustomRecurringBlock(id: 'err', title: 'Commitment', hoursPerWeek: 2.0, category: 'Other');
       }
     }).toList();
+    // Earlier versions pre-filled 26h/week the user never entered and couldn't edit.
+    return blocks.where((b) => !_legacySeedIds.contains(b.id)).toList();
   }
 
   Future<void> addCustomRecurringBlock(String title, double hoursPerWeek, String category, int colorHex) async {
@@ -237,3 +229,7 @@ class TimeAuditService {
     );
   }
 }
+
+final recurringBlocksProvider = FutureProvider<List<CustomRecurringBlock>>((ref) {
+  return TimeAuditService().getCustomRecurringBlocks();
+});

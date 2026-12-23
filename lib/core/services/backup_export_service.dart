@@ -1,96 +1,181 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:isar/isar.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'kairo_context_service.dart';
-import '../models/task.dart';
-import '../models/liar_goal.dart';
-import '../models/psychosomatic_scan.dart';
+import '../models/account.dart';
+import '../models/architecture_artifact.dart';
+import '../models/architecture_drift.dart';
+import '../models/book.dart';
+import '../models/brutalist_review.dart';
+import '../models/clothing_item.dart';
+import '../models/commitment.dart';
+import '../models/core_observation.dart';
+import '../models/crucible_state.dart';
+import '../models/daily_metric.dart';
+import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
-import '../models/memory_edge.dart';
+import '../models/financial_event.dart';
 import '../models/focus_session.dart';
+import '../models/gita_shloka.dart';
+import '../models/idea.dart';
+import '../models/liar_goal.dart';
+import '../models/memory_edge.dart';
+import '../models/need.dart';
+import '../models/project.dart';
+import '../models/psychosomatic_scan.dart';
+import '../models/raw_financial_transaction.dart';
+import '../models/report.dart';
 import '../models/sleep_log.dart';
+import '../models/task.dart';
+import '../models/user_profile.dart';
+import '../models/weekly_autopsy.dart';
+import '../models/weekly_roulette.dart';
+import '../models/workout_session.dart';
+
+class BackupFormatException implements Exception {
+  final String message;
+  const BackupFormatException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// A backup that has been read and checked but not yet written to the database.
+class ParsedBackup {
+  final DateTime? exportedAt;
+  final Map<String, List<Map<String, dynamic>>> collections;
+  final Map<String, dynamic> settings;
+
+  const ParsedBackup({required this.exportedAt, required this.collections, required this.settings});
+
+  int get recordCount => collections.values.fold(0, (sum, rows) => sum + rows.length);
+}
 
 class BackupExportService {
+  static const int formatVersion = 3;
+
+  /// Settings worth carrying over. API keys and tokens are deliberately left out so a
+  /// backup file is safe to keep in cloud storage.
+  static const List<String> _settingKeys = [
+    'kairo_sleep_hours_per_night',
+    'kairo_urgent_overrides',
+    'kairo_urgent_week_start',
+    'kairo_custom_recurring_blocks',
+    'kairo_adaptive_alarms_enabled',
+  ];
+
   final Isar isar;
   BackupExportService(this.isar);
 
-  Future<File> exportFullSystemJson() async {
-    final tasks = await isar.tasks.where().findAll();
-    final goals = await isar.liarGoals.where().findAll();
-    final scans = await isar.psychosomaticScans.where().findAll();
-    final decisions = await isar.decisionLogs.where().findAll();
-    final edges = await isar.memoryEdges.where().findAll();
-    final focus = await isar.focusSessions.where().findAll();
-    final sleep = await isar.sleepLogs.where().findAll();
+  /// Every collection in the database. backup_restore_test.dart fails if a schema opened
+  /// in main.dart is missing here.
+  Map<String, IsarCollection<dynamic>> get collections => {
+        'accounts': isar.accounts,
+        'architectureArtifacts': isar.architectureArtifacts,
+        'architectureDrifts': isar.architectureDrifts,
+        'books': isar.books,
+        'brutalistReviews': isar.brutalistReviews,
+        'clothingItems': isar.clothingItems,
+        'commitments': isar.commitments,
+        'coreObservations': isar.coreObservations,
+        'crucibleStates': isar.crucibleStates,
+        'dailyMetrics': isar.dailyMetrics,
+        'dailyPlans': isar.dailyPlans,
+        'decisionLogs': isar.decisionLogs,
+        'financialEvents': isar.financialEvents,
+        'focusSessions': isar.focusSessions,
+        'gitaShlokas': isar.gitaShlokas,
+        'ideas': isar.ideas,
+        'liarGoals': isar.liarGoals,
+        'memoryEdges': isar.memoryEdges,
+        'needs': isar.needs,
+        'projects': isar.projects,
+        'psychosomaticScans': isar.psychosomaticScans,
+        'rawFinancialTransactions': isar.rawFinancialTransactions,
+        'reports': isar.reports,
+        'sleepLogs': isar.sleepLogs,
+        'tasks': isar.tasks,
+        'userProfiles': isar.userProfiles,
+        'weeklyAutopsys': isar.weeklyAutopsys,
+        'weeklyRoulettes': isar.weeklyRoulettes,
+        'workoutSessions': isar.workoutSessions,
+      };
 
-    final dataMap = {
-      'metadata': {
-        'version': '2.0.0-V2',
-        'exportedAt': DateTime.now().toIso8601String(),
+  Future<String> buildBackupJson() async {
+    final data = <String, dynamic>{};
+    for (final entry in collections.entries) {
+      data[entry.key] = await entry.value.where().exportJson();
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    return const JsonEncoder.withIndent(' ').convert({
+      'app': 'kairo',
+      'formatVersion': formatVersion,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'collections': data,
+      'settings': {
+        for (final key in _settingKeys)
+          if (prefs.get(key) != null) key: prefs.get(key),
       },
-      'tasks': tasks.map((t) => {
-        'id': t.id,
-        'title': t.title,
-        'isCompleted': t.isCompleted,
-        'isFailed': t.isFailed,
-        'createdAt': t.createdAt.toIso8601String(),
-      }).toList(),
-      'liarGoals': goals.map((g) => {
-        'id': g.id,
-        'title': g.title,
-        'leadLabel': g.leadMetricLabel,
-        'lagLabel': g.lagMetricLabel,
-        'leadHistory': g.leadHistory,
-        'lagHistory': g.lagHistory,
-      }).toList(),
-      'scans': scans.map((s) => {
-        'id': s.id,
-        'date': s.date.toIso8601String(),
-        'stressScore': s.stressScore,
-      }).toList(),
-      'decisions': decisions.map((d) => {
-        'id': d.id,
-        'title': d.title,
-        'confidence': d.confidenceScore,
-        'verdict': d.verdict,
-        'expectedOutcome': d.expectedOutcome,
-      }).toList(),
-      'focusSessions': focus.map((f) => {
-        'id': f.id,
-        'title': f.title,
-        'durationMinutes': f.actualDurationMinutes,
-        'date': f.startTime.toIso8601String(),
-      }).toList(),
-      'sleepLogs': sleep.map((s) => {
-        'id': s.id,
-        'date': s.date.toIso8601String(),
-        'hours': s.hoursSlept,
-      }).toList(),
-      'memoryEdges': edges.map((e) => {
-        'id': e.id,
-        'sourceId': e.sourceId,
-        'sourceCollection': e.sourceCollection,
-        'targetCollection': e.targetCollection,
-      }).toList(),
-    };
-
-    final dir = await getApplicationDocumentsDirectory();
-    final filename = 'kairo_system_backup_${DateTime.now().millisecondsSinceEpoch}.json';
-    final file = File('${dir.path}/$filename');
-    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(dataMap));
-    return file;
+    });
   }
 
-  Future<File> exportSystemDossierMarkdown() async {
-    final dossier = await KairoContextService(isar).buildSystemicDossier();
-    final text = dossier.toFormattedPromptContext();
+  /// Checks a backup file without touching the database.
+  ParsedBackup parse(String source) {
+    final Object? root;
+    try {
+      root = jsonDecode(source);
+    } on FormatException {
+      throw const BackupFormatException('This file is not valid JSON.');
+    }
+    if (root is! Map<String, dynamic> || root['app'] != 'kairo' || root['collections'] is! Map<String, dynamic>) {
+      throw const BackupFormatException('This is not a restorable K.A.I.R.O. backup.');
+    }
+    final version = root['formatVersion'];
+    if (version is! int || version > formatVersion) {
+      throw const BackupFormatException('This backup was made by a newer version of the app.');
+    }
 
-    final dir = await getApplicationDocumentsDirectory();
-    final filename = 'kairo_dossier_${DateTime.now().millisecondsSinceEpoch}.md';
-    final file = File('${dir.path}/$filename');
-    await file.writeAsString(text);
-    return file;
+    final parsed = <String, List<Map<String, dynamic>>>{};
+    for (final entry in (root['collections'] as Map<String, dynamic>).entries) {
+      final rows = entry.value;
+      if (!collections.containsKey(entry.key) || rows is! List || rows.any((r) => r is! Map<String, dynamic>)) {
+        throw BackupFormatException('Unrecognised data in "${entry.key}".');
+      }
+      parsed[entry.key] = rows.cast<Map<String, dynamic>>();
+    }
+
+    final settings = root['settings'];
+    return ParsedBackup(
+      exportedAt: DateTime.tryParse(root['exportedAt']?.toString() ?? ''),
+      collections: parsed,
+      settings: settings is Map<String, dynamic> ? settings : const {},
+    );
+  }
+
+  /// Replaces the collections in [backup] in one transaction, so a failure part-way
+  /// leaves the existing data untouched.
+  Future<void> restore(ParsedBackup backup) async {
+    await isar.writeTxn(() async {
+      for (final entry in backup.collections.entries) {
+        final collection = collections[entry.key]!;
+        await collection.clear();
+        await collection.importJson(entry.value);
+      }
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in _settingKeys) {
+      final value = backup.settings[key];
+      if (value is bool) await prefs.setBool(key, value);
+      if (value is num) await prefs.setDouble(key, value.toDouble());
+      if (value is String) await prefs.setString(key, value);
+      if (value is List) await prefs.setStringList(key, value.map((v) => v.toString()).toList());
+    }
+  }
+
+  Future<String> buildDossierMarkdown() async {
+    final dossier = await KairoContextService(isar).buildSystemicDossier();
+    return dossier.toFormattedPromptContext();
   }
 }
-

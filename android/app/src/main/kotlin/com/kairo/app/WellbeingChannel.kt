@@ -1,10 +1,12 @@
 package com.kairo.app
 
 import android.app.AppOpsManager
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import io.flutter.embedding.engine.FlutterEngine
@@ -40,9 +42,10 @@ class WellbeingChannel(private val context: Context, flutterEngine: FlutterEngin
                     try {
                         if (notificationManager.isNotificationPolicyAccessGranted) {
                             if (enabled) {
-                                notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                                val endsAt = call.argument<Number>("endsAtMillis")?.toLong()
+                                FocusDnd.enable(context, endsAt)
                             } else {
-                                notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                                FocusDnd.restore(context)
                             }
                             result.success(true)
                         } else {
@@ -51,6 +54,11 @@ class WellbeingChannel(private val context: Context, flutterEngine: FlutterEngin
                     } catch (e: Exception) {
                         result.error("ERROR", e.message, null)
                     }
+                }
+                "isDeviceInUse" -> {
+                    val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                    val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+                    result.success(power.isInteractive && !keyguard.isKeyguardLocked)
                 }
                 "checkUsagePermission" -> {
                     val mode = appOps.checkOpNoThrow(

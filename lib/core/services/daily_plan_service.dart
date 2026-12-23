@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/task.dart';
 import 'home_widget_sync_service.dart';
+import 'notification_service.dart';
+import '../providers/current_day_provider.dart';
 import '../../main.dart';
 
 class DailyPlanService {
@@ -53,6 +56,7 @@ class DailyPlanService {
       peak2Done: plan.peak2Completed,
     );
 
+    _refreshReminders();
     return plan;
   }
 
@@ -80,7 +84,15 @@ class DailyPlanService {
       peak2Done: plan.peak2Completed,
     );
 
+    _refreshReminders();
     return plan;
+  }
+
+  /// Keeps pending reminders in step with the Peaks that were just changed.
+  void _refreshReminders() {
+    NotificationService().scheduleContextualNotifications(isar).catchError((e) {
+      debugPrint('Notice: Reminder refresh failed: $e');
+    });
   }
 
   /// Committed vs completed peaks across all DailyPlans dated on/after [start].
@@ -143,6 +155,7 @@ final dailyPlanServiceProvider = Provider<DailyPlanService>((ref) {
 });
 
 final todayPlanProvider = FutureProvider<DailyPlan?>((ref) async {
+  ref.watch(currentDayProvider);
   final service = ref.watch(dailyPlanServiceProvider);
   return await service.getTodayPlan();
 });
