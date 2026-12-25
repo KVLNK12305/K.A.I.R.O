@@ -11,6 +11,7 @@ import 'core/services/google_api_service.dart';
 import 'core/services/alarm_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/services/secret_store.dart';
 import 'core/services/home_widget_sync_service.dart';
 import 'core/services/financial_ledger_service.dart';
 import 'core/services/accountability_service.dart';
@@ -42,6 +43,9 @@ Future<void> main() async {
   financeLedger.syncAndroidNotifications().then((_) {}).catchError((e) {
     debugPrint("Notice: Android payment notification sync warning: $e");
   });
+
+  // Older versions saved API keys as plain text; encrypt any that are left
+  SecretStore.moveOldKeys().catchError((_) => debugPrint('Notice: Could not encrypt saved keys yet'));
 
   runApp(ValueListenableBuilder<int>(
     valueListenable: appGeneration,

@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:isar_community/isar.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yaml/yaml.dart';
 import '../models/project.dart';
 import 'mermaid_ingestion_service.dart';
 import 'architecture_drift_service.dart';
+import 'secret_store.dart';
 
 class ProjectDnaService {
   final Isar? isar;
@@ -236,8 +236,7 @@ class ProjectDnaService {
   }
 
   Future<String?> _fetchFromGitHub(String repo, String branch, String filePath) async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('github_token') ?? '';
+    final token = await SecretStore.read(SecretStore.github);
 
     final cleanPath = filePath.startsWith('/') ? filePath.substring(1) : filePath;
     final url = Uri.parse('https://api.github.com/repos/$repo/contents/$cleanPath?ref=$branch');

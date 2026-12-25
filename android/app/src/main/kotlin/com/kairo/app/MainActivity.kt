@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         WellbeingChannel(this, flutterEngine)
         FinanceChannel(this, flutterEngine)
+        SecretChannel(this, flutterEngine)
     }
 
     /** Shows the phone's own PIN, pattern or fingerprint screen. Answers "ok", "cancelled" or "none" (no lock set). */

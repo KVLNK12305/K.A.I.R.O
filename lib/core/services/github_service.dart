@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'secret_store.dart';
 import '../models/github_pr.dart';
 
 class GitHubAuthException implements Exception {
@@ -45,8 +45,7 @@ class GitHubRepoItem {
 
 class GitHubService {
   Future<String> _getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('github_token') ?? '';
+    final token = await SecretStore.read(SecretStore.github);
 
     if (token.trim().isEmpty) {
       throw GitHubAuthException('GitHub PAT not found. Please set it in Settings.');

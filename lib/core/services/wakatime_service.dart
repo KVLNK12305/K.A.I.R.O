@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'secret_store.dart';
 
 class WakaTimeService {
   Future<String> _getApiKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = prefs.getString('wakatime_key') ?? '';
+    final key = await SecretStore.read(SecretStore.wakatime);
 
     if (key.trim().isEmpty) {
       throw Exception('WakaTime API Key not found. Please set it in Settings.');

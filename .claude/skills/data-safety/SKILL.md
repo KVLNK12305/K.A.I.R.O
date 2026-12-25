@@ -25,5 +25,5 @@ Give severity, the evidence (file and line), what could happen, and the fix. Nev
 still at risk; encryption alone doesn't make something safe.
 
 ## Known gaps
-Keys entered in Profile are stored unencrypted in SharedPreferences.
-`KairoNodeReceiver` accepts an expense from any app without checking who sent it, and logs the amount.
+Keys entered in Profile are encrypted with Android's Keystore (`secret_store.dart`), but a rooted phone or code running
+inside the app can still use them. Add new keys to `SecretStore.all`, never to SharedPreferences.

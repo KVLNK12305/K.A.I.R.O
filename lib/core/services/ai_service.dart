@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'secret_store.dart';
 
 class AiService {
   // Dev-only fallbacks via `--dart-define-from-file=.env`. Anything passed this way is
@@ -11,8 +11,7 @@ class AiService {
   static const String _model = String.fromEnvironment('MODEL', defaultValue: 'openai/gpt-oss-120b');
 
   Future<String> _getApiKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    final prefKey = prefs.getString('groq_api_key')?.trim() ?? '';
+    final prefKey = await SecretStore.read(SecretStore.groq);
     if (prefKey.isNotEmpty) return prefKey;
     return _devApiKey.trim();
   }

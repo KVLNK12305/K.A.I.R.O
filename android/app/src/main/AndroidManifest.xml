@@ -136,13 +136,6 @@
         <!-- Restores Do Not Disturb when a focus session ends, even if the app was killed -->
         <receiver android:name=".FocusEndReceiver" android:exported="false" />
 
-        <!-- KAIRO Node Automation Receiver -->
-        <receiver android:name=".KairoNodeReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="com.kairo.app.ACTION_LOG_EXPENSE" />
-            </intent-filter>
-        </receiver>
-
         <!-- Bank SMS, read on-device only -->
         <receiver
             android:name=".KairoSmsReceiver"

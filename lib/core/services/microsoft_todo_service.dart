@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:isar_community/isar.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/need.dart';
+import 'secret_store.dart';
 
 class MicrosoftTodoService {
   final Isar isar;
@@ -12,16 +12,15 @@ class MicrosoftTodoService {
   MicrosoftTodoService(this.isar);
 
   Future<String?> _getAccessToken() async {
-    final prefs = await SharedPreferences.getInstance();
     // Check direct token
-    final directToken = prefs.getString('ms_todo_token');
-    if (directToken != null && directToken.trim().isNotEmpty) {
-      return directToken.trim();
+    final directToken = await SecretStore.read(SecretStore.msTodo);
+    if (directToken.isNotEmpty) {
+      return directToken;
     }
 
     // Check credentials JSON (as seen in test_ms_todo.py)
-    final credsJson = prefs.getString('ms_todo_credentials');
-    if (credsJson != null && credsJson.trim().isNotEmpty) {
+    final credsJson = await SecretStore.read(SecretStore.msTodoCredentials);
+    if (credsJson.isNotEmpty) {
       try {
         final decoded = jsonDecode(credsJson);
         if (decoded is Map && decoded['accessToken'] != null) {
@@ -37,8 +36,7 @@ class MicrosoftTodoService {
 
   /// Sets or updates the Microsoft To Do access token.
   Future<void> saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('ms_todo_token', token.trim());
+    await SecretStore.write(SecretStore.msTodo, token);
   }
 
   /// Finds or creates the dedicated "K.A.I.R.O. — NEEDS" list in Microsoft To Do.

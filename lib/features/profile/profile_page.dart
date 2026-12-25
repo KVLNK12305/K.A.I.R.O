@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'providers/auth_provider.dart';
 import 'providers/profile_provider.dart';
 import '../../core/theme/kairo_design_system.dart';
@@ -13,6 +12,7 @@ import '../../core/services/backup_export_service.dart';
 import '../../core/services/time_audit_service.dart';
 import '../../core/services/ledger_service.dart';
 import '../../core/services/home_widget_sync_service.dart';
+import '../../core/services/secret_store.dart';
 import '../../core/providers/wakatime_provider.dart';
 import '../../core/providers/github_provider.dart';
 import '../../main.dart';
@@ -66,13 +66,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _loadTelemetryConfigs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final [wakatime, github, groq, msTodo] = [
+      for (final name in [SecretStore.wakatime, SecretStore.github, SecretStore.groq, SecretStore.msTodo]) await SecretStore.read(name),
+    ];
     if (mounted) {
       setState(() {
-        _wakatimeKeyCtrl.text = prefs.getString('wakatime_key') ?? '';
-        _githubTokenCtrl.text = prefs.getString('github_token') ?? '';
-        _groqApiKeyCtrl.text = prefs.getString('groq_api_key') ?? '';
-        _msTodoTokenCtrl.text = prefs.getString('ms_todo_token') ?? '';
+        _wakatimeKeyCtrl.text = wakatime;
+        _githubTokenCtrl.text = github;
+        _groqApiKeyCtrl.text = groq;
+        _msTodoTokenCtrl.text = msTodo;
       });
     }
     final sleepBaseline = await TimeAuditService().getSleepBaseline();
@@ -126,9 +128,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
+  Future<bool> _saveSecret(String name, String value) async {
+    try {
+      await SecretStore.write(name, value);
+      return true;
+    } catch (_) {
+      _showMessage('Your phone couldn’t save this key safely, so it wasn’t saved. Try again.', isError: true);
+      return false;
+    }
+  }
+
   Future<void> _saveWakaTimeKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('wakatime_key', _wakatimeKeyCtrl.text.trim());
+    if (!await _saveSecret(SecretStore.wakatime, _wakatimeKeyCtrl.text)) return;
     ref.invalidate(wakatimeProvider);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -142,8 +153,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _saveGitHubToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('github_token', _githubTokenCtrl.text.trim());
+    if (!await _saveSecret(SecretStore.github, _githubTokenCtrl.text)) return;
     ref.invalidate(githubPRsProvider);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -157,8 +167,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _saveGroqApiKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('groq_api_key', _groqApiKeyCtrl.text.trim());
+    if (!await _saveSecret(SecretStore.groq, _groqApiKeyCtrl.text)) return;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -190,8 +199,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _saveMsTodoToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('ms_todo_token', _msTodoTokenCtrl.text.trim());
+    if (!await _saveSecret(SecretStore.msTodo, _msTodoTokenCtrl.text)) return;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
