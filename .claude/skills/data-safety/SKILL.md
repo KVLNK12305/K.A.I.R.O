@@ -11,6 +11,8 @@ The app holds bank messages, balances, contacts, sleep and personal notes. The r
 - SMS bodies, contacts and payments never leave the phone, and never go in logs or error messages.
 - Before sending anything to an AI or web service, check exactly what is in the request. Money and message text stay out
   unless the user agrees to it.
+- The Ask page can read only what `AssistantSource` lists. A new source or field needs the user's yes and a line in
+  `assistant_test.dart`. The model only proposes; nothing is saved before the user approves it.
 - No secrets in code, tests, the APK or git. `--dart-define-from-file` compiles values into the app, so it is for development only.
 - An exported receiver, service or activity can be called by any app on the phone. Check who is calling, or don't export it.
 - Ask for a permission when the feature needs it, explain why, and keep working when it is refused.

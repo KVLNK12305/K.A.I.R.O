@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,10 @@ class SecretStore {
 
   // One at a time, so moving an old key can't overwrite one being saved.
   static Future<void> _last = Future.value();
+  /// Each widget test has its own clock, and a queue left on an old one never moves.
+  @visibleForTesting
+  static void resetQueue() => _last = Future.value();
+
   static Future<T> _inTurn<T>(Future<T> Function() work) {
     final result = _last.then((_) => work());
     _last = result.then((_) {}, onError: (_) {});

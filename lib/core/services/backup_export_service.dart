@@ -3,6 +3,7 @@ import 'package:isar_community/isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'finance/money_settings.dart';
 import 'kairo_context_service.dart';
+import 'workout_service.dart';
 import '../models/account.dart';
 import '../models/architecture_artifact.dart';
 import '../models/architecture_drift.dart';
@@ -19,6 +20,7 @@ import '../models/financial_event.dart';
 import '../models/focus_session.dart';
 import '../models/gita_shloka.dart';
 import '../models/idea.dart';
+import '../models/knowledge_note.dart';
 import '../models/liar_goal.dart';
 import '../models/memory_edge.dart';
 import '../models/message_format.dart';
@@ -35,6 +37,7 @@ import '../models/user_profile.dart';
 import '../models/vpa_rule.dart';
 import '../models/weekly_autopsy.dart';
 import '../models/weekly_roulette.dart';
+import '../models/workout_routine.dart';
 import '../models/workout_session.dart';
 
 class BackupFormatException implements Exception {
@@ -57,7 +60,7 @@ class ParsedBackup {
 }
 
 class BackupExportService {
-  static const int formatVersion = 3;
+  static const int formatVersion = 4;
 
   /// Settings worth carrying over. API keys and tokens are deliberately left out so a
   /// backup file is safe to keep in cloud storage.
@@ -68,6 +71,8 @@ class BackupExportService {
     'kairo_custom_recurring_blocks',
     'kairo_adaptive_alarms_enabled',
     MoneySettings.storageKey,
+    WorkoutService.goalKey,
+    WorkoutService.restKey,
   ];
 
   final Isar isar;
@@ -92,6 +97,7 @@ class BackupExportService {
         'focusSessions': isar.focusSessions,
         'gitaShlokas': isar.gitaShlokas,
         'ideas': isar.ideas,
+        'knowledgeNotes': isar.knowledgeNotes,
         'liarGoals': isar.liarGoals,
         'memoryEdges': isar.memoryEdges,
         'messageFormats': isar.messageFormats,
@@ -112,6 +118,7 @@ class BackupExportService {
         'vpaRules': isar.vpaRules,
         'weeklyAutopsys': isar.weeklyAutopsys,
         'weeklyRoulettes': isar.weeklyRoulettes,
+        'workoutRoutines': isar.workoutRoutines,
         'workoutSessions': isar.workoutSessions,
       };
 

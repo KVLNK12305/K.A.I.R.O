@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../Nav/smooth_page_route.dart';
 import '../../core/theme/kairo_design_system.dart';
+import '../assistant/assistant_page.dart';
 import '../needs/needs_page.dart';
 import '../order/order_page.dart';
 import '../profile/profile_page.dart';
@@ -28,11 +29,12 @@ class MorePage extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: KairoTheme.md, vertical: KairoTheme.sm),
               child: Text('More', style: KairoTheme.display),
             ),
-            _MoreRow(Icons.settings_outlined, 'Settings and backup', 'Permissions, accounts, your data', () => open(const ProfilePage())),
+            _MoreRow(Icons.auto_awesome_outlined, 'Ask', 'Questions and suggestions about your plans, sleep and training', () => open(const AssistantPage())),
+            _MoreRow(Icons.settings_outlined, 'Settings and backup', 'You, connections, permissions, your data', () => open(const ProfilePage())),
             _MoreRow(Icons.flag_outlined, 'Commitments and decisions', 'Long-running goals, decision log, parked ideas', () => open(const _WithBackBar(OrderPage()))),
             _MoreRow(Icons.hub_outlined, 'Projects', 'Repositories and architecture', () => open(const ProjectsPage())),
             _MoreRow(Icons.inventory_2_outlined, 'Needs', 'Things to buy, replace or repair', () => open(const NeedsPage())),
-            _MoreRow(Icons.fitness_center_rounded, 'Workouts', 'Log training sessions', () => open(const WorkoutPage())),
+            _MoreRow(Icons.fitness_center_rounded, 'Gym', 'Workouts, routines and progress', () => open(const WorkoutPage())),
             _MoreRow(Icons.history_rounded, 'Weekly topic and past reviews', 'Reading prompt and earlier autopsies', () => open(const _WithBackBar(RoulettePage()))),
             _MoreRow(Icons.menu_book_outlined, 'Daily shloka', 'Bhagavad Gita verse for today', () => DailyShlokaModal.show(context)),
             _MoreRow(Icons.checkroom_outlined, 'Wardrobe', 'Your capsule wardrobe', () => open(const WardrobePage())),

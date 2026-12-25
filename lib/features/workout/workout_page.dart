@@ -1,11 +1,20 @@
-import 'dart:convert';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../core/theme/kairo_design_system.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../Nav/smooth_page_route.dart';
+import '../../core/models/workout_routine.dart';
 import '../../core/models/workout_session.dart';
 import '../../core/services/workout_service.dart';
+import '../assistant/assistant_page.dart';
+import '../finance/widgets/category_style.dart';
+import '../finance/widgets/money_motion.dart';
+import '../finance/widgets/money_state.dart';
+import '../finance/widgets/money_style.dart';
+import 'routine_page.dart';
+import 'widgets/exercise_progress.dart';
+import 'workout_log_page.dart';
 
+/// What to train next, how the week is going, and how each exercise is getting on.
 class WorkoutPage extends ConsumerStatefulWidget {
   const WorkoutPage({super.key});
 
@@ -14,546 +23,239 @@ class WorkoutPage extends ConsumerStatefulWidget {
 }
 
 class _WorkoutPageState extends ConsumerState<WorkoutPage> {
-  void _showLogWorkoutModal(BuildContext context, {String? defaultTitle, String? defaultSplit}) {
-    final titleCtrl = TextEditingController(text: defaultTitle ?? 'Push A (Hypertrophy)');
-    final durationCtrl = TextEditingController(text: '60');
-    final notesCtrl = TextEditingController();
-    String splitType = defaultSplit ?? 'Push';
-    int rpe = 8;
+  bool _allProgress = false, _allHistory = false, _starting = false;
 
-    // List of exercises being logged: each has name and list of sets [{weight, reps, completed}]
-    List<Map<String, dynamic>> exercises = [
-      {
-        'name': 'Barbell Bench Press',
-        'sets': [
-          {'weight': 80.0, 'reps': 8, 'done': true},
-          {'weight': 80.0, 'reps': 8, 'done': true},
-          {'weight': 80.0, 'reps': 7, 'done': true},
-        ],
-      },
-      {
-        'name': 'Incline Dumbbell Press',
-        'sets': [
-          {'weight': 28.0, 'reps': 10, 'done': true},
-          {'weight': 28.0, 'reps': 9, 'done': true},
-        ],
-      },
-    ];
+  Future<void> _open(Widget page) async {
+    await Navigator.push(context, SmoothPageRoute<void>(page: page));
+    if (mounted) ref.invalidate(workoutDraftProvider); // It changed while its page was open
+  }
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: KairoTheme.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(KairoTheme.radiusLg)),
-        side: BorderSide(color: KairoTheme.border, width: 1),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
-            double calcLiveVolume() {
-              double vol = 0.0;
-              for (final ex in exercises) {
-                final sets = ex['sets'] as List<dynamic>;
-                for (final s in sets) {
-                  final w = (s['weight'] as num?)?.toDouble() ?? 0.0;
-                  final r = (s['reps'] as num?)?.toInt() ?? 0;
-                  vol += (w * r);
-                }
-              }
-              return vol;
-            }
-
-            return Padding(
-              padding: EdgeInsets.only(
-                left: KairoTheme.xl,
-                right: KairoTheme.xl,
-                top: KairoTheme.xl,
-                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + KairoTheme.xl,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          "LOG WORKOUT SESSION",
-                          style: TextStyle(
-                            color: KairoTheme.textPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'monospace',
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, color: KairoTheme.textMuted, size: 18),
-                          onPressed: () => Navigator.pop(ctx),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Session Title
-                    TextField(
-                      controller: titleCtrl,
-                      style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
-                      decoration: InputDecoration(
-                        labelText: "SESSION NAME",
-                        labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace'),
-                        filled: true,
-                        fillColor: KairoTheme.surfaceElevated,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.sm),
-
-                    // Split & Duration Row
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: DropdownButtonFormField<String>(
-                            initialValue: splitType,
-                            dropdownColor: KairoTheme.surfaceElevated,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontFamily: 'monospace'),
-                            decoration: InputDecoration(
-                              labelText: "SPLIT TYPE",
-                              labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontFamily: 'monospace'),
-                              filled: true,
-                              fillColor: KairoTheme.surfaceElevated,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                            ),
-                            items: ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full Body', 'Conditioning'].map((s) {
-                              return DropdownMenuItem(value: s, child: Text(s.toUpperCase()));
-                            }).toList(),
-                            onChanged: (v) => setModalState(() => splitType = v ?? 'Push'),
-                          ),
-                        ),
-                        const SizedBox(width: KairoTheme.sm),
-                        Expanded(
-                          child: TextField(
-                            controller: durationCtrl,
-                            keyboardType: TextInputType.number,
-                            style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontFamily: 'monospace'),
-                            decoration: InputDecoration(
-                              labelText: "MINUTES",
-                              labelStyle: const TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontFamily: 'monospace'),
-                              filled: true,
-                              fillColor: KairoTheme.surfaceElevated,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(KairoTheme.radiusSm), borderSide: const BorderSide(color: KairoTheme.border)),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // RPE Exertion Slider
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("EFFORT (RPE 1-10)", style: TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace')),
-                        Text("$rpe / 10", style: const TextStyle(color: KairoTheme.recommended, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                      ],
-                    ),
-                    SliderTheme(
-                      data: SliderTheme.of(modalCtx).copyWith(
-                        activeTrackColor: KairoTheme.recommended,
-                        thumbColor: Colors.white,
-                        inactiveTrackColor: KairoTheme.border,
-                      ),
-                      child: Slider(
-                        value: rpe.toDouble(),
-                        min: 1,
-                        max: 10,
-                        divisions: 9,
-                        onChanged: (v) => setModalState(() => rpe = v.round()),
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.xs),
-
-                    // Live Tonnage Banner
-                    Container(
-                      padding: const EdgeInsets.all(KairoTheme.md),
-                      decoration: BoxDecoration(
-                        color: KairoTheme.surfaceElevated,
-                        borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                        border: Border.all(color: KairoTheme.border),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text("ESTIMATED TONNAGE", style: TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                          Text(
-                            "${calcLiveVolume().toStringAsFixed(0)} KG",
-                            style: const TextStyle(color: KairoTheme.success, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Exercises list
-                    const Text("EXERCISES & SETS", style: TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.w800)),
-                    const SizedBox(height: KairoTheme.xs),
-                    ...exercises.map((ex) {
-                      final sets = ex['sets'] as List<dynamic>;
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: KairoTheme.sm),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: KairoTheme.surfaceElevated,
-                          borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-                          border: Border.all(color: KairoTheme.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  ex['name'] as String,
-                                  style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    setModalState(() {
-                                      sets.add({'weight': (sets.isNotEmpty ? sets.last['weight'] : 60.0), 'reps': 8, 'done': true});
-                                    });
-                                  },
-                                  child: const Text("+ SET", style: TextStyle(color: KairoTheme.observed, fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            ...sets.asMap().entries.map((setEntry) {
-                              final sIdx = setEntry.key;
-                              final s = setEntry.value;
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
-                                child: Row(
-                                  children: [
-                                    Text("SET ${sIdx + 1}", style: const TextStyle(color: KairoTheme.textMuted, fontSize: 9, fontFamily: 'monospace')),
-                                    const SizedBox(width: 8),
-                                    Text("${s['weight']} kg", style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                                    const Text(" × ", style: TextStyle(color: KairoTheme.textMuted, fontSize: 10)),
-                                    Text("${s['reps']} reps", style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                                  ],
-                                ),
-                              );
-                            }),
-                          ],
-                        ),
-                      );
-                    }),
-
-                    // Add custom exercise action
-                    TextButton.icon(
-                      onPressed: () {
-                        final exNameCtrl = TextEditingController();
-                        showDialog(
-                          context: modalCtx,
-                          builder: (dCtx) => AlertDialog(
-                            backgroundColor: KairoTheme.surface,
-                            title: const Text("ADD EXERCISE", style: TextStyle(color: KairoTheme.textPrimary, fontSize: 12, fontFamily: 'monospace')),
-                            content: TextField(
-                              controller: exNameCtrl,
-                              style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13),
-                              decoration: const InputDecoration(hintText: "e.g. Overhead Barbell Press", hintStyle: TextStyle(color: KairoTheme.textFaint)),
-                            ),
-                            actions: [
-                              TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text("CANCEL")),
-                              TextButton(
-                                onPressed: () {
-                                  if (exNameCtrl.text.trim().isNotEmpty) {
-                                    setModalState(() {
-                                      exercises.add({
-                                        'name': exNameCtrl.text.trim(),
-                                        'sets': [
-                                          {'weight': 50.0, 'reps': 10, 'done': true},
-                                        ],
-                                      });
-                                    });
-                                    Navigator.pop(dCtx);
-                                  }
-                                },
-                                child: const Text("ADD", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.add, size: 14, color: KairoTheme.observed),
-                      label: const Text("ADD EXERCISE MOVEMENT", style: TextStyle(color: KairoTheme.observed, fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(height: KairoTheme.md),
-
-                    // Commit Button
-                    KairoButton(
-                      text: "COMMIT WORKOUT TO LEDGER",
-                      isPrimary: true,
-                      isFullWidth: true,
-                      onPressed: () async {
-                        final duration = int.tryParse(durationCtrl.text.trim()) ?? 60;
-                        final session = WorkoutSession()
-                          ..title = titleCtrl.text.trim().isEmpty ? 'Workout Session' : titleCtrl.text.trim()
-                          ..splitType = splitType
-                          ..startTime = DateTime.now().subtract(Duration(minutes: duration))
-                          ..endTime = DateTime.now()
-                          ..durationMinutes = duration
-                          ..perceivedExertion = rpe
-                          ..totalVolumeKg = calcLiveVolume()
-                          ..exercisesJson = exercises.map((e) => jsonEncode(e)).toList()
-                          ..notes = notesCtrl.text.trim();
-
-                        await ref.read(workoutServiceProvider).saveSession(session);
-                        ref.invalidate(recentWorkoutsProvider);
-                        ref.invalidate(weeklyWorkoutStatsProvider);
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+  Future<void> _start([WorkoutRoutine? routine]) async {
+    if (_starting) return;
+    _starting = true;
+    try {
+      final draft = await ref.read(workoutServiceProvider).start(routine: routine);
+      if (!mounted) return;
+      ref.invalidate(workoutDraftProvider);
+      _open(WorkoutLogPage.doing(draft));
+    } finally {
+      _starting = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final recentAsync = ref.watch(recentWorkoutsProvider);
-    final statsAsync = ref.watch(weeklyWorkoutStatsProvider);
-
+    ref.watch(moneySettingsProvider); // Colours are read while building
+    final sessions = ref.watch(recentWorkoutsProvider);
+    final routines = ref.watch(routinesProvider);
+    final draft = ref.watch(workoutDraftProvider);
+    final next = ref.watch(nextRoutineProvider);
+    final progress = ref.watch(exerciseProgressProvider);
+    final week = ref.watch(weeklyWorkoutStatsProvider);
+    final all = <AsyncValue<Object?>>[sessions, routines, draft, next, progress, week];
+    final failed = all.any((a) => a.hasError && !a.hasValue);
     return Scaffold(
-      backgroundColor: KairoTheme.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: KairoTheme.textPrimary, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          "PHYSICAL CRUCIBLE // TRAINING LOG",
-          style: TextStyle(
-            letterSpacing: 1.5,
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'monospace',
-            color: KairoTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(KairoTheme.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Weekly Crucible Stats Card
-            statsAsync.when(
-              data: (stats) => KairoCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            "WEEKLY TRAINING LOAD",
-                            style: TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        KairoStatus(label: "${stats.sessionsCount}/4 SESSIONS", type: stats.sessionsCount >= 4 ? KairoStatusType.success : KairoStatusType.recommended),
+      backgroundColor: Money.page,
+      appBar: moneyAppBar('Gym'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        children: [
+          if (failed) ...[
+            Text('Couldn’t load your workouts', style: Money.caption.copyWith(color: Money.problem)),
+            const SizedBox(height: 8),
+            MoneyButton('Try again', primary: false, onPressed: () => refreshWorkouts(ref)),
+          ] else
+            SkeletonHandoff(
+              loading: all.any((a) => !a.hasValue),
+              skeleton: const Column(children: [SkeletonBlock(height: 220), SizedBox(height: 32), SkeletonRows(4)]),
+              child: all.any((a) => !a.hasValue)
+                  ? const SizedBox.shrink()
+                  : MoneyColumns(
+                      first: [
+                        _hero(draft.requireValue, next.requireValue),
+                        const AskRow('What should I train next?'),
+                        const _Week(),
+                        ..._progress(progress.requireValue),
+                      ],
+                      second: [
+                        ..._routines(routines.requireValue, draft.requireValue != null),
+                        ..._history(sessions.requireValue),
                       ],
                     ),
-                    const SizedBox(height: KairoTheme.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text("TOTAL TONNAGE", style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontFamily: 'monospace')),
-                              const SizedBox(height: 2),
-                              Text(
-                                "${stats.totalVolumeKg.toStringAsFixed(0)} KG",
-                                style: const TextStyle(color: KairoTheme.success, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(width: 1, height: 32, color: KairoTheme.border),
-                        const SizedBox(width: KairoTheme.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text("ACTIVE DURATION", style: TextStyle(color: KairoTheme.textMuted, fontSize: 8, fontFamily: 'monospace')),
-                              const SizedBox(height: 2),
-                              Text(
-                                "${stats.totalMinutes} MIN",
-                                style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              loading: () => const SizedBox.shrink(),
-              error: (_, _) => const SizedBox.shrink(),
             ),
-            const SizedBox(height: KairoTheme.lg),
-
-            // 2. Action Button
-            KairoButton(
-              text: "START & LOG WORKOUT",
-              icon: Icons.fitness_center_rounded,
-              isPrimary: true,
-              isFullWidth: true,
-              onPressed: () => _showLogWorkoutModal(context),
-            ),
-            const SizedBox(height: KairoTheme.lg),
-
-            // 3. Quick Split Templates
-            const KairoSectionHeader(
-              title: "SPLIT PRESETS",
-              padding: EdgeInsets.only(bottom: KairoTheme.sm),
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildTemplateChip("PUSH A", "Chest, Delts, Triceps", "Push"),
-                  _buildTemplateChip("PULL A", "Back, Rear Delts, Biceps", "Pull"),
-                  _buildTemplateChip("LEGS", "Quads, Hamstrings, Core", "Legs"),
-                  _buildTemplateChip("UPPER", "Heavy Compound Upper", "Upper"),
-                  _buildTemplateChip("LOWER", "Deadlift & Squat", "Lower"),
-                  _buildTemplateChip("ZONE 2", "Aerobic Conditioning", "Conditioning"),
-                ],
-              ),
-            ),
-            const SizedBox(height: KairoTheme.lg),
-
-            // 4. Historical Workout Sessions
-            const KairoSectionHeader(
-              title: "TRAINING HISTORY",
-              padding: EdgeInsets.only(bottom: KairoTheme.sm),
-            ),
-            recentAsync.when(
-              data: (sessions) {
-                if (sessions.isEmpty) {
-                  return const KairoEmptyState(
-                    title: "NO TRAINING SESSIONS",
-                    description: "Log your workouts to track progressive overload volume and maintain physical discipline.",
-                  );
-                }
-
-                return ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: sessions.length,
-                  itemBuilder: (ctx, index) {
-                    final s = sessions[index];
-                    final dateStr = DateFormat('EEEE, MMM d • h:mm a').format(s.startTime);
-
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: KairoTheme.sm),
-                      child: KairoCard(
-                        padding: const EdgeInsets.all(KairoTheme.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    s.title,
-                                    style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w800),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                KairoStatus(label: s.splitType, type: KairoStatusType.observed),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(dateStr, style: const TextStyle(color: KairoTheme.textMuted, fontSize: 10, fontFamily: 'monospace')),
-                            const SizedBox(height: KairoTheme.xs),
-                            Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 6,
-                              runSpacing: 2,
-                              children: [
-                                Text("${s.durationMinutes} min", style: const TextStyle(color: KairoTheme.textSecondary, fontSize: 11, fontFamily: 'monospace')),
-                                const Text("•", style: TextStyle(color: KairoTheme.textMuted)),
-                                Text("${s.totalVolumeKg.toStringAsFixed(0)} kg tonnage", style: const TextStyle(color: KairoTheme.success, fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                                const Text("•", style: TextStyle(color: KairoTheme.textMuted)),
-                                Text("RPE ${s.perceivedExertion}", style: const TextStyle(color: KairoTheme.recommended, fontSize: 11, fontFamily: 'monospace')),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2, color: KairoTheme.textMuted)),
-              error: (err, _) => Text("Error: $err", style: const TextStyle(color: KairoTheme.warning)),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildTemplateChip(String name, String sub, String split) {
-    return Container(
-      margin: const EdgeInsets.only(right: KairoTheme.sm),
-      child: InkWell(
-        onTap: () => _showLogWorkoutModal(context, defaultTitle: name, defaultSplit: split),
-        borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: KairoTheme.surfaceElevated,
-            borderRadius: BorderRadius.circular(KairoTheme.radiusSm),
-            border: Border.all(color: KairoTheme.border),
-          ),
+  Widget _hero(WorkoutDraft? draft, WorkoutRoutine? next) {
+    final (label, title, note, button) = switch ((draft, next)) {
+      (final d?, _) => (
+          'In progress',
+          d.title,
+          '${d.exercises.expand((e) => e.done).length} of ${d.exercises.expand((e) => e.sets).length} sets done',
+          MoneyButton('Continue workout', icon: Icons.play_arrow_rounded, onPressed: () => _open(WorkoutLogPage.doing(d))),
+        ),
+      (_, final r?) => (
+          'Next workout',
+          r.name,
+          r.exercises.map((e) => e.name).join(', '),
+          MoneyButton('Start ${r.name}', icon: Icons.play_arrow_rounded, onPressed: () => _start(r)),
+        ),
+      _ => (
+          'Start here',
+          'Pick a routine',
+          'Begin from one of these and change anything you like.',
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final s in starterRoutines)
+              MoneyPill(s.$1, Icons.add_rounded, onTap: () => _open(RoutinePage(starter: s))),
+          ]),
+        ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MoneyCard(
+          padding: const EdgeInsets.all(20),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(name, style: const TextStyle(color: KairoTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-              Text(sub, style: const TextStyle(color: KairoTheme.textMuted, fontSize: 9)),
+              Text(label, style: Money.caption),
+              Text(title, style: Money.number(36, weight: 800), maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(note, style: Money.caption),
+              const SizedBox(height: 20),
+              button,
             ],
           ),
         ),
+        if (draft == null) ...[
+          const SizedBox(height: 8),
+          MoneyButton('Start an empty workout', primary: false, onPressed: _start),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _progress(List<ExerciseProgress> all) => [
+        MoneyHeading('Progress',
+            action: all.length > 4 ? (_allProgress ? 'Show less' : 'See all') : null,
+            onAction: () => setState(() => _allProgress = !_allProgress)),
+        if (all.isEmpty)
+          Text('Each exercise shows up here after you log it', style: Money.caption)
+        else
+          MoneyGroup([for (final p in _allProgress ? all : all.take(4)) ProgressRow(p)]),
+      ];
+
+  List<Widget> _routines(List<WorkoutRoutine> all, bool busy) => [
+        MoneyHeading('Routines', action: 'Add', onAction: () => _open(const RoutinePage())),
+        if (all.isEmpty)
+          Text('None yet', style: Money.caption)
+        else
+          MoneyGroup([
+            for (final r in all)
+              MoneyRow(
+                leading: RoundIcon(Icons.repeat_rounded, Money.accent),
+                title: r.name,
+                subtitle: '${r.exercises.length} ${r.exercises.length == 1 ? 'exercise' : 'exercises'}',
+                trailing: busy
+                    ? Icon(Icons.chevron_right_rounded, color: Money.muted)
+                    : RoundButton(Icons.play_arrow_rounded, 'Start ${r.name}', onPressed: () => _start(r)),
+                onTap: () => _open(RoutinePage(routine: r)),
+              ),
+          ]),
+      ];
+
+  List<Widget> _history(List<WorkoutSession> all) => [
+        MoneyHeading('History',
+            action: all.length > 5 ? (_allHistory ? 'Show less' : 'See all') : null,
+            onAction: () => setState(() => _allHistory = !_allHistory)),
+        if (all.isEmpty)
+          Text('Finished workouts are kept here', style: Money.caption)
+        else
+          MoneyGroup([
+            for (final s in _allHistory ? all : all.take(5))
+              MoneyRow(
+                leading: RoundIcon(Icons.fitness_center_rounded, Money.raised),
+                title: s.title,
+                subtitle: '${DateFormat('EEE, d MMM').format(s.startTime)} · ${s.durationMinutes} min'
+                    '${s.totalVolumeKg > 0 ? ' · ${NumberFormat.decimalPattern('en_IN').format(s.totalVolumeKg.round())} kg' : ''}',
+                trailing: Icon(Icons.chevron_right_rounded, color: Money.muted),
+                onTap: () => _open(WorkoutLogPage.edit(s)),
+              ),
+          ]),
+      ];
+}
+
+/// The days trained this week, against the user's own goal.
+class _Week extends ConsumerWidget {
+  const _Week();
+
+  Future<void> _changeGoal(BuildContext context, WidgetRef ref, int goal) async {
+    final picked = await showMoneySheet<int>(
+      context,
+      title: 'Workouts a week',
+      child: Builder(
+        builder: (ctx) => MoneyChoices<int>(
+          options: [for (var i = 1; i <= 7; i++) (i, '$i')],
+          selected: goal,
+          onSelected: (v) => Navigator.pop(ctx, v),
+        ),
       ),
+    );
+    if (picked == null) return;
+    await ref.read(workoutServiceProvider).setWeeklyGoal(picked);
+    if (context.mounted) ref.invalidate(weeklyWorkoutStatsProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (stats, goal) = ref.watch(weeklyWorkoutStatsProvider).value ??
+        (const WorkoutStats(sessionsCount: 0, totalVolumeKg: 0, totalMinutes: 0), 3);
+    final today = DateTime.now().weekday;
+    final lifted = NumberFormat.decimalPattern('en_IN').format(stats.totalVolumeKg.round());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MoneyHeading('This week', action: 'Change goal', onAction: () => _changeGoal(context, ref, goal)),
+        MoneyCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${stats.sessionsCount} of $goal workouts', style: Money.body),
+              Text('${stats.totalMinutes} min, $lifted kg lifted', style: Money.caption),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final (i, name) in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed)
+                    Semantics(
+                      label: '$name, ${stats.weekdays.contains(i + 1) ? 'trained' : 'no workout'}',
+                      excludeSemantics: true,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: stats.weekdays.contains(i + 1) ? Money.accent : null,
+                              border: stats.weekdays.contains(i + 1)
+                                  ? null
+                                  : Border.all(color: i + 1 == today ? Money.accent : Money.hairline, width: 2),
+                            ),
+                            child: stats.weekdays.contains(i + 1) ? Icon(Icons.check_rounded, size: 18, color: inkOn(Money.accent)) : null,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(name[0], textScaler: TextScaler.noScaling, style: Money.meta),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

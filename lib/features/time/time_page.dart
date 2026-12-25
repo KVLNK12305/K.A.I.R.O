@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers/current_day_provider.dart';
 import '../../core/services/ledger_service.dart';
 import '../../core/services/week_record_service.dart';
+import '../assistant/assistant_page.dart';
 import '../finance/widgets/money_motion.dart';
 import '../finance/widgets/money_state.dart';
 import '../finance/widgets/money_style.dart';
@@ -158,6 +159,7 @@ class _TimePageState extends ConsumerState<TimePage> with WidgetsBindingObserver
                       const MoneyHeading('Where the week goes'),
                       WeekBar(week, record.value?.sessions ?? const []),
                       Commitments(week),
+                      const AskRow('What could I move or drop this week?'),
                     ],
                   ),
           ),

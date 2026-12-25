@@ -6,7 +6,7 @@ description: Review how a K.A.I.R.O. screen actually looks, from rendered pictur
 # Visual QA
 
 ## Get a picture first
-Money screens can be rendered by their tests:
+Money, Time, Gym, Ask and Settings can be rendered by their tests (`test/*_page_test.dart`; new ones use `test/support/pages.dart`):
 ```bash
 FLUTTER_ROOT=$HOME/development/flutter-3.50.4 KAIRO_SHOTS=<empty scratch folder> flutter test --update-goldens test/money_page_test.dart
 ```

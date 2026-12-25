@@ -6,6 +6,7 @@ import '../../core/services/daily_plan_service.dart';
 import '../../core/services/sleep_intelligence_service.dart';
 import '../../core/services/streak_service.dart';
 import '../../core/theme/kairo_design_system.dart';
+import '../assistant/assistant_page.dart';
 import 'widgets/evening_review.dart';
 import 'widgets/focus_card.dart';
 import 'widgets/priority_card.dart';
@@ -57,7 +58,16 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(KairoTheme.xl, KairoTheme.xl, KairoTheme.xl, 110),
             children: [
-              Text(DateFormat('EEEE, d MMMM').format(day), style: KairoTheme.title),
+              Row(
+                children: [
+                  Expanded(child: Text(DateFormat('EEEE, d MMMM').format(day), style: KairoTheme.title)),
+                  IconButton(
+                    onPressed: () => AssistantPage.open(context),
+                    tooltip: 'Ask',
+                    icon: const Icon(Icons.auto_awesome_outlined, color: KairoTheme.textPrimary),
+                  ),
+                ],
+              ),
               if (streak > 0)
                 Text(
                   streak == 1 ? '1 day in a row' : '$streak days in a row',

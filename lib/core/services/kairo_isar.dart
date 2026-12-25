@@ -16,6 +16,7 @@ import '../models/financial_event.dart';
 import '../models/focus_session.dart';
 import '../models/gita_shloka.dart';
 import '../models/idea.dart';
+import '../models/knowledge_note.dart';
 import '../models/liar_goal.dart';
 import '../models/memory_edge.dart';
 import '../models/message_format.dart';
@@ -32,6 +33,7 @@ import '../models/user_profile.dart';
 import '../models/vpa_rule.dart';
 import '../models/weekly_autopsy.dart';
 import '../models/weekly_roulette.dart';
+import '../models/workout_routine.dart';
 import '../models/workout_session.dart';
 
 final List<CollectionSchema<dynamic>> kairoIsarSchemas = [
@@ -53,6 +55,8 @@ final List<CollectionSchema<dynamic>> kairoIsarSchemas = [
   WeeklyRouletteSchema,
   CoreObservationSchema,
   WorkoutSessionSchema,
+  WorkoutRoutineSchema,
+  KnowledgeNoteSchema,
   NeedSchema,
   ArchitectureArtifactSchema,
   ArchitectureDriftSchema,
