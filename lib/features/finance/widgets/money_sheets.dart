@@ -15,6 +15,7 @@ import '../teach_page.dart';
 import '../transactions_page.dart';
 import 'category_style.dart';
 import 'money_charts.dart' show CategoryIcon;
+import 'money_motion.dart';
 import 'money_state.dart';
 import 'money_style.dart';
 
@@ -179,9 +180,6 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   }
 
   Future<void> _delete() async {
-    final sure = await confirmMoney(context,
-        title: 'Delete this transaction?', note: 'Your account balance will be adjusted to match.');
-    if (!sure) return;
     await ref.read(financialLedgerServiceProvider).deleteTransaction(_event!.id);
     refreshMoney(ref);
     if (mounted) Navigator.pop(context);
@@ -277,7 +275,12 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TypeSwitch(_type, (t) => setState(() => _type = t)),
+        GlideSwitch<FinancialEventType>(
+          options: _typeLabels,
+          selected: _type,
+          background: Money.raised,
+          onSelected: (t) => setState(() => _type = t),
+        ),
         const SizedBox(height: 16),
         Semantics(
           label: 'Amount ${_isForeign ? '$_currency ' : '₹'}$_shown',
@@ -382,11 +385,17 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
               const SizedBox(width: 12),
             ],
             if (_event != null) ...[
-              Expanded(child: MoneyButton('Delete', primary: false, danger: true, onPressed: _saving ? null : _delete)),
+              Expanded(
+                child: HoldToDelete(
+                  onDelete: _saving ? null : _delete,
+                  question: 'Delete this transaction?',
+                  note: 'Your account balance will be adjusted to match.',
+                ),
+              ),
               const SizedBox(width: 12),
             ],
             Expanded(
-              flex: 2,
+              flex: _event == null ? 2 : 1,
               child: MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _saving ? null : _save),
             ),
           ],
@@ -396,54 +405,6 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   }
 
   bool get _isMessage => _event != null && (_event.source == 'SMS' || _event.source == 'NOTIFICATION');
-}
-
-class _TypeSwitch extends StatelessWidget {
-  final FinancialEventType selected;
-  final ValueChanged<FinancialEventType> onSelected;
-  const _TypeSwitch(this.selected, this.onSelected);
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Money.raised,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Row(
-            children: [
-              for (final (type, label) in _typeLabels)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: type == selected,
-                    child: Ink(
-                      decoration: ShapeDecoration(
-                        shape: const StadiumBorder(),
-                        gradient: type == selected ? Money.purple : null,
-                      ),
-                      child: InkWell(
-                        customBorder: const StadiumBorder(),
-                        onTap: () => onSelected(type),
-                        child: SizedBox(
-                          height: 48,
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(label,
-                                  style: Money.button.copyWith(
-                                      fontSize: 14, color: type == selected ? Colors.white : Money.secondary)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
 }
 
 class _NumberPad extends StatelessWidget {
@@ -944,7 +905,7 @@ class _SmsSyncSheetState extends ConsumerState<SmsSyncSheet> {
           _Fact('Not payments', '${report.ignored}'),
         ],
         const SizedBox(height: 24),
-        MoneyButton(_busy ? 'Importing' : (report == null ? 'Import' : 'Import again'), onPressed: _busy ? null : _run),
+        ProgressButton(report == null ? 'Import' : 'Import again', busyLabel: 'Importing', busy: _busy, onPressed: _run),
       ],
     );
   }

@@ -18,6 +18,7 @@ import 'package:kairo/core/models/money_plan.dart';
 import 'package:kairo/core/services/finance/money_plan_service.dart';
 import 'package:kairo/core/services/finance/money_settings.dart';
 import 'package:kairo/features/finance/widgets/money_lock.dart';
+import 'package:kairo/features/finance/widgets/money_motion.dart';
 import 'package:kairo/features/finance/widgets/plan_sheets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kairo/features/finance/widgets/money_charts.dart';
@@ -199,6 +200,94 @@ void main() {
     await close(t);
   });
 
+  testWidgets('with a screen reader, delete asks instead of being held', (t) async {
+    var deleted = 0;
+    await t.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(accessibleNavigation: true),
+        child: Scaffold(body: HoldToDelete(onDelete: () async => deleted++, question: 'Delete this?', note: 'Really')),
+      ),
+    ));
+    await t.tap(find.byType(HoldToDelete));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Keep it'));
+    await t.pumpAndSettle();
+    expect(deleted, 0);
+    await t.tap(find.byType(HoldToDelete));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(TextButton, 'Delete'));
+    await t.pumpAndSettle();
+    expect(deleted, 1);
+  });
+
+  testWidgets('loading never claims there is no balance', (t) async {
+    await t.runAsync(() async {
+      app.isar = await openTestIsar(kairoIsarSchemas);
+      await _addSampleData();
+    });
+    await t.pumpWidget(ProviderScope(child: MaterialApp(theme: AppTheme.brutalist, home: const FinancePage())));
+    expect(find.text('No balance yet'), findsNothing);
+    expect(find.byType(SkeletonRows), findsOneWidget);
+    if (_shots != null) await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_shots/loading.png'));
+    await settle(t);
+    expect(find.byType(SkeletonRows), findsNothing);
+    expect(find.byType(TransactionCard), findsWidgets);
+    await close(t);
+  });
+
+  testWidgets('the tab highlight glides, and jumps when animations are off', (t) async {
+    Widget tabs(int selected, {bool still = false}) => MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(size: const Size(400, 800), disableAnimations: still),
+            child: Center(child: GlideSwitch<int>(options: const [(0, 'A'), (1, 'B')], selected: selected, onSelected: (_) {})),
+          ),
+        );
+    double x() => t.getTopLeft(find.byKey(const ValueKey('glide highlight'))).dx;
+    await t.pumpWidget(tabs(0));
+    final start = x();
+    await t.pumpWidget(tabs(1));
+    await t.pump(const Duration(milliseconds: 60));
+    final middle = x();
+    await t.pumpAndSettle();
+    expect(middle, inExclusiveRange(start, x()));
+    await t.pumpWidget(tabs(0, still: true));
+    await t.pump();
+    await t.pump();
+    expect(x(), start);
+  });
+
+  testWidgets('the import button shrinks to a spinner and back without jumping in height', (t) async {
+    await t.runAsync(_loadFonts);
+    var pressed = 0;
+    Widget button(bool busy) => MaterialApp(
+          theme: AppTheme.brutalist,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 320,
+                child: ProgressButton('Import again', busyLabel: 'Importing', busy: busy, onPressed: () => pressed++),
+              ),
+            ),
+          ),
+        );
+    Size size() => t.getSize(find.byType(AnimatedContainer));
+    await t.pumpWidget(button(false));
+    await t.tap(find.text('Import again'));
+    expect(pressed, 1);
+    final full = size();
+    for (final busy in [true, false]) {
+      await t.pumpWidget(button(busy));
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+        expect(size().height, full.height, reason: 'busy $busy, frame $i');
+      }
+      expect(size().width, busy ? 52 : full.width);
+      expect(find.bySemanticsLabel('Importing'), busy ? findsOneWidget : findsNothing);
+    }
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('hiding amounts hides all of them, everywhere', (t) async {
     await open(t, const FinancePage(), size: const Size(412, 1500));
     await tapOn(t, find.byTooltip('Hide amounts'));
@@ -302,11 +391,21 @@ void main() {
     expect((edited.amount, edited.payeeEdited), (34.0, true), reason: '340 with one digit removed');
 
     await tapOn(t, find.text('Office lunch'));
-    await tapOn(t, find.widgetWithText(MoneyButton, 'Delete'));
-    await tapOn(t, find.text('Keep it'));
-    expect(await t.runAsync(() => app.isar.financialEvents.count()), total);
-    await tapOn(t, find.widgetWithText(MoneyButton, 'Delete'));
-    await tapOn(t, find.widgetWithText(TextButton, 'Delete'));
+    Future<void> hold(Duration time) async {
+      await t.ensureVisible(find.byType(HoldToDelete));
+      final finger = await t.startGesture(t.getCenter(find.byType(HoldToDelete)));
+      await t.pump(const Duration(milliseconds: 150));
+      await t.pump(time);
+      if (_shots != null && time < HoldToDelete.holdFor) {
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_shots/hold.png'));
+      }
+      await finger.up();
+      await settle(t);
+    }
+
+    await hold(const Duration(milliseconds: 400));
+    expect(await t.runAsync(() => app.isar.financialEvents.count()), total, reason: 'let go too early');
+    await hold(const Duration(milliseconds: 900));
     expect(await t.runAsync(() => app.isar.financialEvents.count()), total! - 1);
     expect(find.text('Office lunch'), findsNothing);
     await close(t);

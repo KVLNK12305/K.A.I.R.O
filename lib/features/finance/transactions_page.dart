@@ -10,6 +10,7 @@ import '../../core/services/finance/money_settings.dart';
 import '../../core/services/financial_ledger_service.dart';
 import 'widgets/category_style.dart';
 import 'widgets/money_charts.dart' show CategoryList, isSpending;
+import 'widgets/money_motion.dart';
 import 'widgets/money_sheets.dart';
 import 'widgets/money_style.dart';
 import 'widgets/transaction_card.dart';
@@ -126,7 +127,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             ),
             Expanded(
               child: all.isLoading && !all.hasValue
-                  ? Center(child: CircularProgressIndicator(color: Money.muted))
+                  ? const Padding(padding: EdgeInsets.all(16), child: SingleChildScrollView(child: SkeletonRows(8)))
                   : all.hasError
                       ? Center(child: Text('Couldn’t load transactions: ${all.error}', style: Money.caption))
                       : found.isEmpty

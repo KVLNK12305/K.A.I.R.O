@@ -8,6 +8,7 @@ import '../../../core/services/finance/money_plan_service.dart';
 import '../../../core/services/finance/money_settings.dart';
 import '../../../core/services/financial_ledger_service.dart';
 import 'category_style.dart';
+import 'money_motion.dart';
 import 'money_sheets.dart';
 import 'money_style.dart';
 
@@ -158,7 +159,11 @@ class _PlannedSheetState extends ConsumerState<PlannedSheet> {
         MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
         if (_plan != null) ...[
           const SizedBox(height: 8),
-          MoneyButton('Delete', primary: false, danger: true, onPressed: _delete),
+          HoldToDelete(
+            onDelete: _delete,
+            question: 'Delete this planned payment?',
+            note: 'Payments already recorded stay.',
+          ),
         ],
       ],
     );
@@ -234,7 +239,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> {
         MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
         if (widget.budget != null) ...[
           const SizedBox(height: 8),
-          MoneyButton('Delete', primary: false, danger: true, onPressed: _delete),
+          HoldToDelete(onDelete: _delete, question: 'Delete this budget?', note: 'Your payments stay as they are.'),
         ],
       ],
     );

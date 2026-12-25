@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/theme/kairo_design_system.dart';
 
@@ -35,15 +36,36 @@ class FloatingCommandDock extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildNavItem(0, Icons.adjust_rounded, 'Today'),
-                _buildNavItem(1, Icons.hourglass_bottom_rounded, 'Time'),
-                _buildNavItem(2, Icons.account_balance_wallet_outlined, 'Money'),
-                _buildNavItem(3, Icons.more_horiz_rounded, 'More'),
-              ],
+            child: SizedBox(
+              width: _itemWidth * 4,
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  // One highlight that travels, so the eye follows it to the new tab.
+                  AnimatedPositioned(
+                    duration: _duration(context),
+                    curve: Curves.easeOutCubic,
+                    left: _itemWidth * currentIndex,
+                    child: Container(
+                      key: const ValueKey('dock highlight'),
+                      width: _itemWidth,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: KairoTheme.surfaceElevated,
+                        borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      _buildNavItem(context, 0, Icons.adjust_rounded, 'Today'),
+                      _buildNavItem(context, 1, Icons.hourglass_bottom_rounded, 'Time'),
+                      _buildNavItem(context, 2, Icons.account_balance_wallet_outlined, 'Money'),
+                      _buildNavItem(context, 3, Icons.more_horiz_rounded, 'More'),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -51,31 +73,41 @@ class FloatingCommandDock extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, String label) {
+  static const _itemWidth = 76.0;
+
+  static Duration _duration(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260);
+
+  Widget _buildNavItem(BuildContext context, int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? KairoTheme.textPrimary : KairoTheme.textSecondary;
+    final duration = _duration(context);
     return Semantics(
       button: true,
       selected: isSelected,
       child: GestureDetector(
-        onTap: () => onItemSelected(index),
+        onTap: () {
+          if (!isSelected) HapticFeedback.selectionClick();
+          onItemSelected(index);
+        },
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutQuart,
-          width: 76,
+        child: SizedBox(
+          width: _itemWidth,
           height: 50,
-          decoration: BoxDecoration(
-            color: isSelected ? KairoTheme.surfaceElevated : Colors.transparent,
-            borderRadius: BorderRadius.circular(KairoTheme.radiusMd),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(height: 2),
-              Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-            ],
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: isSelected ? 1 : 0),
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            builder: (_, t, _) {
+              final color = Color.lerp(KairoTheme.textSecondary, KairoTheme.textPrimary, t);
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Transform.scale(scale: 1 + 0.12 * t, child: Icon(icon, size: 20, color: color)),
+                  const SizedBox(height: 2),
+                  Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+                ],
+              );
+            },
           ),
         ),
       ),

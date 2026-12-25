@@ -20,6 +20,7 @@ class _MainScaffoldState extends State<MainScaffold> {
   static const _money = 2;
 
   int _currentIndex = 0;
+  int _previousIndex = 0;
 
   /// Goes up each time the home-screen widget asks to add a transaction.
   int _adds = 0;
@@ -50,6 +51,7 @@ class _MainScaffoldState extends State<MainScaffold> {
     if (!mounted || link?.scheme != 'kairo' || link?.host != 'money') return;
     Navigator.of(context).popUntil((r) => r.isFirst);
     setState(() {
+      if (_currentIndex != _money) _previousIndex = _currentIndex;
       _currentIndex = _money;
       if (link!.path == '/add') _adds++;
     });
@@ -72,7 +74,11 @@ class _MainScaffoldState extends State<MainScaffold> {
           children: [
             // The active page
             Positioned.fill(
-              child: _page,
+              child: TabEntrance(
+                key: ValueKey(_currentIndex),
+                fromRight: _currentIndex >= _previousIndex,
+                child: _page,
+              ),
             ),
             
             // The floating command dock (hidden when keyboard is open or scrolling down)
@@ -91,6 +97,7 @@ class _MainScaffoldState extends State<MainScaffold> {
                       currentIndex: _currentIndex,
                       onItemSelected: (index) {
                         setState(() {
+                          if (index != _currentIndex) _previousIndex = _currentIndex;
                           _currentIndex = index;
                           _adds = 0;
                           _isDockVisible = true;
@@ -105,4 +112,45 @@ class _MainScaffoldState extends State<MainScaffold> {
       ),
     );
   }
+}
+
+/// Brings a new tab in with a short fade and slide from the side it sits on in the dock.
+/// The old tab leaves at once: two copies of a page must never be alive together.
+class TabEntrance extends StatefulWidget {
+  final bool fromRight;
+  final Widget child;
+  const TabEntrance({super.key, required this.fromRight, required this.child});
+
+  @override
+  State<TabEntrance> createState() => _TabEntranceState();
+}
+
+class _TabEntranceState extends State<TabEntrance> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 240));
+  late final _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    MediaQuery.disableAnimationsOf(context) ? _controller.value = 1 : _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _curve,
+        child: SlideTransition(
+          position: Tween(begin: Offset(widget.fromRight ? 0.06 : -0.06, 0), end: Offset.zero).animate(_curve),
+          child: widget.child,
+        ),
+      );
 }

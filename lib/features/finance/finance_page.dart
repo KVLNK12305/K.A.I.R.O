@@ -19,6 +19,7 @@ import 'widgets/accounts_tab.dart';
 import 'widgets/home_tab.dart';
 import 'widgets/money_actions.dart';
 import 'widgets/money_lock.dart';
+import 'widgets/money_motion.dart';
 import 'widgets/money_settings_sheet.dart';
 import 'widgets/money_sheets.dart';
 import 'widgets/money_style.dart';
@@ -236,41 +237,10 @@ class _FinancePageState extends ConsumerState<FinancePage> with WidgetsBindingOb
     );
   }
 
-  Widget _tabs() => Material(
-        color: Money.card,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          children: [
-            for (final t in MoneyTab.values)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: t == _tab,
-                  child: Ink(
-                    decoration: ShapeDecoration(shape: const StadiumBorder(), color: t == _tab ? Money.accent : null),
-                    child: InkWell(
-                      customBorder: const StadiumBorder(),
-                      onTap: () => setState(() => _tab = t),
-                      child: SizedBox(
-                        height: 48,
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(t.label,
-                                  style: Money.button.copyWith(fontSize: 14, color: t == _tab ? Colors.white : Money.secondary)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+  Widget _tabs() => GlideSwitch<MoneyTab>(
+        options: [for (final t in MoneyTab.values) (t, t.label)],
+        selected: _tab,
+        onSelected: (t) => setState(() => _tab = t),
       );
 
   List<Widget> _notices() {

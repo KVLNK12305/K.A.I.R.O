@@ -8,6 +8,7 @@ import '../../../core/services/finance/money_settings.dart';
 import '../../../core/services/financial_ledger_service.dart';
 import 'category_style.dart';
 import 'money_actions.dart';
+import 'money_motion.dart';
 import 'money_sheets.dart';
 import 'money_style.dart';
 import 'plan_tab.dart';
@@ -27,7 +28,8 @@ class HomeTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(selectedMonthProvider);
     final summary = ref.watch(monthlySummaryProvider(month));
-    final accounts = ref.watch(accountsProvider).value ?? const <Account>[];
+    final loadedAccounts = ref.watch(accountsProvider);
+    final accounts = loadedAccounts.value ?? const <Account>[];
     final untagged = ref.watch(needsReviewEventsProvider).value ?? const <FinancialEvent>[];
     final styles = ref.watch(categoryStylesProvider).value ?? const CategoryStyles();
     final contacts = ref.watch(contactsAllowedProvider).value ?? false;
@@ -41,7 +43,7 @@ class HomeTab extends ConsumerWidget {
 
     return MoneyColumns(
       first: [
-        _balance(context, accounts, data, month),
+        _balance(context, accounts, data, month, loading: !loadedAccounts.hasValue && !loadedAccounts.hasError),
         ...notices,
         if (soon.isNotEmpty) ...[
           MoneyHeading('Due soon', action: 'See all', onAction: onPlan, top: 12),
@@ -58,11 +60,17 @@ class HomeTab extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text('Couldn’t load this month: ${summary.error}', style: Money.caption.copyWith(color: Money.problem)),
           )
-        else if (data == null)
-          SizedBox(height: 240, child: Center(child: CircularProgressIndicator(color: Money.muted)))
-        else if (!data.hasData)
-          _empty(month)
-        else ...[
+        else
+          SkeletonHandoff(
+            loading: data == null,
+            skeleton: const Column(children: [SizedBox(height: 64), SkeletonRows(5)]),
+            child: data == null
+                ? const SizedBox.shrink()
+                : !data.hasData
+                    ? _empty(month)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
           MoneyHeading('Latest', action: 'Search', onAction: () => openTransactions(context, TransactionFilter.month(month)), top: 12),
           MoneyGroup([
             for (final e in data.events.take(5))
@@ -75,12 +83,14 @@ class HomeTab extends ConsumerWidget {
                 onTap: () => editTransaction(context, ref, e),
               ),
           ]),
-        ],
+                        ],
+                      ),
+          ),
       ],
     );
   }
 
-  Widget _balance(BuildContext context, List<Account> accounts, MonthlyFinancialSummary? data, DateTime month) {
+  Widget _balance(BuildContext context, List<Account> accounts, MonthlyFinancialSummary? data, DateTime month, {required bool loading}) {
     final known = accounts.where(isAvailable).toList();
     final bank = known.where((a) => !isWallet(a)), wallet = known.where(isWallet);
     return Column(
@@ -95,7 +105,16 @@ class HomeTab extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Available', style: Money.caption),
-                known.isEmpty ? Text('No balance yet', style: Money.title.copyWith(fontSize: 28)) : BigAmount(sumOf(known), size: 40),
+                SkeletonHandoff(
+                  loading: loading,
+                  skeleton: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: SkeletonBlock(width: 200, height: 34),
+                  ),
+                  child: known.isEmpty
+                      ? Text('No balance yet', style: Money.title.copyWith(fontSize: 28))
+                      : BigAmount(sumOf(known), size: 40),
+                ),
                 if (bank.isNotEmpty && wallet.isNotEmpty)
                   Text('Bank ${Money.rupees(sumOf(bank))}  +  Wallet ${Money.rupees(sumOf(wallet))}', style: Money.caption),
               ],
