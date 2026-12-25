@@ -88,6 +88,15 @@
                 android:resource="@xml/widget_money_info" />
         </receiver>
 
+        <receiver android:name=".widgets.CookedWidgetProvider" android:exported="true" android:label="@string/widget_cooked_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cooked_info" />
+        </receiver>
+
         <receiver android:name=".widgets.TaskPulseWidgetProvider" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -97,7 +106,7 @@
                 android:resource="@xml/widget_task_pulse_info" />
         </receiver>
 
-        <receiver android:name=".widgets.StreakFlameWidgetProvider" android:exported="true">
+        <receiver android:name=".widgets.StreakFlameWidgetProvider" android:exported="true" android:label="@string/widget_streak_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

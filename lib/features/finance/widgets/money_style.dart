@@ -4,61 +4,51 @@ import '../../../core/services/finance/paise.dart';
 import '../../../core/services/finance/money_settings.dart';
 import 'category_style.dart';
 
-/// Look of the Money section, in the spirit of Ivy Wallet: near-black pages, solid blocks of
-/// colour, pills, very bold headings and big figures.
+/// Look of Money and Time: true black, rice-white figures, and flat colour that always means the
+/// same thing. White is the main action and marigold is what's selected.
 abstract final class Money {
   static bool get _light => MoneySettings.current.light;
   static Color _pick(int dark, int light) => Color(_light ? light : dark);
 
-  static Color get page => _pick(0xFF111114, 0xFFFAFAFC);
-  static Color get card => _pick(0xFF1C1C20, 0xFFEFEFF3);
-  static Color get raised => _pick(0xFF2B2B30, 0xFFE2E2E8);
-  static Color get hairline => _pick(0xFF35353B, 0xFFCFCFD7);
+  static Color get page => _pick(0xFF000000, 0xFFFBF7EE);
+  static Color get card => _pick(0xFF000000, 0xFFFFFFFF); // Told apart by its outline
+  static Color get raised => _pick(0xFF2A201A, 0xFFEFE6D6);
+  static Color get hairline => _pick(0xFF45372D, 0xFFD5C8B4);
 
-  static Color get text => _pick(0xFFFAFAFA, 0xFF111114);
-  static Color get secondary => _pick(0xFFB9B8BF, 0xFF4E4D55);
-  static Color get muted => _pick(0xFF9A99A1, 0xFF65646D);
+  static Color get text => _pick(0xFFFBF7EE, 0xFF1B120C);
+  static Color get secondary => _pick(0xFFCFC5B6, 0xFF51463B);
+  static Color get muted => _pick(0xFFA89E90, 0xFF6A5E51);
 
-  static Color get spent => _pick(0xFFF29F30, 0xFF9A5B00);
-  static Color get received => _pick(0xFF14CC9E, 0xFF08785C);
-  static Color get saved => _pick(0xFF4CC3FF, 0xFF0F6AAB);
-  static Color get problem => _pick(0xFFFF6078, 0xFFC81E3A);
-  static const accent = Color(0xFF6B4DFF);
+  // Checked for contrast and colour blindness, side by side and against the page
+  static Color get spent => _pick(0xFFF0689F, 0xFFC2347A);
+  static Color get received => _pick(0xFF4E9F3D, 0xFF3A6B14);
+  static Color get saved => _pick(0xFF6C93F7, 0xFF2C56B8);
+  static Color get problem => _pick(0xFFFF5B45, 0xFFC4290F);
+  static Color get accent => _pick(0xFFFFB31A, 0xFFD98200);
+
+  /// Meals and other plain things in a chart.
+  static Color get neutral => _pick(0xFFD8CDBB, 0xFFA79A86);
+
+  /// The main button.
+  static Color get main => _pick(0xFFFBF7EE, 0xFF1B120C);
 
   /// Text and icons on bright blocks, in either theme.
-  static const ink = Color(0xFF111114);
+  static const ink = Color(0xFF1B120C);
 
-  static const green = LinearGradient(colors: [Color(0xFF14CC9E), Color(0xFF49F2C8)]);
-  static const purple = LinearGradient(colors: [Color(0xFF5B3DF0), Color(0xFF7D62FF)]);
-  static const orange = LinearGradient(colors: [Color(0xFFF29F30), Color(0xFFFFC06B)]);
-
-  /// Spending: white on dark pages, black on light ones.
-  static LinearGradient get plain => _light
-      ? const LinearGradient(colors: [Color(0xFF1D1D21), Color(0xFF4A4952)])
-      : const LinearGradient(colors: [Color(0xFFFAFAFA), Color(0xFFA9A8B0)]);
-
-  // Both fonts are variable, so the weight goes to the font's own axis. Raleway defaults to
-  // old-style digits, and Open Sans has no rupee sign, so it borrows Raleway's.
-  static TextStyle _sans(double size, double line, int weight, Color color) => TextStyle(
-        fontFamily: 'Raleway',
+  // One variable font for everything. Big figures are set narrower.
+  static TextStyle _type(double size, double height, int weight, Color color, {double width = 100}) => TextStyle(
+        fontFamily: 'Anek Latin',
         fontSize: size,
-        height: line / size,
+        height: height,
+        leadingDistribution: TextLeadingDistribution.even,
         letterSpacing: 0,
         fontWeight: FontWeight.values[weight ~/ 100 - 1],
-        fontVariations: [FontVariation('wght', weight.toDouble())],
-        fontFeatures: const [FontFeature.liningFigures()],
+        fontVariations: [FontVariation('wght', weight.toDouble()), FontVariation('wdth', width)],
         color: color,
       );
-  static TextStyle number(double size, {int weight = 700, Color? color}) => TextStyle(
-        fontFamily: 'Open Sans',
-        fontFamilyFallback: const ['Raleway'],
-        fontSize: size,
-        height: 1.25,
-        letterSpacing: 0,
-        fontWeight: FontWeight.values[weight ~/ 100 - 1],
-        fontVariations: [FontVariation('wght', weight.toDouble())],
-        color: color ?? text,
-      );
+  static TextStyle _sans(double size, double line, int weight, Color color) => _type(size, line / size, weight, color);
+  static TextStyle number(double size, {int weight = 700, Color? color}) =>
+      _type(size, 1.25, weight, color ?? text, width: size >= 28 ? 80 : 100);
 
   static TextStyle get title => _sans(24, 32, 800, text);
   static TextStyle get heading => _sans(20, 28, 800, text);
@@ -89,7 +79,7 @@ abstract final class Money {
   }
 }
 
-/// A figure the way Ivy writes it: light currency, heavy rupees, small raised paise.
+/// A big figure: light currency, heavy rupees, small raised paise.
 class BigAmount extends StatelessWidget {
   final double amount;
   final double size;
@@ -193,6 +183,7 @@ class MoneyCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: Money.hairline),
         ),
         child: Padding(padding: padding, child: child),
       );
@@ -236,7 +227,6 @@ class MoneyButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool primary;
   final bool danger;
-  final Gradient gradient;
   const MoneyButton(
     this.label, {
     super.key,
@@ -244,7 +234,6 @@ class MoneyButton extends StatelessWidget {
     this.icon,
     this.primary = true,
     this.danger = false,
-    this.gradient = Money.purple,
   });
 
   @override
@@ -254,7 +243,7 @@ class MoneyButton extends StatelessWidget {
     final ink = !enabled
         ? Money.muted
         : filled
-            ? inkOn(gradient.colors.first)
+            ? inkOn(Money.main)
             : (danger ? Money.problem : Money.text);
     return Semantics(
       button: true,
@@ -266,8 +255,7 @@ class MoneyButton extends StatelessWidget {
         child: Ink(
           decoration: ShapeDecoration(
             shape: const StadiumBorder(),
-            gradient: filled ? gradient : null,
-            color: filled ? null : Money.raised,
+            color: filled ? Money.main : Money.raised,
           ),
           child: InkWell(
             onTap: onPressed,
@@ -367,7 +355,7 @@ class MoneyChoices<T> extends StatelessWidget {
               selected: value == selected,
               onSelected: onSelected == null ? null : (_) => onSelected!(value),
               showCheckmark: false,
-              labelStyle: Money.button.copyWith(fontSize: 14, color: value == selected ? Colors.white : Money.text),
+              labelStyle: Money.button.copyWith(fontSize: 14, color: value == selected ? inkOn(Money.accent) : Money.text),
               selectedColor: Money.accent,
               backgroundColor: Colors.transparent,
               disabledColor: Money.card,
@@ -385,7 +373,11 @@ Future<T?> showMoneySheet<T>(BuildContext context, {required String title, Strin
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Money.page,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    // Pages are pure black too, so the edge needs a line of its own
+    shape: RoundedRectangleBorder(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      side: BorderSide(color: Money.hairline),
+    ),
     builder: (ctx) => SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
       child: Column(
@@ -574,7 +566,7 @@ class MoneySwitch extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(label, style: Money.button),
         subtitle: note == null ? null : Text(note!, style: Money.meta),
-        activeThumbColor: Colors.white,
+        activeThumbColor: inkOn(Money.accent),
         activeTrackColor: Money.accent,
         inactiveThumbColor: Money.muted,
         inactiveTrackColor: Money.raised,

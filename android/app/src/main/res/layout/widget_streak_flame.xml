@@ -3,42 +3,38 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg"
-    android:gravity="center"
+    android:background="@drawable/widget_black_bg"
+    android:gravity="center_vertical"
     android:orientation="vertical"
     android:padding="@dimen/widget_padding">
 
-    <!-- Header -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
-        android:text="PEAK STREAK"
-        android:textColor="@color/widget_text_muted"
-        android:textSize="11sp"
-        android:letterSpacing="0.1"
-        android:textStyle="bold" />
-
-    <!-- Center Big Number -->
     <TextView
         android:id="@+id/tv_streak_day"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:fontFamily="sans-serif-black"
-        android:text="0"
-        android:textColor="@color/vibrant_orange"
-        android:textSize="44sp" />
-
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_streak_none"
+        android:textColor="#FBF7EE"
+        android:textSize="30sp"
+        android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold" />
+    <ProgressBar
+        android:id="@+id/pb_streak"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="8dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:max="100"
+        android:progressDrawable="@drawable/widget_meter" />
     <TextView
         android:id="@+id/tv_streak_status"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:fontFamily="sans-serif-medium"
-        android:text="FINISH BOTH PEAKS TO START"
-        android:textColor="@color/widget_text_secondary"
-        android:textSize="10sp"
-        android:textStyle="bold" />
-
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_streak_start"
+        android:textColor="#CFC5B6"
+        android:textSize="13sp" />
 </LinearLayout>

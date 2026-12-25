@@ -397,7 +397,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
             ],
             Expanded(
               flex: _event == null ? 2 : 1,
-              child: MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _saving ? null : _save),
+              child: MoneyButton('Save', icon: Icons.check_rounded, onPressed: _saving ? null : _save),
             ),
           ],
         ),
@@ -539,11 +539,13 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
           const SizedBox(height: 20),
           Text('Icon', style: Money.button),
           const SizedBox(height: 8),
-          Wrap(
+          for (final MapEntry(key: group, value: icons) in moneyIconGroups.entries) ...[
+            Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text(group, style: Money.caption)),
+            Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final MapEntry(:key, :value) in moneyIcons.entries)
+              for (final MapEntry(:key, :value) in icons.entries)
                 Semantics(
                   button: true,
                   selected: key == _icon,
@@ -562,9 +564,10 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
                   ),
                 ),
             ],
-          ),
+            ),
+          ],
           const SizedBox(height: 24),
-          MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+          MoneyButton('Save', icon: Icons.check_rounded, onPressed: _save),
           if (widget.name != null) ...[
             const SizedBox(height: 8),
             MoneyButton('Delete', primary: false, danger: true, onPressed: _delete),
@@ -756,7 +759,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           const SizedBox(height: 24),
           MoneySwitch('Count in my total', _counted, (v) => setState(() => _counted = v)),
           const SizedBox(height: 16),
-          MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+          MoneyButton('Save', icon: Icons.check_rounded, onPressed: _save),
           if (_account != null) ...[
             const SizedBox(height: 8),
             MoneyButton('Delete', primary: false, danger: true, onPressed: _delete),
@@ -830,7 +833,7 @@ class _CountSheetState extends ConsumerState<CountSheet> {
           const SizedBox(height: 8),
           Text(_effect, style: Money.caption),
           const SizedBox(height: 24),
-          MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+          MoneyButton('Save', icon: Icons.check_rounded, onPressed: _save),
         ],
       );
 }

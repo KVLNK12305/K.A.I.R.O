@@ -10,10 +10,10 @@ import 'widgets/money_style.dart';
 enum _Kind { spent, received, balance, notPayment }
 
 enum _Part {
-  amount('Amount', Color(0xFF14CC9E)),
-  payee('Who', Color(0xFFFF6BD6)),
-  balance('Balance', Color(0xFF4CC3FF)),
-  account('Account', Color(0xFFF29F30));
+  amount('Amount', Color(0xFF4E9F3D)),
+  payee('Who', Color(0xFFF0689F)),
+  balance('Balance', Color(0xFF6C93F7)),
+  account('Account', Color(0xFFFFB31A));
 
   final String label;
   final Color color;
@@ -210,7 +210,6 @@ class _TeachPageState extends ConsumerState<TeachPage> {
               const SizedBox(height: 8),
               MoneyButton('Save',
                   icon: Icons.check_rounded,
-                  gradient: Money.green,
                   onPressed: _missing != null || _saving ? null : _save),
             ],
           ),

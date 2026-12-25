@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:kairo/core/models/financial_event.dart';
+import 'package:kairo/core/models/money_category.dart';
 import 'package:kairo/core/models/raw_financial_transaction.dart';
 import 'package:kairo/core/services/finance/category_service.dart';
 import 'package:kairo/core/services/finance/payment_resolution_engine.dart';
 import 'package:kairo/core/services/finance/review_action_handler.dart';
 import 'package:kairo/core/services/financial_ledger_service.dart';
 import 'package:kairo/core/services/kairo_isar.dart';
+import 'package:kairo/features/finance/widgets/category_style.dart';
+import 'package:material_ui/material_ui.dart' show Color;
 import 'support/test_isar.dart';
 
 void main() {
@@ -60,6 +63,40 @@ void main() {
   test('names must be new, and not ones the app uses', () async {
     for (final bad in ['', ' food ', 'Other']) {
       await expectLater(tags.save(name: bad, colorValue: 1, icon: 'tag'), throwsA(isA<CategoryException>()));
+    }
+  });
+
+  test('new starters go after an older list, without doubling a tag of the same name', () async {
+    await db.writeTxn(() => db.moneyCategorys.putAllByName([
+          for (final (i, name) in ['Books', 'rent', 'Food'].indexed)
+            MoneyCategory()
+              ..name = name
+              ..colorValue = 0xFF6B4DFF
+              ..icon = 'book'
+              ..position = i,
+        ]));
+    final all = await names();
+    expect(all.take(3), ['Books', 'rent', 'Food']);
+    expect(all, contains('Travel'));
+    expect(all, isNot(contains('Rent')));
+  });
+
+  test('tags saved in the old colours show the new ones, and nothing saved is rewritten', () async {
+    await tags.save(name: 'Books', colorValue: 0xFF6B4DFF, icon: 'book');
+    expect(savedColor(0xFF6B4DFF), moneyPalette[1]);
+    expect(savedColor(0xFF123456), const Color(0xFF123456), reason: 'other colours stay as picked');
+    expect(savedColor(moneyPalette[1].toARGB32()), moneyPalette[1]);
+    expect((await db.moneyCategorys.getByName('Books'))!.colorValue, 0xFF6B4DFF);
+  });
+
+  test('every starter has an icon to show', () {
+    for (final (name, _, icon) in CategoryService.starters) {
+      expect(moneyIcons, contains(icon), reason: name);
+    }
+    expect(moneyIcons.length, moneyIconGroups.values.fold<int>(0, (n, g) => n + g.length), reason: 'no name is used twice');
+    // Names from before the groups, which saved tags may hold
+    for (final old in 'tag food cup basket car fuel travel bill home phone bag clothes health gym repeat game movie music book people gift pet work chart swap cash'.split(' ')) {
+      expect(moneyIcons, contains(old));
     }
   });
 

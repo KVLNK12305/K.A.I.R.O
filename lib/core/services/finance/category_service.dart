@@ -19,16 +19,24 @@ class CategoryService {
   CategoryService(this.isar);
 
   static const starters = <(String, int, String)>[
-    ('Food', 0xFF14CC9E, 'food'),
-    ('Groceries', 0xFFD7F04C, 'basket'),
-    ('Transport', 0xFF4CC3FF, 'car'),
-    ('Bills', 0xFFFF4060, 'bill'),
-    ('Shopping', 0xFF6B4DFF, 'bag'),
-    ('Health', 0xFFFF6BD6, 'health'),
-    ('Subscriptions', 0xFFF29F30, 'repeat'),
-    ('Entertainment', 0xFF45E6E6, 'game'),
-    ('Chai', 0xFFB07A4F, 'cup'),
-    ('Split', 0xFFA8F0DC, 'people'),
+    ('Food', 0xFF4E9F3D, 'food'),
+    ('Groceries', 0xFFB9C93A, 'basket'),
+    ('Transport', 0xFF6C93F7, 'car'),
+    ('Bills', 0xFFFF5B45, 'bill'),
+    ('Shopping', 0xFF9A63E8, 'bag'),
+    ('Health', 0xFFF0689F, 'health'),
+    ('Subscriptions', 0xFFFFB31A, 'repeat'),
+    ('Entertainment', 0xFF16A39B, 'game'),
+    ('Chai', 0xFFB87333, 'cup'),
+    ('Split', 0xFFF3D9B1, 'people'),
+    ('Rent', 0xFF3D56C5, 'key'),
+    ('Fuel', 0xFFFF5B45, 'fuel'),
+    ('Travel', 0xFF6C93F7, 'travel'),
+    ('Education', 0xFFFFB31A, 'school'),
+    ('Fitness', 0xFF4E9F3D, 'gym'),
+    ('Self care', 0xFFF0689F, 'self care'),
+    ('Home', 0xFFB87333, 'furniture'),
+    ('Gifts', 0xFF9A63E8, 'gift'),
   ];
 
   /// Names the app uses itself.
@@ -36,16 +44,18 @@ class CategoryService {
 
   Future<List<MoneyCategory>> all() async {
     final rows = await isar.moneyCategorys.where().findAll();
-    final known = {for (final r in rows) r.name};
+    final known = {for (final r in rows) r.name.toLowerCase()};
+    // New starters go after the user's own order
+    final next = rows.fold<int>(0, (n, r) => r.position >= n ? r.position + 1 : n);
     // Removed starters stay behind as redirects, so this never brings them back.
     final missing = [
       for (final (i, (name, color, icon)) in starters.indexed)
-        if (!known.contains(name))
+        if (!known.contains(name.toLowerCase()))
           MoneyCategory()
             ..name = name
             ..colorValue = color
             ..icon = icon
-            ..position = i,
+            ..position = next + i,
     ];
     if (missing.isNotEmpty) {
       await isar.writeTxn(() => isar.moneyCategorys.putAllByName(missing));

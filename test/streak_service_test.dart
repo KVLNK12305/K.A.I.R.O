@@ -38,6 +38,11 @@ void main() {
       expect(StreakService.currentStreakFrom(days, DateTime(2026, 10, 15)), 0);
     });
 
+    test('The next length to reach is always ahead', () {
+      int next(int current) => StreakRecord(current, current, const {}).next;
+      expect([next(0), next(3), next(75), next(100), next(250)], [3, 7, 100, 200, 300]);
+    });
+
     test('Best streak is the longest consecutive run, across month boundaries', () {
       final days = {
         DateTime(2026, 9, 29), DateTime(2026, 9, 30), DateTime(2026, 10, 1), // 3

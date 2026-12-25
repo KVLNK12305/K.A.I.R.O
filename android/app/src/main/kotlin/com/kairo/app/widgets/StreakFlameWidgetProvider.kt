@@ -1,84 +1,52 @@
 package com.kairo.app.widgets
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.content.Intent
-import android.content.SharedPreferences
-import android.graphics.Color
-import android.os.Bundle
+import android.net.Uri
 import android.util.Log
 import android.widget.RemoteViews
 import com.kairo.app.MainActivity
 import com.kairo.app.R
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
+import java.time.LocalDate
 
+/** Days in a row with everything planned done. A missed day ends the run even if the app stays closed. */
 class StreakFlameWidgetProvider : AppWidgetProvider() {
-
-    private fun SharedPreferences.getIntSafe(key: String, defaultValue: Int): Int {
-        return try {
-            getInt(key, defaultValue)
-        } catch (e: ClassCastException) {
-            try {
-                getLong(key, defaultValue.toLong()).toInt()
-            } catch (e2: Exception) {
-                defaultValue
-            }
-        } catch (e: Exception) {
-            defaultValue
-        }
-    }
-
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
-    ) {
-        val widgetData = HomeWidgetPlugin.getData(context)
-
-        for (appWidgetId in appWidgetIds) {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val data = HomeWidgetPlugin.getData(context)
+        fun number(key: String) = (data.all[key] as? Number)?.toInt() ?: 0
+        val today = LocalDate.now()
+        val last = data.getString("streak_last_day", null) ?: ""
+        val doneToday = last == today.toString()
+        val days = if (doneToday || last == today.minusDays(1).toString()) number("streak_current") else 0
+        val next = listOf(3, 7, 14, 21, 30, 50, 75).firstOrNull { it > days } ?: (days / 100 + 1) * 100
+        for (id in ids) {
             try {
                 val views = RemoteViews(context.packageName, R.layout.widget_streak_flame)
-
-                val current = widgetData.getIntSafe("streak_current", 0)
-                val best = widgetData.getIntSafe("streak_best", 0)
-
-                views.setTextViewText(R.id.tv_streak_day, "$current")
+                views.setTextViewText(
+                    R.id.tv_streak_day,
+                    if (days == 0) context.getString(R.string.widget_streak_none)
+                    else context.resources.getQuantityString(R.plurals.widget_streak_days, days, days)
+                )
+                views.setProgressBar(R.id.pb_streak, next, days, false)
                 views.setTextViewText(
                     R.id.tv_streak_status,
-                    if (current == 0) "FINISH BOTH PEAKS TO START  •  BEST $best"
-                    else "DAY RUN  •  BEST $best"
+                    when {
+                        doneToday -> context.getString(R.string.widget_streak_done, number("streak_best"))
+                        days > 0 -> context.getString(R.string.widget_streak_keep)
+                        else -> context.getString(R.string.widget_streak_start)
+                    }
                 )
-                views.setTextColor(
-                    R.id.tv_streak_day,
-                    Color.parseColor(if (current == 0) "#888888" else "#FF6B35")
+                views.setOnClickPendingIntent(
+                    R.id.widget_root,
+                    HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("kairo://today"))
                 )
-
-                // Tap to open app
-                val intent = Intent(context, MainActivity::class.java)
-                val pendingIntent = PendingIntent.getActivity(
-                    context,
-                    0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
-                appWidgetManager.updateAppWidget(appWidgetId, views)
+                manager.updateAppWidget(id, views)
             } catch (e: Exception) {
-                Log.e("StreakFlameWidget", "Error updating widget $appWidgetId", e)
+                Log.e("StreakWidget", "Error updating widget $id", e)
             }
         }
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
-        newOptions: Bundle
-    ) {
-        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
-        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
     }
 }

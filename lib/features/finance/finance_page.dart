@@ -191,7 +191,7 @@ class _FinancePageState extends ConsumerState<FinancePage> with WidgetsBindingOb
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
             child: Ink(
-              decoration: const ShapeDecoration(shape: CircleBorder(), gradient: Money.green),
+              decoration: ShapeDecoration(shape: const CircleBorder(), color: Money.accent),
               child: InkWell(
                 key: const ValueKey('add transaction'),
                 onTap: () => editTransaction(context, ref),
@@ -328,7 +328,7 @@ class _FinancePageState extends ConsumerState<FinancePage> with WidgetsBindingOb
           borderRadius: BorderRadius.circular(20),
           clipBehavior: Clip.antiAlias,
           child: Ink(
-            decoration: const BoxDecoration(gradient: Money.orange),
+            decoration: BoxDecoration(color: Money.accent),
             child: InkWell(
               onTap: _needsSms ? _allowSms : _openCapture,
               child: Padding(

@@ -125,9 +125,9 @@ class HomeTab extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _flow(context, 'Income', Icons.south_west_rounded, data?.totalInflow, Money.green, FinancialEventType.inflow, month)),
+              Expanded(child: _flow(context, 'Income', Icons.south_west_rounded, data?.totalInflow, Money.received, FinancialEventType.inflow, month)),
               const SizedBox(width: 8),
-              Expanded(child: _flow(context, 'Expenses', Icons.north_east_rounded, data?.totalOutflow, Money.plain, FinancialEventType.outflow, month)),
+              Expanded(child: _flow(context, 'Expenses', Icons.north_east_rounded, data?.totalOutflow, Money.spent, FinancialEventType.outflow, month)),
             ],
           ),
         ),
@@ -135,14 +135,14 @@ class HomeTab extends ConsumerWidget {
     );
   }
 
-  Widget _flow(BuildContext context, String label, IconData icon, double? amount, Gradient gradient, FinancialEventType type, DateTime month) {
-    final ink = inkOn(gradient.colors.first);
+  Widget _flow(BuildContext context, String label, IconData icon, double? amount, Color color, FinancialEventType type, DateTime month) {
+    final ink = inkOn(color);
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Ink(
-        decoration: BoxDecoration(gradient: gradient),
+        decoration: BoxDecoration(color: color),
         child: InkWell(
           onTap: () => openTransactions(context, TransactionFilter.month(month, types: {type})),
           child: Padding(

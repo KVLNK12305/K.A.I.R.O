@@ -40,8 +40,7 @@ Future<void> _loadFonts() async {
     return loader.load();
   }
 
-  await load('Raleway', ['assets/fonts/Raleway.ttf']);
-  await load('Open Sans', ['assets/fonts/OpenSans.ttf']);
+  await load('Anek Latin', ['assets/fonts/AnekLatin.ttf']);
   final icons = File('${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) await load('MaterialIcons', [icons.path]);
 }

@@ -156,7 +156,7 @@ class _PlannedSheetState extends ConsumerState<PlannedSheet> {
         const SizedBox(height: 8),
         MoneySwitch('Remind me on the day', _remind, (v) => setState(() => _remind = v)),
         const SizedBox(height: 16),
-        MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+        MoneyButton('Save', icon: Icons.check_rounded, onPressed: _save),
         if (_plan != null) ...[
           const SizedBox(height: 8),
           HoldToDelete(
@@ -236,7 +236,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> {
           ],
         ),
         const SizedBox(height: 24),
-        MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+        MoneyButton('Save', icon: Icons.check_rounded, onPressed: _save),
         if (widget.budget != null) ...[
           const SizedBox(height: 8),
           HoldToDelete(onDelete: _delete, question: 'Delete this budget?', note: 'Your payments stay as they are.'),
@@ -325,7 +325,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> {
             AccountPills(_account, (id) => setState(() => _account = id)),
           ],
           const SizedBox(height: 24),
-          MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+          MoneyButton('Save', icon: Icons.check_rounded, onPressed: _save),
         ],
       );
 }
@@ -400,7 +400,7 @@ class _LoanDetailsSheetState extends ConsumerState<LoanDetailsSheet> {
           const SizedBox(height: 4),
           Text('Pick an account only if your bank didn’t report it', style: Money.meta),
           const SizedBox(height: 12),
-          MoneyButton('Add repayment', icon: Icons.add_rounded, gradient: Money.green, onPressed: () => _add(s)),
+          MoneyButton('Add repayment', icon: Icons.add_rounded, onPressed: () => _add(s)),
         ],
         if (s.repayments.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -474,7 +474,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
         children: [
           MoneyField(controller: _amount, label: 'Goal', amount: true, autofocus: true, error: _error),
           const SizedBox(height: 24),
-          MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: () {
+          MoneyButton('Save', icon: Icons.check_rounded, onPressed: () {
             final goal = parseAmount(_amount.text);
             goal == null || goal <= 0 ? setState(() => _error = 'Enter an amount above zero') : _set(goal);
           }),

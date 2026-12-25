@@ -2,10 +2,24 @@
 <resources>
     <string name="widget_quote_desc">A daily dose of wisdom from the Bhagavad Gita.</string>
     <string name="widget_daily_audit_desc">Track your 24-hour time allocation.</string>
-    <string name="widget_streak_flame_desc">Consecutive days with both Peaks completed.</string>
+    <string name="widget_streak_flame_desc">Days in a row with your priorities done.</string>
     <string name="widget_energy_arc_desc">Monitor your daily energy levels.</string>
     <string name="widget_task_pulse_desc">Quick overview of your active tasks.</string>
     <string name="widget_money_label">Available</string>
     <string name="widget_money_add">Add transaction</string>
     <string name="widget_money_desc">Your balance, and a quick way to add a transaction.</string>
+    <string name="widget_streak_label">Streak</string>
+    <string name="widget_streak_none">No streak yet</string>
+    <string name="widget_streak_start">Finish today’s priorities to start one</string>
+    <string name="widget_streak_keep">Finish today’s priorities to keep it</string>
+    <string name="widget_streak_done">Today is done. Best: %1$d</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="widget_cooked_label">Cooked meter</string>
+    <string name="widget_cooked_open">Open K.A.I.R.O. to see this week</string>
+    <string name="widget_cooked_free">%1$s%% booked, %2$s (%3$s)</string>
+    <string name="widget_cooked_next">Next: %1$s</string>
+    <string name="widget_cooked_desc">How full the rest of your week is, and what’s next.</string>
 </resources>

@@ -3,7 +3,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import '../features/today/today_page.dart';
-import '../features/mirror/mirror_page.dart';
+import '../features/time/time_page.dart';
 import '../features/finance/finance_page.dart';
 import '../features/more/more_page.dart';
 import '../core/theme/kairo_design_system.dart';
@@ -29,7 +29,7 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   Widget get _page => switch (_currentIndex) {
         0 => const TodayPage(),
-        1 => const MirrorPage(),
+        1 => const TimePage(),
         _money => FinancePage(key: ValueKey(_adds), addNow: _adds > 0),
         _ => const MorePage(),
       };
@@ -48,12 +48,13 @@ class _MainScaffoldState extends State<MainScaffold> {
   }
 
   void _openFrom(Uri? link) {
-    if (!mounted || link?.scheme != 'kairo' || link?.host != 'money') return;
+    final page = {'today': 0, 'time': 1, 'money': _money}[link?.host];
+    if (!mounted || link?.scheme != 'kairo' || page == null) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
     setState(() {
-      if (_currentIndex != _money) _previousIndex = _currentIndex;
-      _currentIndex = _money;
-      if (link!.path == '/add') _adds++;
+      if (_currentIndex != page) _previousIndex = _currentIndex;
+      _currentIndex = page;
+      if (page == _money && link!.path == '/add') _adds++;
     });
   }
 

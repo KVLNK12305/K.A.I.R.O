@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'category_style.dart';
 import 'money_style.dart';
 
 /// Zero when the user has turned animations off.
@@ -21,7 +22,7 @@ class GlideSwitch<T> extends StatelessWidget {
     final last = options.length - 1;
     return Material(
       color: background ?? Money.card,
-      shape: const StadiumBorder(),
+      shape: StadiumBorder(side: background == null ? BorderSide(color: Money.hairline) : BorderSide.none),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         height: 48,
@@ -34,9 +35,9 @@ class GlideSwitch<T> extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: 1 / options.length,
                 heightFactor: 1,
-                child: const DecoratedBox(
-                  key: ValueKey('glide highlight'),
-                  decoration: ShapeDecoration(shape: StadiumBorder(), gradient: Money.purple),
+                child: DecoratedBox(
+                  key: const ValueKey('glide highlight'),
+                  decoration: ShapeDecoration(shape: const StadiumBorder(), color: Money.accent),
                 ),
               ),
             ),
@@ -60,7 +61,7 @@ class GlideSwitch<T> extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               child: AnimatedDefaultTextStyle(
                                 duration: motion(context, 240),
-                                style: Money.button.copyWith(fontSize: 14, color: value == selected ? Colors.white : Money.secondary),
+                                style: Money.button.copyWith(fontSize: 14, color: value == selected ? inkOn(Money.accent) : Money.secondary),
                                 child: Text(label),
                               ),
                             ),
@@ -203,8 +204,8 @@ class ProgressButton extends StatelessWidget {
                     child: Container(
                       height: 52,
                       padding: const EdgeInsets.all(14),
-                      decoration: const ShapeDecoration(shape: StadiumBorder(), gradient: Money.purple),
-                      child: const FittedBox(child: CircularProgressIndicator(color: Colors.white)),
+                      decoration: ShapeDecoration(shape: const StadiumBorder(), color: Money.main),
+                      child: FittedBox(child: CircularProgressIndicator(color: inkOn(Money.main))),
                     ),
                   )
                 // Full width from the start and revealed as it grows, so the label never wraps on the way.

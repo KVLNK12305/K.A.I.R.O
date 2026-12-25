@@ -10,6 +10,7 @@ import '../models/sleep_log.dart';
 import '../models/gita_shloka.dart';
 import 'finance/account_balance_service.dart';
 import 'finance/money_settings.dart';
+import 'ledger_service.dart';
 import 'streak_service.dart';
 import 'wellbeing_service.dart';
 import 'time_audit_service.dart';
@@ -17,7 +18,7 @@ import 'time_audit_service.dart';
 class HomeWidgetSyncService {
   static const String groupId = 'group.com.kairo.app';
 
-  /// Syncs data for all 5 native widgets with live Isar records and OS telemetry.
+  /// Syncs data for all native widgets with live Isar records and OS telemetry.
   static Future<void> syncAllWidgets() async {
     try {
       await syncTaskPulseData();
@@ -26,6 +27,7 @@ class HomeWidgetSyncService {
       await syncQuotePrismData();
       await syncDailyAuditData();
       await syncMoneyWidget();
+      await syncWeekData(await LedgerService(isar).calculateWeeklyBreakdown()); // Last: it may wait for Google
     } catch (e) {
       debugPrint('Error syncing home widgets: $e');
     }
@@ -318,16 +320,17 @@ class HomeWidgetSyncService {
     }
   }
 
-  /// 5. Streak Flame Widget: consecutive days with both Peaks completed
+  static final _day = DateFormat('yyyy-MM-dd');
+
+  /// 5. Streak widget. The dates let it notice by itself that a new day has begun.
   static Future<void> syncStreakData() async {
     try {
-      final service = StreakService();
-      final current = await service.getCurrentStreak();
-      final best = await service.getBestStreak();
-
-      await HomeWidget.saveWidgetData<int>('streak_current', current);
-      await HomeWidget.saveWidgetData<int>('streak_best', best);
-
+      final now = DateTime.now();
+      final streak = await StreakService().load(now);
+      final last = streak.isDone(now) ? now : DateTime(now.year, now.month, now.day - 1);
+      await HomeWidget.saveWidgetData<int>('streak_current', streak.current);
+      await HomeWidget.saveWidgetData<int>('streak_best', streak.best);
+      await HomeWidget.saveWidgetData<String>('streak_last_day', streak.current == 0 ? '' : _day.format(last));
       await HomeWidget.updateWidget(
         name: 'StreakFlameWidgetProvider',
         androidName: 'StreakFlameWidgetProvider',
@@ -336,5 +339,30 @@ class HomeWidgetSyncService {
     } catch (e) {
       debugPrint('Error syncing StreakFlame: $e');
     }
+  }
+
+  /// 6. Cooked meter: how full the rest of the week is, and what's next on the calendar.
+  static Future<void> syncWeekData(LedgerBreakdown week, {DateTime? at}) async {
+    final now = at ?? DateTime.now();
+    final left = week.leftFrom(now);
+    final next = week.events.where((e) => e.start.isAfter(now)).firstOrNull;
+    final minutes = (left.free * 60).round();
+    final values = {
+      'cooked_level': left.level.label,
+      'cooked_share': '${(left.share * 100).round()}',
+      'cooked_free': minutes < 60 ? '${minutes}m free' : '${minutes ~/ 60}h free',
+      'cooked_next': next == null ? '' : '${next.title}, ${DateFormat('EEE h:mm a').format(next.start)}',
+      'cooked_next_at': next == null ? '' : '${next.start.millisecondsSinceEpoch}',
+      'cooked_week': _day.format(DateTime(now.year, now.month, now.day + 1 - now.weekday)),
+      'cooked_as_of': DateFormat('EEE h:mm a').format(now),
+    };
+    for (final MapEntry(:key, :value) in values.entries) {
+      await HomeWidget.saveWidgetData<String>(key, value);
+    }
+    await HomeWidget.updateWidget(
+      name: 'CookedWidgetProvider',
+      androidName: 'CookedWidgetProvider',
+      qualifiedAndroidName: 'com.kairo.app.widgets.CookedWidgetProvider',
+    );
   }
 }

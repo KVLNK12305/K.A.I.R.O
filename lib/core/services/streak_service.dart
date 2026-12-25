@@ -2,7 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
 import '../../main.dart';
 import '../models/daily_plan.dart';
+import '../providers/current_day_provider.dart';
 import 'daily_plan_service.dart';
+
+/// The run so far, with every finished day.
+class StreakRecord {
+  final int current;
+  final int best;
+  final Set<DateTime> days;
+  const StreakRecord(this.current, this.best, this.days);
+
+  bool isDone(DateTime day) => days.contains(DateTime(day.year, day.month, day.day));
+
+  /// The next length worth reaching.
+  int get next => const [3, 7, 14, 21, 30, 50, 75].where((n) => n > current).firstOrNull ?? (current ~/ 100 + 1) * 100;
+}
 
 /// Streak: consecutive days on which everything planned got done. One priority is enough;
 /// a second one counts only if it was set.
@@ -26,6 +40,11 @@ class StreakService {
       for (final p in plans)
         if (isDayComplete(p)) DateTime(p.date.year, p.date.month, p.date.day),
     };
+  }
+
+  Future<StreakRecord> load(DateTime now) async {
+    final days = await _completedDays();
+    return StreakRecord(currentStreakFrom(days, now), bestStreakFrom(days), days);
   }
 
   /// Current run length. An unfinished today doesn't break a run that reached yesterday.
@@ -64,6 +83,12 @@ class StreakService {
     return best;
   }
 }
+
+final streakRecordProvider = FutureProvider<StreakRecord>((ref) {
+  ref.watch(currentDayProvider);
+  ref.watch(todayPlanProvider);
+  return StreakService().load(DateTime.now());
+});
 
 final currentStreakProvider = FutureProvider<int>((ref) async {
   ref.watch(todayPlanProvider);

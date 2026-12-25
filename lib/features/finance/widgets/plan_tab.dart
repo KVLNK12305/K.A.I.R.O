@@ -172,9 +172,9 @@ class _PlannedRowState extends ConsumerState<PlannedRow> {
                   children: [
                     if (match != null)
                       MoneyPill('Yes, that’s it', Icons.check_rounded,
-                          color: const Color(0xFF14CC9E), onTap: () => _do(() => service.settleWith(p, match))),
+                          color: Money.received, onTap: () => _do(() => service.settleWith(p, match))),
                     MoneyPill(incoming ? 'Got it' : 'Pay', incoming ? Icons.south_west_rounded : Icons.north_east_rounded,
-                        color: match == null ? const Color(0xFF14CC9E) : null, onTap: () => _do(() => service.pay(p))),
+                        color: match == null ? Money.received : null, onTap: () => _do(() => service.pay(p))),
                     MoneyPill('Skip', Icons.skip_next_rounded, onTap: () => _do(() => service.skip(p))),
                   ],
                 ),
@@ -233,7 +233,7 @@ class _LoanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final lent = status.loan.lent;
     return MoneyRow(
-      leading: RoundIcon(lent ? Icons.call_made_rounded : Icons.call_received_rounded, lent ? const Color(0xFF14CC9E) : const Color(0xFFF29F30)),
+      leading: RoundIcon(lent ? Icons.call_made_rounded : Icons.call_received_rounded, lent ? Money.received : Money.spent),
       title: status.loan.person,
       subtitle: status.settled ? 'Settled' : (lent ? 'Owes you' : 'You owe'),
       trailing: Text(Money.rupees(status.settled ? status.loan.amount : status.left),

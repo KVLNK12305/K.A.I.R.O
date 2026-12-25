@@ -484,8 +484,7 @@ class MonthBars extends StatelessWidget {
                           height: p.hasData ? math.max(2, p.outflow / highest * 120) : 1,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
-                            gradient: p.month == selected ? Money.orange : null,
-                            color: p.month == selected ? null : Money.raised,
+                            color: p.month == selected ? Money.spent : Money.hairline,
                             borderRadius: BorderRadius.circular(p.hasData ? 8 : 0),
                           ),
                         ),

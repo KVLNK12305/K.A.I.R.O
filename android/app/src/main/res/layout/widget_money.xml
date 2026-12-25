@@ -3,7 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg"
+    android:background="@drawable/widget_black_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="@dimen/widget_padding">
@@ -18,7 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_money_label"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="#CFC5B6"
             android:textSize="12sp" />
 
         <TextView
@@ -28,7 +28,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
-            android:textColor="@color/widget_text_primary"
+            android:textColor="#FBF7EE"
             android:textSize="22sp" />
     </LinearLayout>
 
@@ -41,6 +41,6 @@
         android:contentDescription="@string/widget_money_add"
         android:gravity="center"
         android:text="+"
-        android:textColor="#111114"
+        android:textColor="#1B120C"
         android:textSize="26sp" />
 </LinearLayout>

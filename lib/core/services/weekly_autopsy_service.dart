@@ -3,6 +3,7 @@ import 'package:isar_community/isar.dart';
 import 'finance/paise.dart';
 import '../models/financial_event.dart';
 import '../models/focus_session.dart';
+import '../models/report.dart';
 import '../models/weekly_autopsy.dart';
 import 'ai_service.dart';
 import 'daily_plan_service.dart';
@@ -33,6 +34,29 @@ class WeeklyAutopsyService {
     return await isar.weeklyAutopsys.where().sortByWeekStartDateDesc().findAll();
   }
 
+  /// Writes a review and keeps it with the past ones.
+  Future<(Report, String? aiError)> review({double calendarHours = 0, double screenTimeHours = 0}) async {
+    final result = await generateOrUpdateWeeklyAutopsy();
+    final week = result.autopsy;
+    final report = Report()
+      ..type = ReportType.weekly
+      ..periodStart = week.weekStartDate
+      ..periodEnd = week.weekEndDate
+      ..plannedPeaks = result.peaks.committed
+      ..completedPeaks = result.peaks.completed
+      ..observedFocusHours = result.focusHours
+      ..observedCalendarHours = calendarHours
+      ..observedScreenTimeHours = screenTimeHours
+      ..mirrorSummary = week.aiVerdict
+      ..rootCauseDiagnosis = week.aiRootCause
+      ..recommendedAction = week.aiRequiredPivot
+      ..generatedAt = DateTime.now();
+    await isar.writeTxn(() => isar.reports.put(report));
+    return (report, result.aiError);
+  }
+
+  Future<List<Report>> pastReviews() => isar.reports.filter().typeEqualTo(ReportType.weekly).sortByGeneratedAtDesc().findAll();
+
   /// Reviews the last 7 days, today included. Every figure is read from the database.
   Future<AutopsyResult> generateOrUpdateWeeklyAutopsy() async {
     final now = DateTime.now();
@@ -61,7 +85,7 @@ class WeeklyAutopsyService {
     final powerScore = ((peakRate * 0.6) + (planningRate * 0.4)) * 100;
     final streakDays = await StreakService().getCurrentStreak();
 
-    // 4. AI Synthesis Prompt
+    // 4. AI Synthesis Prompt. Money never goes in it: that stays on the phone.
     final prompt = '''
 You are the K.A.I.R.O. Weekly Review Engine. Review this user's quantitative performance over the past 7 days and give direct, honest, constructive feedback. Be specific and grounded in the numbers; do not shame or threaten.
 
@@ -71,7 +95,6 @@ You are the K.A.I.R.O. Weekly Review Engine. Review this user's quantitative per
 - Days with Peaks planned: $plannedDays of 7
 - Current Peak Streak: $streakDays days
 - Deep Work (Focus Engine sessions): ${focusHours.toStringAsFixed(1)} hours
-- Spend This Week: ₹${burnRate.toStringAsFixed(2)}
 =====================
 
 You MUST respond strictly in valid JSON format with exactly these three string keys:

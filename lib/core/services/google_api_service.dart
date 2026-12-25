@@ -30,15 +30,35 @@ class GoogleApiService {
   bool _connected = false;
   bool get isConnected => _connected;
 
+  /// Why the last [connect] failed, in words for the user.
+  String? problem;
+
+  static String problemFor(Object error) {
+    final text = '$error'.toUpperCase();
+    if (error is GoogleSignInException && error.code == GoogleSignInExceptionCode.canceled) {
+      return 'Google closed before giving access. If it showed an error, K.A.I.R.O. still needs setting up in Google Cloud.';
+    }
+    if (text.contains('NETWORK')) return 'Couldn’t reach Google. Check your internet and try again.';
+    if (text.contains('UNREGISTERED') || text.contains('DEVELOPER_ERROR') || text.contains('CONFIGURATION') || text.contains(' 10:')) {
+      return 'Google doesn’t know this copy of K.A.I.R.O. yet. It needs setting up in Google Cloud.';
+    }
+    return 'Google didn’t give access. Try again.';
+  }
+
+  /// The user connected before, even if Google can't be reached right now.
+  Future<bool> wasConnected() async => (await SharedPreferences.getInstance()).getBool(_connectedKey) ?? false;
+
   /// Asks for access, showing Google's consent screen if needed.
   Future<bool> connect() async {
     try {
       await _ensureInitialized();
       await GoogleSignIn.instance.authorizationClient.authorizeScopes(_scopes);
       _connected = true;
+      problem = null;
       await (await SharedPreferences.getInstance()).setBool(_connectedKey, true);
     } catch (e) {
       debugPrint("Google connection failed: $e");
+      problem = problemFor(e);
       _connected = false;
     }
     return _connected;
@@ -101,30 +121,33 @@ class GoogleApiService {
         .subtract(Duration(days: now.weekday - 1)); // Monday 00:00:00
   }
 
+  /// This week's events from the user's own calendars that are ticked in Google Calendar.
+  /// Throws when they can't be read, so a failure never looks like an empty week.
   Future<List<calendar.Event>> fetchWeeklyEvents() async {
-    if (!_connected) return [];
-    
     final authClient = await _client();
-    if (authClient == null) return [];
+    if (authClient == null) throw StateError('No access to Google Calendar');
+    final api = calendar.CalendarApi(authClient);
+    final start = getStartOfCurrentWeek();
+    final end = DateTime(start.year, start.month, start.day + 7);
 
-    final calendarApi = calendar.CalendarApi(authClient);
-    
-    final startOfWeek = getStartOfCurrentWeek();
-    final endOfWeek = startOfWeek.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
-
-    try {
-      final events = await calendarApi.events.list(
-        'primary',
-        timeMin: startOfWeek.toUtc(),
-        timeMax: endOfWeek.toUtc(),
-        orderBy: 'startTime',
-        singleEvents: true,
-      );
-      return events.items ?? [];
-    } catch (e) {
-      debugPrint("Error fetching weekly events: $e");
-      return [];
+    final calendars = (await api.calendarList.list(maxResults: 250)).items ?? [];
+    final own = [
+      for (final c in calendars)
+        if (c.id != null && (c.primary == true || (c.selected == true && c.accessRole == 'owner'))) c.id!,
+    ];
+    Future<List<calendar.Event>> read(String id) async {
+      final events = <calendar.Event>[];
+      String? page;
+      do {
+        final part = await api.events.list(id,
+            timeMin: start.toUtc(), timeMax: end.toUtc(), orderBy: 'startTime', singleEvents: true, pageToken: page);
+        events.addAll(part.items ?? []);
+        page = part.nextPageToken;
+      } while (page != null);
+      return events;
     }
+
+    return [for (final events in await Future.wait((own.isEmpty ? ['primary'] : own).map(read))) ...events];
   }
 
   Future<List<calendar.Event>> fetchTomorrowEvents() async {

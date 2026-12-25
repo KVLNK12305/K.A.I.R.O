@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'google_api_service.dart';
 import 'ledger_service.dart';
 import '../../main.dart';
 
+/// Time taken this week only.
 class UrgentOverride {
   final String title;
   final double hours;
@@ -16,6 +16,9 @@ class UrgentOverride {
     required this.hours,
     required this.date,
   });
+
+  /// The day it is on; entries without a readable one count until the week ends.
+  bool isBefore(DateTime day) => DateTime.tryParse(date)?.isBefore(day) ?? false;
 
   Map<String, dynamic> toJson() => {
         'title': title,
@@ -132,7 +135,7 @@ class TimeAuditService {
     }).toList();
   }
 
-  Future<void> addUrgentOverride(String title, double hours) async {
+  Future<void> addUrgentOverride(String title, double hours, {DateTime? day}) async {
     final prefs = await SharedPreferences.getInstance();
     await _autoResetIfNewWeek(prefs);
     final list = prefs.getStringList(_keyUrgentOverrides) ?? [];
@@ -140,11 +143,19 @@ class TimeAuditService {
     final override = UrgentOverride(
       title: title,
       hours: hours,
-      date: DateTime.now().toIso8601String().substring(0, 10),
+      date: (day ?? DateTime.now()).toIso8601String().substring(0, 10),
     );
     list.add(jsonEncode(override.toJson()));
     await prefs.setStringList(_keyUrgentOverrides, list);
-    debugPrint("Added urgent override: $title ($hours h)");
+  }
+
+  /// Removes one entry equal to [entry]. They have no id of their own.
+  Future<void> removeUrgentOverride(UrgentOverride entry) async {
+    final prefs = await SharedPreferences.getInstance();
+    await _autoResetIfNewWeek(prefs);
+    final list = [...?prefs.getStringList(_keyUrgentOverrides)];
+    list.remove(jsonEncode(entry.toJson()));
+    await prefs.setStringList(_keyUrgentOverrides, list);
   }
 
   Future<List<CustomRecurringBlock>> getCustomRecurringBlocks() async {
@@ -229,7 +240,3 @@ class TimeAuditService {
     );
   }
 }
-
-final recurringBlocksProvider = FutureProvider<List<CustomRecurringBlock>>((ref) {
-  return TimeAuditService().getCustomRecurringBlocks();
-});

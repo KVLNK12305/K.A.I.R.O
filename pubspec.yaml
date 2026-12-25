@@ -101,12 +101,9 @@ flutter:
   # list giving the asset and other descriptors for the font. For
   # example:
   fonts:
-    - family: Raleway
+    - family: Anek Latin
       fonts:
-        - asset: assets/fonts/Raleway.ttf
-    - family: Open Sans
-      fonts:
-        - asset: assets/fonts/OpenSans.ttf
+        - asset: assets/fonts/AnekLatin.ttf
   # fonts:
   #   - family: Schyler
   #     fonts:

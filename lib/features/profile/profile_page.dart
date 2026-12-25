@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'providers/auth_provider.dart';
 import 'providers/profile_provider.dart';
 import '../../core/theme/kairo_design_system.dart';
+import '../../core/services/google_api_service.dart';
 import '../../core/services/wellbeing_service.dart';
 import '../../core/services/backup_export_service.dart';
 import '../../core/services/time_audit_service.dart';
@@ -457,7 +458,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           if (googleConnected) {
                             await google.disconnect();
                           } else if (!await google.connect()) {
-                            _showMessage('Could not connect to Google Calendar.', isError: true);
+                            _showMessage(GoogleApiService().problem ?? 'Could not connect to Google Calendar.', isError: true);
                           }
                           if (!mounted) return;
                           ref.invalidate(weeklyLedgerProvider);

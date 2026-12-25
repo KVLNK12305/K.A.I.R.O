@@ -315,7 +315,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                 redraw(() {});
               })),
               const SizedBox(height: 24),
-              MoneyButton('Done', gradient: Money.green, onPressed: () => Navigator.pop(ctx)),
+              MoneyButton('Done', onPressed: () => Navigator.pop(ctx)),
             ],
           ),
         ),
@@ -406,7 +406,7 @@ class _AmountRangeState extends State<_AmountRange> {
           const SizedBox(height: 12),
           MoneyField(controller: _max, label: 'To', amount: true, error: _error),
           const SizedBox(height: 24),
-          MoneyButton('Done', gradient: Money.green, onPressed: _done),
+          MoneyButton('Done', onPressed: _done),
         ],
       );
 }
