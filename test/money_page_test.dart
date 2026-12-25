@@ -129,6 +129,117 @@ void main() {
             ..contactName = name,
       ]));
 
+  Future<void> tapOn(WidgetTester t, Finder f) async {
+    await t.ensureVisible(f);
+    await t.tap(f);
+    await settle(t);
+  }
+
+  Finder field(String label) =>
+      find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == label);
+
+  testWidgets('a payment can be corrected, then deleted', (t) async {
+    await open(t, const FinancePage(), size: const Size(412, 2600));
+    final total = await t.runAsync(() => app.isar.financialEvents.count());
+    await tapOn(t, find.descendant(of: find.byType(TransactionCard), matching: find.text('Swiggy')).first);
+    expect(find.text('Edit transaction'), findsOneWidget);
+    await tapOn(t, find.byKey(const ValueKey('key <')));
+    await t.enterText(field('Paid to'), 'Office lunch');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    final edited = (await t.runAsync(() => app.isar.financialEvents.filter().merchantOrEntityEqualTo('Office lunch').findFirst()))!;
+    expect((edited.amount, edited.payeeEdited), (34.0, true), reason: '340 with one digit removed');
+
+    await tapOn(t, find.text('Office lunch'));
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Delete'));
+    await tapOn(t, find.text('Keep it'));
+    expect(await t.runAsync(() => app.isar.financialEvents.count()), total);
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Delete'));
+    await tapOn(t, find.widgetWithText(TextButton, 'Delete'));
+    expect(await t.runAsync(() => app.isar.financialEvents.count()), total! - 1);
+    expect(find.text('Office lunch'), findsNothing);
+    await close(t);
+  });
+
+  testWidgets('an account can be edited, and bad entries are explained', (t) async {
+    await open(t, const FinancePage(), size: const Size(412, 1600));
+    await tapOn(t, find.text('HDFC Bank').first);
+    await t.enterText(field('Name'), '');
+    await t.enterText(field('Balance right now'), 'lots');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    expect(find.text('Enter a name'), findsOneWidget);
+    expect(find.text('Enter a number'), findsOneWidget);
+    await t.enterText(field('Name'), 'Main');
+    await t.enterText(field('Balance right now'), '1,00,000.50');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    final a = (await t.runAsync(() => app.isar.accounts.filter().accountLast4EqualTo('1234').findFirst()))!;
+    expect((a.name, a.currentBalance), ('Main', 100000.5));
+    await close(t);
+  });
+
+  testWidgets('counting cash records the difference', (t) async {
+    await open(t, const FinancePage(), size: const Size(412, 1600));
+    await tapOn(t, find.text('Cash').first);
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    expect(find.text('Enter the amount you have'), findsOneWidget);
+    await t.enterText(field('What you have now'), '1000');
+    await t.pump();
+    expect(find.text('Adds ₹350 as spent'), findsOneWidget);
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    final cash = (await t.runAsync(() => app.isar.accounts.filter().typeEqualTo(AccountType.cash).findFirst()))!;
+    expect(cash.currentBalance, 1000);
+    await close(t);
+  });
+
+  testWidgets('every filter opens, narrows the list and clears', (t) async {
+    await open(t, const TransactionsPage(TransactionFilter()), contacts: true, seed: payPeople, size: const Size(1400, 1200));
+    String count() => (t.widgetList<Text>(find.textContaining(RegExp(r'^\d+ transactions?$'))).single).data!;
+    Finder pill(String label) => find.widgetWithText(MoneyPill, label);
+    final all = count();
+    Future<void> clear() async {
+      await tapOn(t, pill('Clear'));
+      expect(count(), all);
+    }
+
+    await tapOn(t, pill('Amount'));
+    await t.enterText(field('From'), '500');
+    await t.enterText(field('To'), '100');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
+    expect(find.text('This is less than the lowest amount'), findsOneWidget);
+    await t.enterText(field('To'), '70000');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
+    expect(pill('₹500 – ₹70,000'), findsOneWidget);
+    expect(count(), isNot(all));
+    await clear();
+
+    await tapOn(t, pill('Contacts'));
+    await tapOn(t, pill('Not in contacts'));
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
+    expect(count(), '1 transaction');
+    await clear();
+
+    await tapOn(t, pill('Account'));
+    await tapOn(t, pill('ICICI card'));
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
+    expect(find.text('Nothing matches'), findsOneWidget);
+    await clear();
+
+    await tapOn(t, pill('Tag'));
+    await tapOn(t, pill('No tag').last);
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
+    expect(count(), '1 transaction');
+    expect(find.text('Ramesh K'), findsOneWidget);
+    await clear();
+
+    await tapOn(t, pill('All dates'));
+    await tapOn(t, find.text('This month'));
+    expect(count(), isNot(all));
+    await clear();
+
+    await tapOn(t, pill('Newest first'));
+    expect(t.widget<TransactionCard>(find.byType(TransactionCard).first).event.amount, 62000);
+    await close(t);
+  });
+
   testWidgets('says who is in contacts and who is not', (t) async {
     await open(t, const FinancePage(),
         sample: false, contacts: true, seed: payPeople, size: const Size(412, 1700), shot: 'contacts');

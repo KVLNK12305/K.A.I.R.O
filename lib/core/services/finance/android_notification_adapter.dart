@@ -345,6 +345,11 @@ class AndroidNotificationAdapter implements PaymentIngestionAdapter {
       );
     }
 
+    return record(rawList, suppressReviewNotifications: suppressReviewNotifications);
+  }
+
+  /// Reads and saves what Android handed over.
+  Future<IngestionResult> record(List<dynamic> rawList, {bool suppressReviewNotifications = false}) async {
     if (rawList.isEmpty) {
       return const IngestionResult(
         source: 'android_notification',

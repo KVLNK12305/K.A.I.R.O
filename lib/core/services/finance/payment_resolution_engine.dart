@@ -249,6 +249,15 @@ class PaymentResolutionEngine {
     return changed;
   }
 
+  /// The card's own "payment received, thank you": your money arriving, not income. Refunds to a card aren't this.
+  static bool isCardPaymentReceived(RawFinancialTransaction raw) {
+    final text = raw.rawBody.toLowerCase();
+    return raw.direction == 'CREDIT' &&
+        text.contains('credit card') &&
+        RegExp(r'\bpayment\b').hasMatch(text) &&
+        !RegExp(r'\b(?:refund(?:ed)?|revers(?:ed|al)|cashback)\b').hasMatch(text);
+  }
+
   /// Checks whether [raw] is a credit card bill repayment (`Bank -> CreditCard`) rather than consumption spend.
   static bool isCreditCardBillPayment(RawFinancialTransaction raw, List<Account> ownAccounts) {
     final text = '${raw.rawTitle} ${raw.rawBody} ${raw.rawMerchant} ${raw.vpa}'.toLowerCase();
@@ -257,6 +266,7 @@ class PaymentResolutionEngine {
         text.contains('card purchase') ||
         text.contains('atm wdl');
     if (isCardPurchase) return false;
+    if (isCardPaymentReceived(raw)) return true;
 
     final hasBillVerb = text.contains('payment') ||
         text.contains('paid') ||
@@ -268,6 +278,7 @@ class PaymentResolutionEngine {
         text.contains('sent');
 
     if (text.contains('cc payment') ||
+        RegExp(r'\bcredit\s*card\s+(?:no\.?\s*)?[x*]*\d{3,}\s+(?:bill|payment|dues?)\b|\btowards\s+(?:your\s+)?credit\s*card\b').hasMatch(text) ||
         text.contains('credit card bill') ||
         text.contains('credit card payment') ||
         text.contains('card bill payment') ||
@@ -567,6 +578,12 @@ class PaymentResolutionEngine {
       return ResolutionOutcome.duplicateSkipped;
     }
 
+    final billHalf = isCardRepay ? await _findBillHalf(candidate, accounts) : null;
+    if (billHalf != null) {
+      await _joinBill(billHalf, candidate, raw);
+      return ResolutionOutcome.duplicateSkipped;
+    }
+
     // 3. Persist new RawFinancialTransaction + FinancialEvent atomically
     await isar.writeTxn(() async {
       await isar.rawFinancialTransactions.put(raw);
@@ -610,6 +627,73 @@ class PaymentResolutionEngine {
       }
     }
     return null;
+  }
+
+  /// A card bill shows up twice: leaving the bank, then arriving at the card up to a few days apart,
+  /// usually under different references.
+  Future<FinancialEvent?> _findBillHalf(FinancialEvent e, List<Account> accounts) async {
+    const days = Duration(days: 4);
+    final near = await isar.financialEvents
+        .filter()
+        .timestampBetween(e.timestamp.subtract(days), e.timestamp.add(days))
+        .typeEqualTo(FinancialEventType.transfer)
+        .isSelfTransferEqualTo(true)
+        .sortByTimestamp()
+        .findAll();
+    final arrival = e.sourceAccountId == null;
+    for (final other in near) {
+      if ((other.amount - e.amount).abs() >= 0.005 || arrival == (other.sourceAccountId == null)) continue;
+      final bank = arrival ? other : e, card = arrival ? e : other;
+      if (card.destinationAccountId == null) continue;
+      if (bank.destinationAccountId != card.destinationAccountId && _namesItsCard(bank, accounts)) continue;
+      if (arrival) {
+        // Already matched to an earlier confirmation, so this one is for another payment.
+        final confirmed = await isar.rawFinancialTransactions
+            .filter()
+            .resolvedFinancialEventIdEqualTo(other.id)
+            .directionEqualTo('CREDIT')
+            .findFirst();
+        if (confirmed != null) continue;
+        if (other.merchantOrEntity != 'Credit Card Bill Payment') continue;
+      }
+      return other;
+    }
+    return null;
+  }
+
+  /// Whether the bank's message says which card it paid, or we only guessed.
+  static bool _namesItsCard(FinancialEvent bank, List<Account> accounts) {
+    final card = accounts.where((a) => a.id == bank.destinationAccountId).firstOrNull;
+    final digits = card?.accountLast4 ?? '';
+    return digits.isNotEmpty && bank.notes.contains(digits);
+  }
+
+  Future<void> _joinBill(FinancialEvent kept, FinancialEvent incoming, RawFinancialTransaction raw) async {
+    final arrival = incoming.sourceAccountId == null;
+    final from = arrival ? kept.sourceAccountId : incoming.sourceAccountId;
+    final to = arrival ? incoming.destinationAccountId : kept.destinationAccountId;
+    await isar.writeTxn(() async {
+      Future<void> move(int? id, double amount) async {
+        final account = id == null ? null : await isar.accounts.get(id);
+        if (account != null) await isar.accounts.put(account..currentBalance += amount);
+      }
+
+      if (kept.sourceAccountId == null) await move(from, -kept.amount);
+      if (kept.destinationAccountId != to) {
+        await move(kept.destinationAccountId, -kept.amount);
+        await move(to, kept.amount);
+      }
+      await isar.financialEvents.put(kept
+        ..sourceAccountId = from
+        ..destinationAccountId = to
+        ..timestamp = arrival ? kept.timestamp : incoming.timestamp);
+      raw
+        ..isResolved = true
+        ..resolvedFinancialEventId = kept.id;
+      await isar.rawFinancialTransactions.put(raw);
+      if (raw.statedBalance != null && !arrival) await _applyStatedBalance(from!, raw);
+      await AccountBalanceService.refresh(isar);
+    });
   }
 
   Future<void> _joinHalves(FinancialEvent kept, FinancialEvent incoming, RawFinancialTransaction raw) async {

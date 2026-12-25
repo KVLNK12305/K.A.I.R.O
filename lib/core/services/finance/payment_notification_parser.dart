@@ -161,6 +161,26 @@ class PaymentNotificationParser {
     dotAll: true,
   );
 
+  // "Avl Lmt Rs 50,000": what a card can still spend, never what was spent.
+  static final RegExp _limitRegex = RegExp(
+    r'\b(?:lmt|limit)\b\.?(?:(?!\b(?:debited|credited|paid|sent|spent|received)\b)[^\d]){0,30}?(?:(?:\bRs\.?|\bINR|₹)\s*[:.]?\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:INR|Rs|₹))',
+    caseSensitive: false,
+  );
+
+  static final RegExp _foreignRegex = RegExp(
+    r'(?:\b(?:USD|EUR|GBP|AED|SGD|AUD|CAD|JPY|CHF|THB|MYR|HKD|SAR|QAR|NZD)|[$€£¥])\s*\d|\d\s*(?:USD|EUR|GBP|AED|SGD|AUD|CAD|JPY|CHF|THB|MYR|HKD|SAR|QAR|NZD)\b',
+    caseSensitive: false,
+  );
+
+  /// Paid in another currency, with no rupee amount given.
+  static bool isForeign(String text) => _foreignRegex.hasMatch(text) && !_amountRegex.hasMatch(_withoutBalances(text));
+
+  static String _withoutBalances(String text) {
+    final rest = text.replaceAll(_limitRegex, ' ');
+    final balance = _findBalance(rest);
+    return balance == null ? rest : rest.replaceRange(balance.start, balance.end, ' ');
+  }
+
   // Balances that aren't what the account holds.
   static final RegExp _otherBalancePrefix = RegExp(
     r'\b(?:min|minimum|outstanding|due|reward|points?|average|avg|monthly|insufficient|low|lite|wallet|loan)\W*(?:\w+\W+)?$',
@@ -289,10 +309,10 @@ class PaymentNotificationParser {
 
     // Take the balance out first so it can't be mistaken for the payment amount.
     final balanceMatch = _findBalance(combined);
-    final withoutBalance =
-        balanceMatch == null ? combined : combined.replaceRange(balanceMatch.start, balanceMatch.end, ' ');
-    // Credit cards quote what you owe or can still spend, not money you have.
-    final statedBalance = balanceMatch == null || combined.toLowerCase().contains('credit card')
+    // Credit cards quote what you owe or can still spend, not money you have. A bank account paying a card bill is fine.
+    final own = ownAccount(combined);
+    final aboutCreditCard = combined.toLowerCase().contains('credit card') && (own == null || own.isCard);
+    final statedBalance = balanceMatch == null || aboutCreditCard
         ? null
         : double.tryParse((balanceMatch.group(1) ?? balanceMatch.group(2) ?? balanceMatch.group(3))!.replaceAll(',', ''));
 
@@ -307,7 +327,7 @@ class PaymentNotificationParser {
 
     // 1. Check payment status
     final status = _detectStatus(combined);
-    final amount = _extractAmount(withoutBalance);
+    final amount = _extractAmount(_withoutBalances(combined));
     if ((amount == null || amount <= 0) && statedBalance != null && status == ParsedPaymentStatus.success) {
       final digits = ownAccount(combined)?.digits;
       if (digits == null) return null;
@@ -453,8 +473,11 @@ class PaymentNotificationParser {
     final text = '$title $body';
     if (shouldIgnoreMessage(text) || _notExecutedRegex.hasMatch(text)) return false;
     if (_failedRegex.hasMatch(text) && !_moneyCameBack(text)) return false;
-    final aboutAccount = _accountHintRegex.hasMatch(text) || _utr12Regex.hasMatch(text);
-    return aboutAccount && (_amountRegex.hasMatch(text) || _findBalance(text) != null);
+    // A masked number such as XX1234 names an account in any language.
+    final aboutAccount = _accountHintRegex.hasMatch(text) ||
+        _utr12Regex.hasMatch(text) ||
+        RegExp(r'(?:[xX]{2,}|\*{2,})\d{3,}').hasMatch(text);
+    return aboutAccount && !isForeign(text) && (_amountRegex.hasMatch(text) || _findBalance(text) != null);
   }
 
   /// First guesses at the parts of [body], for the user to confirm.
@@ -600,7 +623,11 @@ class PaymentNotificationParser {
         .trim();
     if (rawStr == null) return null;
 
-    return double.tryParse(rawStr);
+    final number = double.tryParse(rawStr);
+    final unit = RegExp(r'^(?:\s*(lakh|lac|crore)s?|(k))\b', caseSensitive: false).firstMatch(text.substring(match.end));
+    if (number == null || unit == null) return number;
+    final times = unit.group(2) != null ? 1000 : (unit.group(1)!.toLowerCase() == 'crore' ? 10000000 : 100000);
+    return (number * times * 100).round() / 100;
   }
 
   String _detectPaymentMethod(String packageName, String text) {

@@ -771,7 +771,7 @@ class FinancialLedgerService {
   }
 
   /// Raise when the reader improves, so messages it skipped before get another look.
-  static const _readerVersion = 3;
+  static const _readerVersion = 4;
   static const _readerVersionKey = 'kairo_sms_reader_version';
 
   /// Catches up on bank SMS since the last look: six months the first time, then only what's new.
@@ -802,6 +802,13 @@ class FinancialLedgerService {
       final event = raw.resolvedFinancialEventId == null ? null : await isar.financialEvents.get(raw.resolvedFinancialEventId!);
       if (event == null) continue;
       final parsed = AndroidNotificationAdapter.readMessage(parser, formats, raw.rawTitle, raw.rawBody, raw.timestamp).parsed;
+      if (parsed == null && PaymentNotificationParser.isForeign(raw.rawBody) && event.amount == raw.amount && event.rawHash == raw.rawHash) {
+        // An older reader took the card's limit for the amount.
+        await deleteTransaction(event.id);
+        await isar.writeTxn(() => isar.rawFinancialTransactions.delete(raw.id));
+        repaired++;
+        continue;
+      }
       if (parsed == null || parsed.status == ParsedPaymentStatus.failed || parsed.amount <= 0) continue;
       final fresh = AndroidNotificationAdapter.rawFrom(parsed, 'SMS', raw.rawTitle, raw.rawBody, raw.timestamp)
         ..rawPayload = raw.rawPayload;
@@ -817,7 +824,8 @@ class FinancialLedgerService {
       final wrongWay = fresh.direction != raw.direction &&
           (event.type == readAs || event.type == FinancialEventType.investment || event.type == FinancialEventType.transfer);
       final notATransfer = raw.direction == 'CREDIT' && event.isSelfTransfer && event.destinationAccountId == null;
-      if (wrongWay || notATransfer || (fresh.amount != raw.amount && event.amount == raw.amount)) {
+      final cardBill = event.type == FinancialEventType.inflow && PaymentResolutionEngine.isCardPaymentReceived(fresh);
+      if (wrongWay || notATransfer || cardBill || (fresh.amount != raw.amount && event.amount == raw.amount)) {
         await deleteTransaction(event.id);
         await isar.writeTxn(() => isar.rawFinancialTransactions.delete(raw.id));
         again.add(fresh);

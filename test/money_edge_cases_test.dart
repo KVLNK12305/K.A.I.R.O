@@ -10,6 +10,7 @@ import 'package:kairo/core/services/finance/android_notification_adapter.dart';
 import 'package:kairo/core/services/finance/auto_tagger_service.dart';
 import 'package:kairo/core/services/finance/category_service.dart';
 import 'package:kairo/core/services/finance/contact_service.dart';
+import 'package:kairo/core/services/finance/message_format_service.dart';
 import 'package:kairo/core/services/finance/payment_notification_parser.dart';
 import 'package:kairo/core/services/finance/payment_resolution_engine.dart';
 import 'package:kairo/core/services/financial_ledger_service.dart';
@@ -235,6 +236,152 @@ void main() {
     }
   });
 
+  const limits = {
+    'USD 20.00 spent on Card XX9012 at OPENAI. Avl Lmt Rs 50,000': null,
+    r'$ 20 spent on Credit Card XX9012 at OPENAI. Available limit: INR 50,000.00': null,
+    'Avl Lmt Rs 50,000 after Rs 900 spent on Credit Card XX9012 at AMAZON': 900.0,
+    'Rs 900 spent on Credit Card XX9012 at AMAZON. Total credit limit Rs 1,00,000. Avl limit Rs 50,000': 900.0,
+    'USD 20.00 (Rs 1,700.50) spent on Card XX9012 at OPENAI. Avl Lmt Rs 50,000': 1700.5,
+    'Rs 5 Lakh credited to A/c XX1234 by NEFT': 500000.0,
+    'Rs 1.25 lakhs credited to A/c XX1234 by NEFT': 125000.0,
+    'Rs 2 crore credited to A/c XX1234 by RTGS': 20000000.0,
+    'Rs 2.5k debited from A/c XX1234 to RAVI': 2500.0,
+    'Rs 500 K S TRADERS paid from A/c XX1234 via UPI': 500.0,
+    'Rs 500 Cr. to A/C XX1234 from ravi@ybl': 500.0,
+  };
+  test('a limit is never the amount, and lakhs count', () {
+    limits.forEach((body, amount) {
+      final r = AndroidNotificationAdapter.readMessage(parser, const [], from, body, at);
+      expect(r.parsed?.amount, amount, reason: body);
+      expect(r.askUser, isFalse, reason: body);
+    });
+  });
+
+  test('asks about messages in other languages, and learns only that message', () {
+    const hindi = 'आपके खाते XX1234 से ₹500 डेबिट हुए';
+    expect(AndroidNotificationAdapter.readMessage(parser, const [], from, hindi, at).askUser, isTrue);
+    final ignore = MessageFormatService.learn(from, hindi, const MessageLesson(ignore: true));
+    ({ParsedPaymentInfo? parsed, bool askUser}) again(String body) =>
+        AndroidNotificationAdapter.readMessage(parser, [ignore], from, body, at);
+    expect(again(hindi.replaceFirst('500', '75')).askUser, isFalse);
+    expect(again(hindi.replaceFirst('डेबिट', 'क्रेडिट')).askUser, isTrue);
+    expect(again('Rs 20 debited from A/c XX1234 to RAVI').parsed?.amount, 20, reason: 'the bank itself is not silenced');
+  });
+
+  group('a card bill is one transfer', () {
+    const bank = 'Rs 900 debited from A/c XX1234 towards Credit Card XX9012 bill payment. UPI Ref 612345678901. Avl Bal Rs 19,100';
+    const card = 'Payment of Rs 900 received towards your Credit Card XX9012. Thank you';
+    const spend = 'Rs 900 spent on Credit Card XX9012 at AMAZON. Avl Lmt Rs 50,000';
+
+    test('whichever message comes first, even a day apart', () async {
+      for (final order in [[bank, card], [card, bank]]) {
+        for (final gap in [1, 1500]) {
+          await db.writeTxn(() => db.clear());
+          await receive(spend, minute: -3000);
+          await receive(order.first);
+          await receive(order.last, minute: gap);
+          expect((await events()).map((e) => e.type), [out, FinancialEventType.transfer], reason: '$order $gap');
+          expect(await balances(), {'1234': 19100.0, '9012': 0.0}, reason: '$order $gap');
+          final month = await ledger.getMonthlySummary(2026, 12);
+          expect((month.totalInflow, month.totalOutflow), (0.0, 900.0));
+        }
+      }
+    });
+
+    test('two bills of the same size stay two', () async {
+      await receive(bank);
+      await receive(card, minute: 5);
+      await receive(bank.replaceFirst('678901', '678902').replaceFirst('19,100', '18,200'), minute: 60);
+      await receive('$card.', minute: 65);
+      expect((await events()).map((e) => e.type), [FinancialEventType.transfer, FinancialEventType.transfer]);
+      expect(await balances(), {'1234': 18200.0, '9012': 1800.0});
+    });
+
+    test('an app payment that does not name the card lands on the right one', () async {
+      await receive('Rs 50 spent on Credit Card XX3333 at SHOP', minute: -20);
+      await receive(spend, minute: -10);
+      await receive('Rs 900 debited from A/c XX1234 to cred@axisb via UPI. Avl Bal Rs 100');
+      await receive(card, minute: 30);
+      expect(await balances(), {'3333': -50.0, '9012': 0.0, '1234': 100.0});
+    });
+
+    test('a refund to a card is still a refund', () async {
+      await receive('Refund of Rs 300 credited to your Credit Card XX9012 for payment at AMAZON');
+      final e = (await events()).single;
+      expect((e.type, e.category), (into, 'Refunds'));
+    });
+  });
+
+  test('cash and UPI Lite follow withdrawals, top-ups, spends and counting', () async {
+    await ledger.getAccounts();
+    Future<double> held(AccountType t) async => (await db.accounts.filter().typeEqualTo(t).findFirst())!.currentBalance;
+    await receive('Rs 100 debited from A/c XX1234 via UPI to RAVI. Avl Bal Rs 20,000');
+    await receive('Rs 2000 withdrawn from A/c XX1234 at ATM. Avl Bal Rs 18,000', minute: 10);
+    expect(await held(AccountType.cash), 2000);
+    expect((await ledger.reconcileCashBalance(actualBalance: 1500))!.type, out);
+    expect(await ledger.reconcileCashBalance(actualBalance: 1500), isNull, reason: 'nothing to adjust');
+    expect(await held(AccountType.cash), 1500);
+
+    await receive('Rs 500 transferred from A/c XX1234 to UPI Lite wallet', minute: 30);
+    await receive('Rs 40 paid to CHAI via UPI Lite', minute: 40);
+    expect((await held(AccountType.upiLite), (await balances())['1234']), (460.0, 17500.0));
+    expect((await ledger.reconcileUpiLiteBalance(actualBalance: 500))!.type, into);
+    expect(await held(AccountType.upiLite), 500);
+    final spent = (await events()).where((e) => e.type == out).map((e) => e.amount);
+    expect(spent, unorderedEquals([100.0, 40.0, 500.0]), reason: 'missing cash was spent; moved money was not');
+  });
+
+  test('takes whatever Android hands over', () async {
+    final adapter = AndroidNotificationAdapter(resolutionEngine: ledger.resolutionEngine);
+    Map<String, Object?> item(String source, String app, String title, String body, [Object? when]) => {
+          'source': source, 'packageName': app, 'title': title, 'body': body, 'postTime': when ?? at.millisecondsSinceEpoch};
+    final list = [
+      item('SMS', 'sms:$from', from, 'Rs 20 debited from A/c XX1234 to chai@ybl. Avl Bal Rs 80'),
+      item('SMS', 'sms:$from', from, 'Rs 20 debited from A/c XX1234 to chai@ybl. Avl Bal Rs 80'),
+      item('SMS', 'sms:$from', from, 'Mandate of Rs 499 executed on A/c XX1234'),
+      item('SMS', 'sms:+919876543210', '+919876543210', 'Rs 500 debited from A/c XX1234 to me'),
+      item('NOTIFICATION', 'com.whatsapp', 'Ravi', 'Rs 700 debited from A/c XX1234'),
+      item('NOTIFICATION', 'com.phonepe.app', 'PhonePe', 'Paid Rs 60 to Auto via UPI', at.add(const Duration(hours: 1)).millisecondsSinceEpoch),
+      'junk', null, 7, <String, Object?>{}, {'source': 'SMS'}, {'title': null, 'body': null, 'postTime': 'soon'},
+    ];
+    await adapter.record(list, suppressReviewNotifications: true);
+    expect((await events()).map((e) => e.amount), [20.0, 60.0]);
+    expect((await MessageFormatService(db).unread()).map((m) => m.body), ['Mandate of Rs 499 executed on A/c XX1234']);
+    expect((await balances())['1234'], 80);
+    await adapter.record(list, suppressReviewNotifications: true);
+    expect(await events(), hasLength(2), reason: 'the same hand-over twice adds nothing');
+  });
+
+  // The phone filters first, in Kotlin. Anything it drops never reaches the reader, so run its rules here too.
+  test('the Android filter lets through every message the reader wants', () {
+    final kotlin = File('android/app/src/main/kotlin/com/kairo/app/KairoFinanceInbox.kt').readAsStringSync();
+    final rules = {
+      for (final m in RegExp(r'private val (\w+Regex)\s*=\s*Regex\(\s*"""(.*?)"""(.*?)\n\n', dotAll: true).allMatches(kotlin))
+        m[1]!: RegExp(m[2]!, caseSensitive: false, dotAll: m[3]!.contains('DOT_MATCHES_ALL')),
+    };
+    bool has(String rule, String text) => rules[rule]!.hasMatch(text);
+    bool dropped(String text) =>
+        has('otpRegex', text) ||
+        (has('otpWarningRegex', text) && !has('movedRegex', text)) ||
+        (has('failedRegex', text.replaceAll(rules['ifFailedRegex']!, ' ')) && !has('returnedRegex', text)) ||
+        (has('promoOrReminderRegex', text) && !has('txnVerbRegex', text));
+
+    final messages = <String>{};
+    for (final file in ['money_edge_cases', 'bank_sms', 'finance_ingestion', 'message_teaching']) {
+      final source = File('test/${file}_test.dart').readAsStringSync();
+      messages.addAll(RegExp(r"'((?:[^'\\\n]|\\.){20,})'").allMatches(source).map((m) => m[1]!.replaceAll(r'\n', '\n')));
+    }
+    var wanted = 0;
+    for (final body in messages) {
+      final r = AndroidNotificationAdapter.readMessage(parser, const [], from, body, at);
+      if (!r.askUser && (r.parsed == null || r.parsed!.status == ParsedPaymentStatus.failed)) continue;
+      wanted++;
+      expect(dropped('$from $body'), isFalse, reason: body);
+      expect(body.contains('₹') || has('moneyRegex', body) || has('txnVerbRegex', body), isTrue, reason: body);
+    }
+    expect(wanted, greaterThan(100));
+  });
+
   test('nonsense never crashes the reader or stalls it', () {
     final random = Random(3);
     const pieces = ['Rs', '.', ',', '₹', ' ', 'A/c', 'XX', '1234', '@', 'ybl', 'debited', 'credited', 'to', 'from', 'Bal', ':', '-',
@@ -292,6 +439,15 @@ void main() {
 
       expect(await ledger.rereadSaved(), 0, reason: 'a second look changes nothing');
       expect(await events(), hasLength(4));
+    });
+
+    test('lose card limits and card bills counted as income', () async {
+      await old('USD 20.00 spent on Card XX9012 at OPENAI. Avl Lmt Rs 50,000', direction: 'DEBIT', type: out, name: 'Openai', amount: 50000);
+      final fixed = await old('USD 9.00 spent on Card XX9012 at OPENAI. Avl Lmt Rs 49,000', direction: 'DEBIT', type: out, name: 'Openai', amount: 49000, minute: 5);
+      await ledger.updateTransaction(eventId: fixed.id, amount: 790);
+      await old('Payment of Rs 900 received towards your Credit Card XX9012. Thank you', direction: 'CREDIT', type: into, name: 'Income', tag: 'Income', amount: 900, minute: 9);
+      await ledger.rereadSaved();
+      expect((await events()).map((e) => (e.amount, e.type)), [(790.0, out), (900.0, FinancialEventType.transfer)]);
     });
 
     test('keep what the user changed or deleted', () async {

@@ -60,7 +60,7 @@ class MessageFormatService {
   static List<String> fixedWords(String body, {Span? payee}) {
     final text = payee == null ? body : body.replaceRange(payee.start, payee.end, ' ');
     final words = <String>{};
-    for (final m in RegExp(r'[A-Za-z0-9._-]+@[A-Za-z0-9]+|[A-Za-z0-9]+').allMatches(text)) {
+    for (final m in RegExp(r'[A-Za-z0-9._-]+@[A-Za-z0-9]+|[\p{L}\p{M}\p{N}]+', unicode: true).allMatches(text)) {
       final w = m.group(0)!.toLowerCase();
       if (w.contains('@') || w.contains(RegExp(r'\d')) || _calendar.contains(w)) continue;
       words.add(w);
