@@ -38,7 +38,11 @@ class CookedWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.tv_cooked_next,
-                    if (current && nextAt > System.currentTimeMillis()) context.getString(R.string.widget_cooked_next, text("cooked_next")) else ""
+                    when {
+                        current && text("cooked_calendar") == "failed" -> context.getString(R.string.widget_cooked_no_calendar)
+                        current && nextAt > System.currentTimeMillis() -> context.getString(R.string.widget_cooked_next, text("cooked_next"))
+                        else -> ""
+                    }
                 )
                 views.setOnClickPendingIntent(
                     R.id.widget_root,

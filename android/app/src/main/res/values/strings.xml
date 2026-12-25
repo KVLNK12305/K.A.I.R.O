@@ -21,5 +21,6 @@
     <string name="widget_cooked_open">Open K.A.I.R.O. to see this week</string>
     <string name="widget_cooked_free">%1$s%% booked, %2$s (%3$s)</string>
     <string name="widget_cooked_next">Next: %1$s</string>
+    <string name="widget_cooked_no_calendar">Calendar not counted</string>
     <string name="widget_cooked_desc">How full the rest of your week is, and what’s next.</string>
 </resources>

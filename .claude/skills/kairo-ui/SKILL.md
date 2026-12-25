@@ -6,8 +6,8 @@ description: Design and build K.A.I.R.O. screens, components and motion. Use whe
 # Screens and motion
 
 ## Two looks, on purpose
-- **Money and Time** (`features/finance`, `features/time`): tokens in `finance/widgets/money_style.dart`. Pure black, solid colour blocks, pills, Raleway
-  headings, Open Sans figures. Amounts use `Money.rupees` or `BigAmount`.
+- **Money and Time** (`features/finance`, `features/time`): tokens in `finance/widgets/money_style.dart`. Pure black, solid colour blocks, pills, Anek Latin
+  throughout. Amounts use `Money.rupees` or `BigAmount`.
 - **Everywhere else:** `core/theme/kairo_design_system.dart`: `KairoTheme`, `KairoCard`, `KairoButton`, `KairoEmptyState`.
 
 `app_theme.dart` is older; don't add to it. Use tokens instead of one-off colours and sizes. Look for an existing component first.

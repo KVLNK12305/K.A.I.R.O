@@ -353,6 +353,7 @@ class HomeWidgetSyncService {
       'cooked_free': minutes < 60 ? '${minutes}m free' : '${minutes ~/ 60}h free',
       'cooked_next': next == null ? '' : '${next.title}, ${DateFormat('EEE h:mm a').format(next.start)}',
       'cooked_next_at': next == null ? '' : '${next.start.millisecondsSinceEpoch}',
+      'cooked_calendar': week.calendarFailed ? 'failed' : '', // The widget says the numbers leave it out
       'cooked_week': _day.format(DateTime(now.year, now.month, now.day + 1 - now.weekday)),
       'cooked_as_of': DateFormat('EEE h:mm a').format(now),
     };

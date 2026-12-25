@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/calendar/v3.dart' as calendar;
@@ -8,6 +9,7 @@ import 'package:kairo/core/models/focus_session.dart';
 import 'package:kairo/core/models/sleep_log.dart';
 import 'package:kairo/core/services/ai_service.dart';
 import 'package:kairo/core/services/google_api_service.dart';
+import 'package:kairo/core/services/home_widget_sync_service.dart';
 import 'package:kairo/core/services/kairo_isar.dart';
 import 'package:kairo/core/services/ledger_service.dart';
 import 'package:kairo/core/services/time_audit_service.dart';
@@ -30,6 +32,7 @@ LedgerBreakdown week({
   double recurring = 0,
   double calendar = 0,
   bool sleptToday = true,
+  bool calendarFailed = false,
   List<BusyTime> events = const [],
   List<UrgentOverride> oneOff = const [],
 }) =>
@@ -42,6 +45,7 @@ LedgerBreakdown week({
       screenTimeHours: 0,
       unobservedHours: 0,
       sleptToday: sleptToday,
+      calendarFailed: calendarFailed,
       events: events,
       oneOff: oneOff,
     );
@@ -106,6 +110,23 @@ void main() {
       expect(week().leftFrom(late).level, CookedLevel.raw);
       expect(week(oneOff: [UrgentOverride(title: 'Essay', hours: 2, date: '2026-12-27')]).leftFrom(late).level, CookedLevel.burnt);
     });
+  });
+
+  test('the widget is told when the calendar could not be read', () async {
+    const channel = MethodChannel('home_widget');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final saved = <String, Object?>{};
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'saveWidgetData') saved[call.arguments['id'] as String] = call.arguments['data'];
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final friday = DateTime(2026, 12, 25, 12);
+
+    await HomeWidgetSyncService.syncWeekData(week(calendarFailed: true), at: friday);
+    expect(saved['cooked_calendar'], 'failed');
+    await HomeWidgetSyncService.syncWeekData(week(), at: friday);
+    expect(saved['cooked_calendar'], '', reason: 'the warning goes once it can be read again');
   });
 
   test('only calendar time that is really taken is counted', () {
