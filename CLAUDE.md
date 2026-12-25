@@ -19,7 +19,7 @@ One user, real data on their phone, public GitHub repo.
 ## Commands
 ```bash
 flutter analyze
-flutter test                     # Run once for the whole suite; it already runs files in parallel
+flutter test -j 4                # Run once for the whole suite; it already runs files in parallel
 flutter test test/some_test.dart
 dart run build_runner build --delete-conflicting-outputs   # After changing a model
 flutter build apk --debug --target-platform android-arm64
@@ -27,6 +27,7 @@ flutter build apk --debug --target-platform android-arm64
 The user runs the app on their phone with `flutter run`. Ask before installing or clearing anything there.
 
 ## Rules
+- Never run more than one `flutter test` process at a time: no background shards or `&` loops. Use a single `flutter test -j 4`. Parallel runs exhaust RAM and crash the desktop.
 - Don't run `dart format` on existing files: the code isn't formatted that way, so it buries the real change.
 - Existing data must survive every change. A new Isar collection goes in `kairoIsarSchemas` and, if it holds user
   data, in `backup_export_service.dart`, with a backup test.
