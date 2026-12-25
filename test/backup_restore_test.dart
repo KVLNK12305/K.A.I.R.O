@@ -4,6 +4,7 @@ import 'package:isar_community/isar.dart';
 import 'package:kairo/core/models/daily_plan.dart';
 import 'package:kairo/core/models/financial_event.dart';
 import 'package:kairo/core/services/backup_export_service.dart';
+import 'package:kairo/core/services/finance/money_settings.dart';
 import 'package:kairo/core/services/kairo_isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'support/test_isar.dart';
@@ -63,6 +64,15 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('kairo_sleep_hours_per_night'), 7.5);
     expect(prefs.getStringList('kairo_custom_recurring_blocks'), hasLength(1));
+  });
+
+  test('a restore cannot switch off this phone’s Money lock', () async {
+    await const MoneySettings().save();
+    final backup = await service.buildBackupJson();
+    await const MoneySettings(locked: true).save();
+    await service.restore(service.parse(backup));
+    expect((await MoneySettings.load()).locked, isTrue);
+    MoneySettings.current = const MoneySettings();
   });
 
   test('replaces current records instead of merging', () async {

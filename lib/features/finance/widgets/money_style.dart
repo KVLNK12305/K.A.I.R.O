@@ -286,6 +286,9 @@ class MoneyField extends StatelessWidget {
   final String? hint;
   final String? error;
   final bool amount;
+
+  /// For keys and tokens: shown as dots, and kept out of the keyboard's suggestions.
+  final bool secret;
   final bool autofocus;
   final int maxLines;
   final TextInputType? keyboard;
@@ -297,6 +300,7 @@ class MoneyField extends StatelessWidget {
     this.hint,
     this.error,
     this.amount = false,
+    this.secret = false,
     this.autofocus = false,
     this.maxLines = 1,
     this.keyboard,
@@ -310,6 +314,9 @@ class MoneyField extends StatelessWidget {
     return TextField(
       controller: controller,
       autofocus: autofocus,
+      obscureText: secret,
+      enableSuggestions: !secret,
+      autocorrect: !secret,
       maxLines: maxLines,
       minLines: 1,
       onChanged: onChanged,

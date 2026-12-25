@@ -124,7 +124,7 @@ class _KeyPageState extends ConsumerState<KeyPage> {
             controller: _key,
             label: saved ? 'New key' : _info.label,
             error: _error,
-            keyboard: TextInputType.visiblePassword, // Keeps the keyboard from learning it
+            secret: true,
             onChanged: (_) => setState(() => _error = null),
           ),
           if (_result case (final ok, final text)?) ...[

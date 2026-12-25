@@ -185,6 +185,8 @@ class BackupExportService {
       }
     });
 
+    // A lock belongs to a phone, not to a backup, so this phone's stays as it is
+    final locked = (await MoneySettings.load()).locked;
     final prefs = await SharedPreferences.getInstance();
     for (final key in _settingKeys) {
       final value = backup.settings[key];
@@ -193,8 +195,7 @@ class BackupExportService {
       if (value is String) await prefs.setString(key, value);
       if (value is List) await prefs.setStringList(key, value.map((v) => v.toString()).toList());
     }
-    // A lock belongs to a phone, not to a backup.
-    await (await MoneySettings.load()).copyWith(locked: false).save();
+    await (await MoneySettings.load()).copyWith(locked: locked).save();
   }
 
   Future<String> buildDossierMarkdown() async {

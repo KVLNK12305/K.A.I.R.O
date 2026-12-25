@@ -16,6 +16,7 @@ import '../../core/services/wellbeing_service.dart';
 import '../../core/services/workout_service.dart' show plainNumber;
 import '../../main.dart';
 import '../assistant/knowledge_page.dart';
+import '../finance/widgets/money_lock.dart';
 import '../finance/widgets/money_state.dart';
 import '../finance/widgets/money_style.dart';
 import '../workout/widgets/stepper_field.dart';
@@ -27,7 +28,9 @@ final _sleepBaselineProvider = FutureProvider<double>((_) => TimeAuditService().
 
 /// Settings: you, the assistant, connections, permissions and backup.
 class ProfilePage extends ConsumerStatefulWidget {
-  const ProfilePage({super.key});
+  /// Confirms who is asking before a backup, when Money is locked.
+  final Future<UnlockResult> Function() ask;
+  const ProfilePage({super.key, this.ask = askPhoneLock});
 
   @override
   ConsumerState<ProfilePage> createState() => _ProfilePageState();
@@ -88,7 +91,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     ref.invalidate(weeklyLedgerProvider);
   }
 
+  /// A backup holds every payment, so it is behind the same lock as Money.
+  Future<bool> _allowedByLock() async {
+    if (await confirmMoneyAccess(widget.ask)) return mounted;
+    _say('Money is locked, so unlock with your phone’s PIN or fingerprint first');
+    return false;
+  }
+
   Future<void> _exportBackup(bool isMarkdown) async {
+    if (!isMarkdown && !await _allowedByLock()) return;
     setState(() => _busy = true);
     try {
       final service = BackupExportService(isar);
@@ -108,6 +119,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _restoreBackup() async {
+    if (!await _allowedByLock()) return;
     try {
       final picked = await FilePicker.pickFile();
       if (picked == null) return;

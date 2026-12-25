@@ -19,6 +19,24 @@ Future<UnlockResult> askPhoneLock() async {
   }
 }
 
+/// True when Money may be shown or exported: it isn't locked, it's open already, or the phone confirms.
+Future<bool> confirmMoneyAccess(Future<UnlockResult> Function() ask) async =>
+    !MoneySettings.current.locked || MoneyLock.isOpen || await ask() != UnlockResult.cancelled;
+
+/// Locks Money after a minute away, whichever page is showing. Lives as long as the app.
+class _LockTimer with WidgetsBindingObserver {
+  DateTime? _left;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _left = MoneyLock.now();
+    if (state == AppLifecycleState.resumed && _left != null) {
+      if (MoneyLock.now().difference(_left!) >= MoneyLock.grace) MoneyLock.isOpen = false;
+      _left = null;
+    }
+  }
+}
+
 /// Covers Money until the phone's lock is confirmed. Locks again after a minute away.
 class MoneyLock extends ConsumerStatefulWidget {
   final Widget child;
@@ -27,13 +45,17 @@ class MoneyLock extends ConsumerStatefulWidget {
 
   /// Stays open while the app runs, so switching tabs doesn't ask again.
   static bool isOpen = false;
+  static const grace = Duration(minutes: 1);
+  static _LockTimer? _timer;
+
+  @visibleForTesting
+  static DateTime Function() now = DateTime.now;
 
   @override
   ConsumerState<MoneyLock> createState() => _MoneyLockState();
 }
 
 class _MoneyLockState extends ConsumerState<MoneyLock> with WidgetsBindingObserver {
-  static const _grace = Duration(minutes: 1);
   DateTime? _left;
   bool _asking = false;
 
@@ -42,6 +64,7 @@ class _MoneyLockState extends ConsumerState<MoneyLock> with WidgetsBindingObserv
   @override
   void initState() {
     super.initState();
+    if (MoneyLock._timer == null) WidgetsBinding.instance.addObserver(MoneyLock._timer = _LockTimer());
     WidgetsBinding.instance.addObserver(this);
     if (_locked) WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
   }
@@ -55,11 +78,11 @@ class _MoneyLockState extends ConsumerState<MoneyLock> with WidgetsBindingObserv
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_asking || !MoneySettings.current.locked) return;
-    if (state == AppLifecycleState.paused) _left = DateTime.now();
+    if (state == AppLifecycleState.paused) _left = MoneyLock.now();
     if (state == AppLifecycleState.resumed && _left != null) {
-      final away = DateTime.now().difference(_left!);
+      final away = MoneyLock.now().difference(_left!);
       _left = null;
-      if (away < _grace) return;
+      if (away < MoneyLock.grace) return;
       // Screens opened from Money hold amounts too, so close them with it.
       Navigator.of(context).popUntil((r) => r.isFirst);
       setState(() => MoneyLock.isOpen = false);

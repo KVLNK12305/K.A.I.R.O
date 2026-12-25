@@ -312,6 +312,32 @@ void main() {
     await close(t);
   });
 
+  testWidgets('Money locks after a minute away, even from another page', (t) async {
+    MoneySettings.current = const MoneySettings(locked: true);
+    var now = DateTime(2026, 12, 25, 10);
+    MoneyLock.now = () => now;
+    addTearDown(() => MoneyLock.now = DateTime.now);
+    await open(t, MoneyLock(ask: () async => UnlockResult.ok, child: const Text('Secret')), sample: false);
+    expect(MoneyLock.isOpen, isTrue);
+    await t.pumpWidget(const MaterialApp(home: Text('Another page')));
+    Future<void> away(Duration time) async {
+      for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        t.binding.handleAppLifecycleStateChanged(s);
+      }
+      now = now.add(time);
+      for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        t.binding.handleAppLifecycleStateChanged(s);
+      }
+      await t.pump();
+    }
+
+    await away(const Duration(seconds: 30));
+    expect(MoneyLock.isOpen, isTrue);
+    await away(const Duration(minutes: 2));
+    expect(MoneyLock.isOpen, isFalse);
+    await close(t);
+  });
+
   testWidgets('a payment in another currency is saved in rupees', (t) async {
     const body = 'USD 20.00 spent on Card XX9012 at OPENAI. Avl Lmt Rs 50,000';
     await open(t, const FinancePage(),
