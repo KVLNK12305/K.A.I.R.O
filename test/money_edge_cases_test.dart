@@ -253,7 +253,7 @@ void main() {
     limits.forEach((body, amount) {
       final r = AndroidNotificationAdapter.readMessage(parser, const [], from, body, at);
       expect(r.parsed?.amount, amount, reason: body);
-      expect(r.askUser, isFalse, reason: body);
+      expect(r.askUser, amount == null, reason: '$body: foreign payments need a rate');
     });
   });
 

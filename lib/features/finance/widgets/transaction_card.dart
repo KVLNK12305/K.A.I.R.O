@@ -20,18 +20,10 @@ class DayHeading extends StatelessWidget {
             ? 'Yesterday'
             : DateFormat('EEEE').format(day);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(DateFormat('d MMMM').format(day), style: Money.heading),
-                Text(weekday, style: Money.meta),
-              ],
-            ),
-          ),
+          Expanded(child: Text('${DateFormat('d MMMM').format(day)}, $weekday', style: Money.caption)),
           if (spent > 0) Text('-${Money.rupees(spent)}', style: Money.number(15, color: Money.muted)),
         ],
       ),
@@ -61,64 +53,31 @@ class TransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final moved = event.type == FinancialEventType.transfer || event.isSelfTransfer;
-    final (color, gradient, icon) = switch (event.type) {
-      _ when moved => (Money.secondary, Money.purple, Icons.swap_horiz_rounded),
-      FinancialEventType.inflow => (Money.received, Money.green, Icons.south_west_rounded),
-      FinancialEventType.investment => (Money.saved, Money.purple, Icons.trending_up_rounded),
-      _ => (Money.text, Money.white, Icons.north_east_rounded),
+    final (color, icon) = switch (event.type) {
+      _ when moved => (Money.secondary, Icons.swap_horiz_rounded),
+      FinancialEventType.inflow => (Money.received, Icons.south_west_rounded),
+      FinancialEventType.investment => (Money.saved, Icons.trending_up_rounded),
+      _ => (Money.text, Icons.north_east_rounded),
     };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: MoneyCard(
-        padding: EdgeInsets.zero,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: event.needsReview
-                          ? const MoneyPill('No tag', Icons.sell_outlined)
-                          : MoneyPill(event.category, style.iconData, color: style.color),
-                    ),
-                    if (account != null) ...[
-                      const SizedBox(width: 8),
-                      Flexible(child: MoneyPill(account!.name, accountIcon(account!))),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(event.payeeName, style: Money.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                    Text(DateFormat(showDate ? 'd MMM, h:mm a' : 'h:mm a').format(event.timestamp), style: Money.meta),
-                  ],
-                ),
-                ContactLine(event, contactsRead: contactsRead),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(gradient: gradient, shape: BoxShape.circle),
-                      child: Icon(icon, size: 18, color: inkOn(gradient.colors.first)),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(child: BigAmount(event.amount, size: 22, color: color)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
+    final amount = Money.rupees(event.amount);
+    return MoneyRow(
+      leading: event.needsReview ? RoundIcon(Icons.question_mark_rounded, Money.raised) : RoundIcon(moved ? icon : style.iconData, style.color),
+      title: event.payeeName,
+      subtitle: [
+        event.needsReview ? 'No tag' : event.category,
+        if (account != null) account!.name,
+        if (event.foreignAmount != null) '${event.foreignCurrency} ${event.foreignAmount!.toStringAsFixed(2)}',
+      ].join(' · '),
+      below: ContactLine(event, contactsRead: contactsRead),
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(event.type == FinancialEventType.inflow && !moved ? '+$amount' : amount, style: Money.figure.copyWith(color: color)),
+          Text(DateFormat(showDate ? 'd MMM' : 'h:mm a').format(event.timestamp), style: Money.meta),
+        ],
       ),
+      onTap: onTap,
     );
   }
 }
@@ -137,10 +96,10 @@ class ContactLine extends StatelessWidget {
     final number = PayeeName.formatPhone(phone);
     final color = known ? Money.received : Money.spent;
     return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      padding: const EdgeInsets.only(top: 2),
       child: Row(
         children: [
-          Icon(known ? Icons.person_rounded : Icons.person_off_outlined, size: 16, color: color),
+          Icon(known ? Icons.person_rounded : Icons.person_off_outlined, size: 14, color: color),
           const SizedBox(width: 4),
           Flexible(
             child: Text(

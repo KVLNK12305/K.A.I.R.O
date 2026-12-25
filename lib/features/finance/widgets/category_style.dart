@@ -53,6 +53,8 @@ const _system = <String, CategoryStyle>{
   'Income': CategoryStyle(Color(0xFF14CC9E), 'cash'),
   'Refunds': CategoryStyle(Color(0xFF14CC9E), 'repeat'),
   'Investments': CategoryStyle(Color(0xFF4CC3FF), 'chart'),
+  'Loan': CategoryStyle(Color(0xFFB07A4F), 'people'),
+  'Interest': CategoryStyle(Color(0xFFF29F30), 'chart'),
   'Transfers': CategoryStyle(Color(0xFF939199), 'swap'),
   'Cash Withdrawal': CategoryStyle(Color(0xFF939199), 'cash'),
 };

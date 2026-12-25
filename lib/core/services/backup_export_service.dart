@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'finance/money_settings.dart';
 import 'kairo_context_service.dart';
 import '../models/account.dart';
 import '../models/architecture_artifact.dart';
@@ -22,6 +23,7 @@ import '../models/liar_goal.dart';
 import '../models/memory_edge.dart';
 import '../models/message_format.dart';
 import '../models/money_category.dart';
+import '../models/money_plan.dart';
 import '../models/need.dart';
 import '../models/project.dart';
 import '../models/psychosomatic_scan.dart';
@@ -65,6 +67,7 @@ class BackupExportService {
     'kairo_urgent_week_start',
     'kairo_custom_recurring_blocks',
     'kairo_adaptive_alarms_enabled',
+    MoneySettings.storageKey,
   ];
 
   final Isar isar;
@@ -92,7 +95,11 @@ class BackupExportService {
         'liarGoals': isar.liarGoals,
         'memoryEdges': isar.memoryEdges,
         'messageFormats': isar.messageFormats,
+        'loanRepayments': isar.loanRepayments,
+        'moneyBudgets': isar.moneyBudgets,
         'moneyCategorys': isar.moneyCategorys,
+        'moneyLoans': isar.moneyLoans,
+        'plannedPayments': isar.plannedPayments,
         'needs': isar.needs,
         'projects': isar.projects,
         'psychosomaticScans': isar.psychosomaticScans,
@@ -179,6 +186,8 @@ class BackupExportService {
       if (value is String) await prefs.setString(key, value);
       if (value is List) await prefs.setStringList(key, value.map((v) => v.toString()).toList());
     }
+    // A lock belongs to a phone, not to a backup.
+    await (await MoneySettings.load()).copyWith(locked: false).save();
   }
 
   Future<String> buildDossierMarkdown() async {

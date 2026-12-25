@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' show DateTimeRange, DateUtils;
 import '../../../core/models/financial_event.dart';
 import '../../../core/services/finance/contact_service.dart';
+import '../../../core/services/finance/money_settings.dart';
 
 enum ContactFilter { known, unknown }
 
@@ -35,8 +36,7 @@ class TransactionFilter {
   factory TransactionFilter.month(DateTime month, {Set<FinancialEventType> types = const {}, Set<String> tags = const {}}) =>
       TransactionFilter(range: monthRange(month), types: types, tags: tags);
 
-  static DateTimeRange monthRange(DateTime m) =>
-      DateTimeRange(start: DateTime(m.year, m.month), end: DateTime(m.year, m.month + 1, 0));
+  static DateTimeRange monthRange(DateTime m) => DateTimeRange(start: MoneyMonth.start(m), end: MoneyMonth.lastDay(m));
 
   TransactionFilter copyWith({
     String? text,

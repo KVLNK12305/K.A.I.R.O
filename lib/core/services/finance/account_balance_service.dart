@@ -87,3 +87,14 @@ class AccountBalanceService {
     return effect;
   }
 }
+
+/// Without a starting figure, spending alone would show as a debt that isn't real.
+bool isUnset(Account a) =>
+    a.statedBalanceAt == null && a.currentBalance <= 0 && (a.type != AccountType.creditCard || a.currentBalance == 0);
+
+bool isWallet(Account a) => a.type == AccountType.cash || a.type == AccountType.upiLite;
+
+/// Money that can be spent now: banks and wallets the user counts in the total.
+bool isAvailable(Account a) => !a.excluded && !isUnset(a) && (a.type == AccountType.bankSavings || isWallet(a));
+
+double sumOf(Iterable<Account> accounts) => accounts.fold(0, (s, a) => s + a.currentBalance);

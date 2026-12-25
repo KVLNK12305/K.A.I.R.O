@@ -1,53 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:isar_community/isar.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/models/account.dart';
 import '../../../core/models/financial_event.dart';
 import '../../../core/models/message_format.dart';
 import '../../../core/services/finance/android_notification_adapter.dart';
 import '../../../core/services/finance/category_service.dart';
+import '../../../core/services/finance/money_settings.dart';
+import '../../../core/services/finance/payment_notification_parser.dart';
 import '../../../core/services/finance/contact_service.dart';
-import '../../../core/services/finance/message_format_service.dart';
 import '../../../core/services/financial_ledger_service.dart';
-import '../../../main.dart' show isar;
 import '../../../Nav/smooth_page_route.dart';
 import '../teach_page.dart';
+import '../transactions_page.dart';
 import 'category_style.dart';
 import 'money_charts.dart' show CategoryIcon;
+import 'money_state.dart';
 import 'money_style.dart';
 
-void refreshMoney(WidgetRef ref) {
-  ref.invalidate(monthlySummaryProvider);
-  ref.invalidate(availableMonthsProvider);
-  ref.invalidate(financialOverviewProvider);
-  ref.invalidate(recentFinancialEventsProvider);
-  ref.invalidate(accountsProvider);
-  ref.invalidate(cashWalletProvider);
-  ref.invalidate(upiLiteWalletProvider);
-  ref.invalidate(needsReviewEventsProvider);
-  ref.invalidate(vpaRulesProvider);
-  ref.invalidate(financeAnalyticsProvider);
-  ref.invalidate(categoryStylesProvider);
-  ref.invalidate(allTransactionsProvider);
-  ref.invalidate(unreadMessagesProvider);
-}
+export 'money_state.dart';
 
-final allTransactionsProvider = FutureProvider<List<FinancialEvent>>(
-    (_) => isar.financialEvents.where().sortByTimestampDesc().findAll());
+const moneyCurrencies = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'JPY', 'CHF', 'THB', 'MYR', 'HKD', 'SAR', 'QAR', 'NZD'];
 
-final unreadMessagesProvider = FutureProvider<List<UnreadMessage>>((_) => MessageFormatService(isar).unread());
-
-final contactsAllowedProvider = FutureProvider<bool>((_) => ContactService.isAllowed());
-
-/// Asks for contacts, then puts names on the payments already recorded.
-Future<bool> allowContacts(WidgetRef ref) async {
-  final allowed = await ContactService.requestAccess();
-  if (allowed) await ContactService(isar).sync();
-  ref.invalidate(contactsAllowedProvider);
-  refreshMoney(ref);
-  return allowed;
-}
+Future<DateTime?> pickMoneyDate(BuildContext context, DateTime initial, {DateTime? first, DateTime? last}) => showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first ?? DateTime(2015),
+      lastDate: last ?? DateTime(DateTime.now().year + 10),
+    );
 
 double? parseAmount(String text) => double.tryParse(text.replaceAll(',', '').trim());
 
@@ -62,14 +42,18 @@ const _typeLabels = [
 class TransactionSheet extends ConsumerStatefulWidget {
   final FinancialEvent? event;
   final List<Account> accounts;
-  const TransactionSheet({super.key, this.event, required this.accounts});
 
-  static Future<void> show(BuildContext context, {FinancialEvent? event, required List<Account> accounts}) {
+  /// A card payment in another currency, waiting for its rate.
+  final UnreadMessage? foreign;
+  const TransactionSheet({super.key, this.event, required this.accounts, this.foreign});
+
+  static Future<void> show(BuildContext context,
+      {FinancialEvent? event, required List<Account> accounts, UnreadMessage? foreign}) {
     return showMoneySheet(
       context,
-      title: event == null ? 'Add transaction' : 'Edit transaction',
-      note: event == null ? null : DateFormat('EEEE d MMMM yyyy, h:mm a').format(event.timestamp),
-      child: TransactionSheet(event: event, accounts: accounts),
+      title: foreign != null ? 'Paid in another currency' : (event == null ? 'Add transaction' : 'Edit transaction'),
+      note: foreign?.body,
+      child: TransactionSheet(event: event, accounts: accounts, foreign: foreign),
     );
   }
 
@@ -79,30 +63,62 @@ class TransactionSheet extends ConsumerStatefulWidget {
 
 class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   late final _event = widget.event;
-  late String _amount = _event == null ? '' : _plain(_event.amount);
+  late final _foreignPart = widget.foreign == null ? null : PaymentNotificationParser.foreignPart(widget.foreign!.body);
+
+  /// In [_currency], which is rupees unless the user says otherwise.
+  late String _amount = switch (_event?.foreignAmount ?? _event?.amount ?? _foreignPart?.$2) { final v? => _plain(v), null => '' };
+  late String _currency = _event?.foreignCurrency ?? _foreignPart?.$1 ?? 'INR';
+  late final _rate = TextEditingController(text: _startingRate);
+  late DateTime _when = _event?.timestamp ?? widget.foreign?.timestamp ?? DateTime.now();
+  bool _whenChosen = false;
   late String? _category = _event?.category;
-  late final _payee = TextEditingController(text: _event?.payeeName ?? '');
+  late final _payee = TextEditingController(
+      text: _event?.payeeName ?? (widget.foreign == null ? '' : PaymentNotificationParser.foreignPayee(widget.foreign!.body)));
   late final _notes = TextEditingController(text: _event?.notes ?? '');
   late FinancialEventType _type = _event?.type ?? FinancialEventType.outflow;
-  late int? _from = _event == null ? widget.accounts.firstOrNull?.id : _event.sourceAccountId;
+  late int? _from = _event == null ? _likelyAccount : _event.sourceAccountId;
   int? _to;
   String? _error;
   bool _saving = false;
+
+  String get _startingRate {
+    final e = _event;
+    if (e?.foreignAmount != null && e!.foreignAmount! > 0) return _trim(e.amount / e.foreignAmount!);
+    final known = MoneySettings.current.rates[_currency];
+    return known == null ? '' : _trim(known);
+  }
+
+  static String _trim(double v) => v.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
+
+  int? get _likelyAccount {
+    final digits = widget.foreign == null ? null : PaymentNotificationParser.ownAccount(widget.foreign!.body)?.digits;
+    return (widget.accounts.where((a) => digits != null && a.accountLast4 == digits).firstOrNull ?? widget.accounts.firstOrNull)?.id;
+  }
+
+  bool get _isForeign => _currency != 'INR';
+
+  /// What was typed, in rupees. Null until it makes sense.
+  double? get _inRupees {
+    final typed = parseAmount(_amount);
+    if (typed == null || !_isForeign) return typed;
+    final rate = parseAmount(_rate.text);
+    return rate == null || rate <= 0 ? null : (typed * rate * 100).round() / 100;
+  }
 
   static String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
   @override
   void dispose() {
-    for (final c in [_payee, _notes]) {
+    for (final c in [_payee, _notes, _rate]) {
       c.dispose();
     }
     super.dispose();
   }
 
   Future<void> _save() async {
-    final amount = parseAmount(_amount);
-    if (amount == null || amount <= 0) {
-      setState(() => _error = 'Enter an amount above zero');
+    final typed = parseAmount(_amount), amount = _inRupees;
+    if (typed == null || typed <= 0 || amount == null || amount <= 0) {
+      setState(() => _error = typed == null || typed <= 0 ? 'Enter an amount above zero' : 'Enter how many rupees one $_currency is');
       return;
     }
     setState(() => _saving = true);
@@ -114,8 +130,12 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
           FinancialEventType.investment => 'Investments',
           FinancialEventType.outflow => 'General',
         };
+    if (_isForeign) {
+      final rates = {...MoneySettings.current.rates, _currency: parseAmount(_rate.text)!};
+      await ref.read(moneySettingsProvider.notifier).change(MoneySettings.current.copyWith(rates: rates));
+    }
     if (_event == null) {
-      await ledger.logTransaction(
+      final added = await ledger.logTransaction(
         amount: amount,
         type: _type,
         category: category,
@@ -123,7 +143,11 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
         sourceAccountId: _from,
         destinationAccountId: _hasDestination ? _to : null,
         notes: _notes.text.trim(),
+        timestamp: _whenChosen || widget.foreign != null ? _when : null,
+        foreignAmount: _isForeign ? typed : null,
+        foreignCurrency: _isForeign ? _currency : null,
       );
+      if (widget.foreign != null) await ledger.settleForeign(widget.foreign!, event: added);
     } else {
       await ledger.updateTransaction(
         eventId: _event.id,
@@ -133,6 +157,9 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
         merchantOrEntity: _payee.text.trim() == _event.payeeName ? null : _payee.text.trim(),
         sourceAccountId: _from,
         notes: _notes.text.trim(),
+        timestamp: _whenChosen ? _when : null,
+        foreignAmount: () => _isForeign ? typed : null,
+        foreignCurrency: _isForeign ? _currency : null,
       );
     }
     refreshMoney(ref);
@@ -152,29 +179,49 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   }
 
   Future<void> _delete() async {
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Money.raised,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text('Delete this transaction?', style: Money.heading),
-        content: Text('Your account balance will be adjusted to match.', style: Money.caption),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Keep it', style: Money.button.copyWith(color: Money.text)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Delete', style: Money.button.copyWith(color: Money.problem)),
-          ),
-        ],
-      ),
-    );
-    if (sure != true) return;
+    final sure = await confirmMoney(context,
+        title: 'Delete this transaction?', note: 'Your account balance will be adjusted to match.');
+    if (!sure) return;
     await ref.read(financialLedgerServiceProvider).deleteTransaction(_event!.id);
     refreshMoney(ref);
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _dismissForeign() async {
+    await ref.read(financialLedgerServiceProvider).settleForeign(widget.foreign!);
+    refreshMoney(ref);
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _pickWhen() async {
+    final day = await pickMoneyDate(context, _when, last: DateTime.now());
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_when));
+    if (!mounted) return;
+    setState(() {
+      _when = DateTime(day.year, day.month, day.day, time?.hour ?? _when.hour, time?.minute ?? _when.minute);
+      _whenChosen = true;
+    });
+  }
+
+  Future<void> _pickCurrency() async {
+    final picked = await showMoneySheet<String>(
+      context,
+      title: 'Currency',
+      child: Builder(
+        builder: (ctx) => MoneyChoices<String>(
+          options: [for (final c in moneyCurrencies) (c, c == 'INR' ? '₹ Rupees' : c)],
+          selected: _currency,
+          onSelected: (c) => Navigator.pop(ctx, c),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _currency = picked;
+      final known = MoneySettings.current.rates[picked];
+      _rate.text = known == null ? '' : _trim(known);
+    });
   }
 
   bool get _hasDestination => _type == FinancialEventType.transfer || _type == FinancialEventType.investment;
@@ -233,21 +280,46 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
         _TypeSwitch(_type, (t) => setState(() => _type = t)),
         const SizedBox(height: 16),
         Semantics(
-          label: 'Amount ₹$_shown',
+          label: 'Amount ${_isForeign ? '$_currency ' : '₹'}$_shown',
           excludeSemantics: true,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
               children: [
-                Text('₹ ', style: Money.number(48, weight: 300)),
-                Text(_shown, style: Money.number(48, weight: 800, color: _amount.isEmpty ? Money.muted : Money.text)),
+                Text(_isForeign ? '$_currency ' : '₹ ', style: Money.number(_isForeign ? 28 : 40, weight: 300)),
+                Text(_shown, style: Money.number(40, weight: 800, color: _amount.isEmpty ? Money.muted : Money.text)),
               ],
             ),
           ),
         ),
         if (_error != null)
           Text(_error!, textAlign: TextAlign.center, style: Money.caption.copyWith(color: Money.problem)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            MoneyPill(_whenChosen || _event != null || widget.foreign != null ? DateFormat('d MMM, h:mm a').format(_when) : 'Now',
+                Icons.schedule_rounded, onTap: _pickWhen),
+            MoneyPill(_currency, Icons.currency_exchange_rounded, color: _isForeign ? Money.accent : null, onTap: _pickCurrency),
+          ],
+        ),
+        if (_isForeign) ...[
+          const SizedBox(height: 8),
+          MoneyField(
+            controller: _rate,
+            label: 'One $_currency in rupees',
+            amount: true,
+            onChanged: (_) => setState(() => _error = null),
+          ),
+          if (_inRupees != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('That’s ${Money.rupees(_inRupees!)}', textAlign: TextAlign.center, style: Money.caption),
+            ),
+        ],
+        const SizedBox(height: 8),
         if (spending) ...[
           pills([
             MoneyPill('New', Icons.add_rounded, onTap: () async {
@@ -304,6 +376,11 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
         const SizedBox(height: 16),
         Row(
           children: [
+            if (widget.foreign != null) ...[
+              Expanded(
+                  child: MoneyButton('Not a payment', primary: false, onPressed: _saving ? null : _dismissForeign)),
+              const SizedBox(width: 12),
+            ],
             if (_event != null) ...[
               Expanded(child: MoneyButton('Delete', primary: false, danger: true, onPressed: _saving ? null : _delete)),
               const SizedBox(width: 12),
@@ -355,7 +432,7 @@ class _TypeSwitch extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               child: Text(label,
                                   style: Money.button.copyWith(
-                                      fontSize: 14, color: type == selected ? Money.text : Money.secondary)),
+                                      fontSize: 14, color: type == selected ? Colors.white : Money.secondary)),
                             ),
                           ),
                         ),
@@ -395,7 +472,7 @@ class _NumberPad extends StatelessWidget {
                             height: 52,
                             child: Center(
                               child: key == '<'
-                                  ? const Icon(Icons.backspace_outlined, size: 22, color: Money.text, semanticLabel: 'Delete digit')
+                                  ? Icon(Icons.backspace_outlined, size: 22, color: Money.text, semanticLabel: 'Delete digit')
                                   : FittedBox(child: Text(key, style: Money.number(22))),
                             ),
                           ),
@@ -622,6 +699,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   late final _bank = TextEditingController(text: _account?.institution ?? '');
   late AccountType _type = _account?.type ?? AccountType.bankSavings;
   late Color _color = _account == null ? moneyPalette[5] : accountColor(_account);
+  late bool _counted = !(_account?.excluded ?? false);
   String? _nameError, _balanceError;
 
   @override
@@ -648,7 +726,18 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           vpa: _upi.text,
           currentBalance: balance,
           colorValue: _color.toARGB32(),
+          excluded: !_counted,
         );
+    refreshMoney(ref);
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _delete() async {
+    final sure = await confirmMoney(context,
+        title: 'Delete ${_account!.name}?',
+        note: 'Its payments stay in your history. A new bank message for this account adds it again.');
+    if (!sure) return;
+    await ref.read(financialLedgerServiceProvider).deleteAccount(_account.id);
     refreshMoney(ref);
     if (mounted) Navigator.pop(context);
   }
@@ -657,6 +746,25 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_account != null) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                MoneyPill('Payments', Icons.receipt_long_outlined, onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, SmoothPageRoute(page: TransactionsPage(TransactionFilter(accounts: {_account.id}))));
+                }),
+                if (isWallet(_account))
+                  MoneyPill(_account.type == AccountType.cash ? 'Count cash' : 'Check balance', Icons.calculate_outlined, onTap: () {
+                    final navigator = Navigator.of(context);
+                    navigator.pop();
+                    CountSheet.show(navigator.context, _account);
+                  }),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
           MoneyField(controller: _name, label: 'Name', hint: 'HDFC savings', error: _nameError),
           const SizedBox(height: 12),
           MoneyField(controller: _balance, label: 'Balance right now', amount: true, error: _balanceError),
@@ -684,7 +792,13 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           const SizedBox(height: 12),
           MoneyField(controller: _bank, label: 'Bank', hint: 'HDFC Bank'),
           const SizedBox(height: 24),
+          MoneySwitch('Count in my total', _counted, (v) => setState(() => _counted = v)),
+          const SizedBox(height: 16),
           MoneyButton('Save', icon: Icons.check_rounded, gradient: Money.green, onPressed: _save),
+          if (_account != null) ...[
+            const SizedBox(height: 8),
+            MoneyButton('Delete', primary: false, danger: true, onPressed: _delete),
+          ],
         ],
       );
 }
@@ -906,7 +1020,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     final s = _status;
-    if (s == null) return const SizedBox(height: 160, child: Center(child: CircularProgressIndicator(color: Money.muted)));
+    if (s == null) return SizedBox(height: 160, child: Center(child: CircularProgressIndicator(color: Money.muted)));
     final last = s.lastConnectedTime;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

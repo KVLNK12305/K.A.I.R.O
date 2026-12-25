@@ -27,6 +27,12 @@ class Account {
   /// Card colour picked by the user, as ARGB.
   int? colorValue;
 
+  /// Place in the user's own order. Null until they arrange them.
+  int? position;
+
+  /// Left out of the total.
+  bool excluded = false;
+
   /// Last 4 digits of this own account / card (used for account matching & self-transfer detection).
   @Index()
   String? accountLast4;

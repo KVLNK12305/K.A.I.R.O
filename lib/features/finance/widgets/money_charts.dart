@@ -1,8 +1,9 @@
 import 'dart:math' as math;
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import '../../../core/models/financial_event.dart';
 import '../../../core/services/finance/finance_analytics_service.dart';
+import '../../../core/services/finance/money_settings.dart';
 import 'category_style.dart';
 import 'money_style.dart';
 
@@ -22,26 +23,30 @@ class MonthSpending {
   MonthSpending._(this.month, this.daily, this.running, this.lastDay, this.biggestDay, this.payday);
 
   factory MonthSpending(DateTime month, List<FinancialEvent> events, DateTime now) {
-    final days = DateTime(month.year, month.month + 1, 0).day;
+    final days = MoneyMonth.days(month);
+    int dayOf(FinancialEvent e) => MoneyMonth.dayNumber(month, e.timestamp).clamp(1, days);
     final daily = List.filled(days, 0.0);
     FinancialEvent? pay;
     for (final e in events) {
-      if (isSpending(e)) daily[e.timestamp.day - 1] += e.amount;
+      if (isSpending(e)) daily[dayOf(e) - 1] += e.amount;
       if (e.category == 'Salary' && e.type == FinancialEventType.inflow && e.amount > (pay?.amount ?? 0)) pay = e;
     }
     var sum = 0.0;
     final running = [for (final d in daily) sum += d];
-    final isCurrent = month.year == now.year && month.month == now.month;
+    final isCurrent = MoneyMonth.of(now) == DateTime(month.year, month.month);
     final peak = daily.reduce(math.max);
     return MonthSpending._(
       month,
       daily,
       running,
-      isCurrent ? now.day : days,
+      isCurrent ? MoneyMonth.dayNumber(month, now) : days,
       peak > 0 ? daily.indexOf(peak) + 1 : null,
-      pay?.timestamp.day,
+      pay == null ? null : dayOf(pay),
     );
   }
+
+  /// The date's own day, for labels.
+  int dateOf(int day) => MoneyMonth.dateOf(month, day).day;
 
   double runningOn(int day) => running[math.min(day, running.length) - 1];
 }
@@ -59,7 +64,7 @@ class SpendChart extends StatelessWidget {
     return Semantics(
       label: '$month spending reached ${Money.rupees(current.runningOn(current.lastDay))} by day ${current.lastDay}.'
           '${before == null ? '' : ' It was ${Money.rupees(before.runningOn(current.lastDay))} on the same day of the month before.'}'
-          '${current.biggestDay == null ? '' : ' The biggest day was the ${current.biggestDay}, at ${Money.rupees(current.daily[current.biggestDay! - 1])}.'}',
+          '${current.biggestDay == null ? '' : ' The biggest day was the ${current.dateOf(current.biggestDay!)}, at ${Money.rupees(current.daily[current.biggestDay! - 1])}.'}',
       child: ExcludeSemantics(
         child: Column(
           children: [
@@ -111,7 +116,7 @@ double _ceiling(double value) {
   return 10 * step;
 }
 
-String _short(double v) => NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 0).format(v);
+String _short(double v) => Money.short(v);
 
 class _SpendPainter extends CustomPainter {
   final MonthSpending current;
@@ -133,7 +138,7 @@ class _SpendPainter extends CustomPainter {
       if (v > 0) _label(_short(v), Money.meta).paint(canvas, Offset(0, y(v) + 4));
     }
     for (final day in [1, 10, 20, 30]) {
-      final t = _label('$day', Money.meta);
+      final t = _label('${current.dateOf(day)}', Money.meta);
       t.paint(canvas, Offset((x(day) - t.width / 2).clamp(0, size.width - t.width), plot.bottom + 8));
     }
 
@@ -196,13 +201,13 @@ class MonthDial extends StatelessWidget {
   Widget build(BuildContext context) {
     final days = List.generate(spending.daily.length, (_) => <String, double>{});
     for (final e in events.where(isSpending)) {
-      days[e.timestamp.day - 1].update(e.category, (v) => v + e.amount, ifAbsent: () => e.amount);
+      days[MoneyMonth.dayNumber(spending.month, e.timestamp).clamp(1, days.length) - 1].update(e.category, (v) => v + e.amount, ifAbsent: () => e.amount);
     }
     final total = spending.running.last;
     final peak = spending.biggestDay;
     return Semantics(
       label: 'Spent ${Money.rupees(total)}. $note.'
-          '${peak == null ? '' : ' The biggest day was the $peak, at ${Money.rupees(spending.daily[peak - 1])}.'}',
+          '${peak == null ? '' : ' The biggest day was the ${spending.dateOf(peak)}, at ${Money.rupees(spending.daily[peak - 1])}.'}',
       excludeSemantics: true,
       child: Center(
         child: ConstrainedBox(
@@ -276,7 +281,7 @@ class _DialPainter extends CustomPainter {
       final isLast = day == spending.lastDay && spending.lastDay < days.length;
       if (isLast) canvas.drawCircle(centre + direction * (inner - 10), 3, Paint()..color = Money.text);
       if (day == 1 || (day % 10 == 0 && day < 30)) {
-        final t = _label('$day', Money.meta);
+        final t = _label('${spending.dateOf(day)}', Money.meta);
         t.paint(canvas, centre + direction * (inner - 24) - Offset(t.width / 2, t.height / 2));
       }
     }
@@ -297,42 +302,25 @@ class CategoryList extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = Money.topCategories(byCategory);
     final total = rows.fold<double>(0, (s, r) => s + r.$2);
-    return Column(
-      children: [
-        for (final (name, amount) in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: MoneyCard(
-              padding: EdgeInsets.zero,
-              child: InkWell(
-                onTap: name == 'Other' ? null : () => onOpen(name),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      CategoryIcon(styles.of(name)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(name, style: Money.button, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text(Money.rupees(amount), style: Money.number(18)),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Text('${(amount / total * 100).round()}%', style: Money.number(14, weight: 600, color: Money.secondary)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+    return MoneyGroup([
+      for (final (name, amount) in rows)
+        MoneyRow(
+          leading: RoundIcon(styles.of(name).iconData, styles.of(name).color),
+          title: name,
+          below: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: MoneyBar(amount / total, styles.of(name).color),
           ),
-      ],
-    );
+          trailing: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(Money.rupees(amount), style: Money.figure),
+              Text('${(amount / total * 100).round()}%', style: Money.meta),
+            ],
+          ),
+          onTap: name == 'Other' ? null : () => onOpen(name),
+        ),
+    ]);
   }
 }
 

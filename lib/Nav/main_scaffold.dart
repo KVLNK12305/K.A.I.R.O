@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import '../features/today/today_page.dart';
@@ -15,15 +17,43 @@ class MainScaffold extends StatefulWidget {
 }
 
 class _MainScaffoldState extends State<MainScaffold> {
+  static const _money = 2;
+
   int _currentIndex = 0;
+
+  /// Goes up each time the home-screen widget asks to add a transaction.
+  int _adds = 0;
+  StreamSubscription<Uri?>? _widgetTaps;
   bool _isDockVisible = true;
 
-  final List<Widget> _pages = const [
-    TodayPage(),
-    MirrorPage(),
-    FinancePage(),
-    MorePage(),
-  ];
+  Widget get _page => switch (_currentIndex) {
+        0 => const TodayPage(),
+        1 => const MirrorPage(),
+        _money => FinancePage(key: ValueKey(_adds), addNow: _adds > 0),
+        _ => const MorePage(),
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(_openFrom).catchError((_) {});
+    _widgetTaps = HomeWidget.widgetClicked.listen(_openFrom, onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _widgetTaps?.cancel();
+    super.dispose();
+  }
+
+  void _openFrom(Uri? link) {
+    if (!mounted || link?.scheme != 'kairo' || link?.host != 'money') return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() {
+      _currentIndex = _money;
+      if (link!.path == '/add') _adds++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +72,7 @@ class _MainScaffoldState extends State<MainScaffold> {
           children: [
             // The active page
             Positioned.fill(
-              child: _pages[_currentIndex],
+              child: _page,
             ),
             
             // The floating command dock (hidden when keyboard is open or scrolling down)
@@ -62,6 +92,7 @@ class _MainScaffoldState extends State<MainScaffold> {
                       onItemSelected: (index) {
                         setState(() {
                           _currentIndex = index;
+                          _adds = 0;
                           _isDockVisible = true;
                         });
                       },

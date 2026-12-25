@@ -32,34 +32,36 @@ const AccountSchema = CollectionSchema(
       name: r'currentBalance',
       type: IsarType.double,
     ),
+    r'excluded': PropertySchema(id: 3, name: r'excluded', type: IsarType.bool),
     r'institution': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'institution',
       type: IsarType.string,
     ),
     r'lastReconciled': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'lastReconciled',
       type: IsarType.dateTime,
     ),
-    r'name': PropertySchema(id: 5, name: r'name', type: IsarType.string),
+    r'name': PropertySchema(id: 6, name: r'name', type: IsarType.string),
+    r'position': PropertySchema(id: 7, name: r'position', type: IsarType.long),
     r'statedBalance': PropertySchema(
-      id: 6,
+      id: 8,
       name: r'statedBalance',
       type: IsarType.double,
     ),
     r'statedBalanceAt': PropertySchema(
-      id: 7,
+      id: 9,
       name: r'statedBalanceAt',
       type: IsarType.dateTime,
     ),
     r'type': PropertySchema(
-      id: 8,
+      id: 10,
       name: r'type',
       type: IsarType.byte,
       enumMap: _AccounttypeEnumValueMap,
     ),
-    r'vpa': PropertySchema(id: 9, name: r'vpa', type: IsarType.string),
+    r'vpa': PropertySchema(id: 11, name: r'vpa', type: IsarType.string),
   },
 
   estimateSize: _accountEstimateSize,
@@ -149,13 +151,15 @@ void _accountSerialize(
   writer.writeString(offsets[0], object.accountLast4);
   writer.writeLong(offsets[1], object.colorValue);
   writer.writeDouble(offsets[2], object.currentBalance);
-  writer.writeString(offsets[3], object.institution);
-  writer.writeDateTime(offsets[4], object.lastReconciled);
-  writer.writeString(offsets[5], object.name);
-  writer.writeDouble(offsets[6], object.statedBalance);
-  writer.writeDateTime(offsets[7], object.statedBalanceAt);
-  writer.writeByte(offsets[8], object.type.index);
-  writer.writeString(offsets[9], object.vpa);
+  writer.writeBool(offsets[3], object.excluded);
+  writer.writeString(offsets[4], object.institution);
+  writer.writeDateTime(offsets[5], object.lastReconciled);
+  writer.writeString(offsets[6], object.name);
+  writer.writeLong(offsets[7], object.position);
+  writer.writeDouble(offsets[8], object.statedBalance);
+  writer.writeDateTime(offsets[9], object.statedBalanceAt);
+  writer.writeByte(offsets[10], object.type.index);
+  writer.writeString(offsets[11], object.vpa);
 }
 
 Account _accountDeserialize(
@@ -168,16 +172,18 @@ Account _accountDeserialize(
   object.accountLast4 = reader.readStringOrNull(offsets[0]);
   object.colorValue = reader.readLongOrNull(offsets[1]);
   object.currentBalance = reader.readDouble(offsets[2]);
+  object.excluded = reader.readBool(offsets[3]);
   object.id = id;
-  object.institution = reader.readString(offsets[3]);
-  object.lastReconciled = reader.readDateTime(offsets[4]);
-  object.name = reader.readString(offsets[5]);
-  object.statedBalance = reader.readDoubleOrNull(offsets[6]);
-  object.statedBalanceAt = reader.readDateTimeOrNull(offsets[7]);
+  object.institution = reader.readString(offsets[4]);
+  object.lastReconciled = reader.readDateTime(offsets[5]);
+  object.name = reader.readString(offsets[6]);
+  object.position = reader.readLongOrNull(offsets[7]);
+  object.statedBalance = reader.readDoubleOrNull(offsets[8]);
+  object.statedBalanceAt = reader.readDateTimeOrNull(offsets[9]);
   object.type =
-      _AccounttypeValueEnumMap[reader.readByteOrNull(offsets[8])] ??
+      _AccounttypeValueEnumMap[reader.readByteOrNull(offsets[10])] ??
       AccountType.bankSavings;
-  object.vpa = reader.readStringOrNull(offsets[9]);
+  object.vpa = reader.readStringOrNull(offsets[11]);
   return object;
 }
 
@@ -195,20 +201,24 @@ P _accountDeserializeProp<P>(
     case 2:
       return (reader.readDouble(offset)) as P;
     case 3:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 4:
-      return (reader.readDateTime(offset)) as P;
-    case 5:
       return (reader.readString(offset)) as P;
+    case 5:
+      return (reader.readDateTime(offset)) as P;
     case 6:
-      return (reader.readDoubleOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 7:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 8:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 9:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 10:
       return (_AccounttypeValueEnumMap[reader.readByteOrNull(offset)] ??
               AccountType.bankSavings)
           as P;
-    case 9:
+    case 11:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -839,6 +849,16 @@ extension AccountQueryFilter
     });
   }
 
+  QueryBuilder<Account, Account, QAfterFilterCondition> excludedEqualTo(
+    bool value,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'excluded', value: value),
+      );
+    });
+  }
+
   QueryBuilder<Account, Account, QAfterFilterCondition> idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1242,6 +1262,81 @@ extension AccountQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(property: r'name', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterFilterCondition> positionIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'position'),
+      );
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterFilterCondition> positionIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'position'),
+      );
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterFilterCondition> positionEqualTo(
+    int? value,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'position', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterFilterCondition> positionGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'position',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterFilterCondition> positionLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'position',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterFilterCondition> positionBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'position',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
       );
     });
   }
@@ -1678,6 +1773,18 @@ extension AccountQuerySortBy on QueryBuilder<Account, Account, QSortBy> {
     });
   }
 
+  QueryBuilder<Account, Account, QAfterSortBy> sortByExcluded() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'excluded', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterSortBy> sortByExcludedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'excluded', Sort.desc);
+    });
+  }
+
   QueryBuilder<Account, Account, QAfterSortBy> sortByInstitution() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'institution', Sort.asc);
@@ -1711,6 +1818,18 @@ extension AccountQuerySortBy on QueryBuilder<Account, Account, QSortBy> {
   QueryBuilder<Account, Account, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterSortBy> sortByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterSortBy> sortByPositionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.desc);
     });
   }
 
@@ -1801,6 +1920,18 @@ extension AccountQuerySortThenBy
     });
   }
 
+  QueryBuilder<Account, Account, QAfterSortBy> thenByExcluded() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'excluded', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterSortBy> thenByExcludedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'excluded', Sort.desc);
+    });
+  }
+
   QueryBuilder<Account, Account, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1846,6 +1977,18 @@ extension AccountQuerySortThenBy
   QueryBuilder<Account, Account, QAfterSortBy> thenByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterSortBy> thenByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Account, Account, QAfterSortBy> thenByPositionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.desc);
     });
   }
 
@@ -1920,6 +2063,12 @@ extension AccountQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Account, Account, QDistinct> distinctByExcluded() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'excluded');
+    });
+  }
+
   QueryBuilder<Account, Account, QDistinct> distinctByInstitution({
     bool caseSensitive = true,
   }) {
@@ -1939,6 +2088,12 @@ extension AccountQueryWhereDistinct
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Account, Account, QDistinct> distinctByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'position');
     });
   }
 
@@ -1995,6 +2150,12 @@ extension AccountQueryProperty
     });
   }
 
+  QueryBuilder<Account, bool, QQueryOperations> excludedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'excluded');
+    });
+  }
+
   QueryBuilder<Account, String, QQueryOperations> institutionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'institution');
@@ -2010,6 +2171,12 @@ extension AccountQueryProperty
   QueryBuilder<Account, String, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
+    });
+  }
+
+  QueryBuilder<Account, int?, QQueryOperations> positionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'position');
     });
   }
 

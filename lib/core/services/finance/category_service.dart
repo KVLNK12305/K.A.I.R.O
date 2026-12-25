@@ -1,6 +1,7 @@
 import 'package:isar_community/isar.dart';
 import '../../models/financial_event.dart';
 import '../../models/money_category.dart';
+import '../../models/money_plan.dart';
 import '../../models/vpa_rule.dart';
 import 'auto_tagger_service.dart';
 
@@ -109,6 +110,12 @@ class CategoryService {
     await isar.financialEvents.putAll([for (final e in events) e..category = target]);
     final rules = await isar.vpaRules.filter().tagIdEqualTo(row.name).findAll();
     await isar.vpaRules.putAll([for (final r in rules) r..tagId = target]);
+    final plans = await isar.plannedPayments.filter().categoryEqualTo(row.name).findAll();
+    await isar.plannedPayments.putAll([for (final p in plans) p..category = target]);
+    final budgets = await isar.moneyBudgets.filter().tagsElementEqualTo(row.name).findAll();
+    await isar.moneyBudgets.putAll([
+      for (final b in budgets) b..tags = {for (final t in b.tags) t == row.name ? target : t}.toList(),
+    ]);
     await isar.moneyCategorys.put(row..mergedInto = target);
   }
 

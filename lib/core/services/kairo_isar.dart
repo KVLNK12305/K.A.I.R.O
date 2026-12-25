@@ -20,6 +20,7 @@ import '../models/liar_goal.dart';
 import '../models/memory_edge.dart';
 import '../models/message_format.dart';
 import '../models/money_category.dart';
+import '../models/money_plan.dart';
 import '../models/need.dart';
 import '../models/project.dart';
 import '../models/psychosomatic_scan.dart';
@@ -42,6 +43,10 @@ final List<CollectionSchema<dynamic>> kairoIsarSchemas = [
   AccountSchema,
   VpaRuleSchema,
   MoneyCategorySchema,
+  PlannedPaymentSchema,
+  MoneyBudgetSchema,
+  MoneyLoanSchema,
+  LoanRepaymentSchema,
   MessageFormatSchema,
   UnreadMessageSchema,
   ReportSchema,

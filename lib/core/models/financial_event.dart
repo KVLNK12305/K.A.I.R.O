@@ -25,6 +25,13 @@ class FinancialEvent {
   @Index()
   String category = 'General';
 
+  /// What was paid in another currency, when [amount] is that turned into rupees.
+  double? foreignAmount;
+  String? foreignCurrency;
+
+  /// The planned payment this settled.
+  int? plannedPaymentId;
+
   String merchantOrEntity = '';
   int? sourceAccountId;
   int? destinationAccountId;

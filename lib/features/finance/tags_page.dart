@@ -33,12 +33,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     final names = _dropped ?? styles.names;
     return Scaffold(
       backgroundColor: Money.page,
-      appBar: AppBar(
-        backgroundColor: Money.page,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: false,
-        title: Text('Tags', style: Money.title),
-      ),
+      appBar: moneyAppBar('Tags'),
       body: ReorderableListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         buildDefaultDragHandles: false,
@@ -67,7 +62,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
                       Expanded(child: Text(name, style: Money.body, overflow: TextOverflow.ellipsis)),
                       ReorderableDragStartListener(
                         index: i,
-                        child: const SizedBox.square(
+                        child: SizedBox.square(
                           dimension: 48,
                           child: Icon(Icons.drag_handle_rounded, color: Money.muted, semanticLabel: 'Drag to reorder'),
                         ),

@@ -77,6 +77,10 @@ class FinanceChannel(private val context: Context, flutterEngine: FlutterEngine)
                         result.error("CHECK_READ_SMS_ERROR", e.message, null)
                     }
                 }
+                "confirmIdentity" -> {
+                    val activity = context as? MainActivity
+                    if (activity == null) result.success("cancelled") else activity.confirmIdentity { result.success(it) }
+                }
                 "lookupContacts" -> {
                     val numbers = call.argument<List<String>>("numbers") ?: emptyList()
                     Thread {

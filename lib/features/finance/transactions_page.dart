@@ -1,11 +1,15 @@
+import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import '../../core/models/account.dart';
 import '../../core/models/financial_event.dart';
+import '../../core/services/finance/money_export.dart';
+import '../../core/services/finance/money_settings.dart';
 import '../../core/services/financial_ledger_service.dart';
 import 'widgets/category_style.dart';
-import 'widgets/money_charts.dart' show isSpending;
+import 'widgets/money_charts.dart' show CategoryList, isSpending;
 import 'widgets/money_sheets.dart';
 import 'widgets/money_style.dart';
 import 'widgets/transaction_card.dart';
@@ -62,7 +66,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       rows.add(TransactionCard(
         e,
         style: styles.of(e.category),
-        account: byId[e.sourceAccountId],
+        account: byId[e.sourceAccountId] ?? byId[e.destinationAccountId],
         contactsRead: contactsRead,
         showDate: _filter.largestFirst,
         onTap: () => TransactionSheet.show(context, event: e, accounts: accounts),
@@ -72,7 +76,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     return Scaffold(
       backgroundColor: Money.page,
       body: SafeArea(
-        child: Column(
+        child: Center(
+         child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 8, 16, 4),
@@ -81,7 +88,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     tooltip: 'Back',
-                    icon: const Icon(Icons.arrow_back_rounded, color: Money.text),
+                    icon: Icon(Icons.arrow_back_rounded, color: Money.text),
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   ),
                   Expanded(
@@ -96,12 +103,30 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             ),
             _pills(accounts, styles, contactsRead),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: _summary(found),
+              padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(child: _summary(found)),
+                  IconButton(
+                    tooltip: 'By tag',
+                    onPressed: found.any(isSpending) ? () => _byTag(found, styles) : null,
+                    icon: const Icon(Icons.pie_chart_outline_rounded, size: 20),
+                    color: Money.text,
+                    disabledColor: Money.hairline,
+                  ),
+                  IconButton(
+                    tooltip: 'Export as CSV',
+                    onPressed: found.isEmpty ? null : () => _export(found, accounts),
+                    icon: const Icon(Icons.ios_share_rounded, size: 20),
+                    color: Money.text,
+                    disabledColor: Money.hairline,
+                  ),
+                ],
+              ),
             ),
             Expanded(
               child: all.isLoading && !all.hasValue
-                  ? const Center(child: CircularProgressIndicator(color: Money.muted))
+                  ? Center(child: CircularProgressIndicator(color: Money.muted))
                   : all.hasError
                       ? Center(child: Text('Couldn’t load transactions: ${all.error}', style: Money.caption))
                       : found.isEmpty
@@ -115,6 +140,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             ),
           ],
         ),
+         ),
+         ),
       ),
     );
   }
@@ -133,6 +160,33 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
         if (received > 0) Text('${Money.rupees(received)} received', style: Money.number(14, weight: 600, color: Money.received)),
       ],
     );
+  }
+
+  void _byTag(List<FinancialEvent> found, CategoryStyles styles) {
+    final byTag = <String, double>{};
+    for (final e in found.where(isSpending)) {
+      byTag.update(e.category, (v) => v + e.amount, ifAbsent: () => e.amount);
+    }
+    showMoneySheet<String>(
+      context,
+      title: 'Spending by tag',
+      child: Builder(builder: (ctx) => CategoryList(byTag, styles: styles, onOpen: (name) => Navigator.pop(ctx, name))),
+    ).then((name) {
+      if (name != null && mounted) _set(_filter.copyWith(tags: {name}, untagged: false));
+    });
+  }
+
+  Future<void> _export(List<FinancialEvent> found, List<Account> accounts) async {
+    try {
+      final path = await FilePicker.saveFile(
+        fileName: 'money_${DateFormat('yyyy-MM-dd').format(DateTime.now())}.csv',
+        mimeType: 'text/csv',
+        bytes: utf8.encode(transactionsCsv(found, accounts)),
+      );
+      if (mounted && path != null) showMoneyMessage(context, 'Saved ${found.length} transactions');
+    } catch (e) {
+      if (mounted) showMoneyMessage(context, 'Couldn’t save the file: $e');
+    }
   }
 
   Widget _nothing() => Center(
@@ -162,6 +216,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     String several(Iterable<String> names, String none) =>
         names.isEmpty ? none : (names.length == 1 ? names.first : '${names.first} +${names.length - 1}');
     final pills = [
+      if (f.isActive) MoneyPill('Clear', Icons.close_rounded, onTap: _clear),
       _pill(_rangeLabel(f.range), Icons.calendar_today_outlined, f.range != null, _pickDates),
       _pill(several([for (final (t, l) in _types) if (f.types.contains(t)) l], 'Type'), Icons.swap_vert_rounded,
           f.types.isNotEmpty, _pickTypes),
@@ -184,7 +239,6 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
         ),
       _pill(f.largestFirst ? 'Largest first' : 'Newest first', Icons.sort_rounded, f.largestFirst,
           () => _set(f.copyWith(largestFirst: !f.largestFirst))),
-      if (f.isActive) MoneyPill('Clear', Icons.close_rounded, onTap: _clear),
     ];
     return SizedBox(
       height: 56,
@@ -203,8 +257,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
 
   static String _rangeLabel(DateTimeRange? r) {
     if (r == null) return 'All dates';
-    if (r == TransactionFilter.monthRange(r.start)) {
-      return DateFormat(r.start.year == DateTime.now().year ? 'MMMM' : 'MMM yyyy').format(r.start);
+    if (r == TransactionFilter.monthRange(MoneyMonth.of(r.start))) {
+      return MoneyMonth.label(MoneyMonth.of(r.start));
     }
     final day = DateFormat('d MMM');
     return r.start == r.end ? day.format(r.start) : '${day.format(r.start)} – ${day.format(r.end)}';
@@ -219,7 +273,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
 
   Future<void> _pickDates() async {
     final today = DateUtils.dateOnly(DateTime.now());
-    final month = DateTime(today.year, today.month);
+    final month = MoneyMonth.of(today);
     final choices = <(String, DateTimeRange?)>[
       ('This month', TransactionFilter.monthRange(month)),
       ('Last month', TransactionFilter.monthRange(DateTime(month.year, month.month - 1))),

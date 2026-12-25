@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:isar_community/isar.dart';
 import '../../models/raw_financial_transaction.dart';
 import '../notification_service.dart';
 import 'contact_service.dart';
@@ -403,7 +404,23 @@ class AndroidNotificationAdapter implements PaymentIngestionAdapter {
       rawTxns.add(raw);
     }
 
-    await messages.saveUnread(unread);
+    // Foreign payments the user already dealt with are kept by their hash.
+    final open = <UnreadMessage>[];
+    for (final m in unread) {
+      final hash = PaymentNotificationParser.computeRawHash(
+          packageName: 'sms:${m.title}', title: m.title, body: m.body, timestamp: m.timestamp);
+      if (await resolutionEngine.isar.rawFinancialTransactions.filter()
+              .rawHashEqualTo(hash)
+              .or()
+              .group((q) => q
+                  .rawBodyEqualTo(m.body)
+                  .timestampBetween(m.timestamp.subtract(const Duration(days: 1)), m.timestamp.add(const Duration(days: 1))))
+              .count() ==
+          0) {
+        open.add(m);
+      }
+    }
+    await messages.saveUnread(open);
     return await resolutionEngine.resolveBatch(
       rawTxns,
       sourceName: sourceName,

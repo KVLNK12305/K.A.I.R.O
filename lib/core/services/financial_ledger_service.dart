@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:isar_community/isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/message_format.dart';
+import '../models/money_plan.dart';
 import '../models/raw_financial_transaction.dart';
 import '../models/financial_event.dart';
 import '../models/account.dart';
@@ -13,6 +14,8 @@ import 'finance/account_balance_service.dart';
 import 'finance/category_service.dart';
 import 'finance/contact_service.dart';
 import 'finance/message_format_service.dart';
+import 'finance/money_plan_service.dart';
+import 'finance/money_settings.dart';
 import 'finance/payment_notification_parser.dart';
 import 'finance/payment_ingestion_adapter.dart';
 import 'finance/payment_resolution_engine.dart';
@@ -173,6 +176,8 @@ class FinancialLedgerService {
     int? destinationAccountId,
     String notes = '',
     DateTime? timestamp,
+    double? foreignAmount,
+    String? foreignCurrency,
   }) async {
     final event = FinancialEvent()
       ..amount = amount
@@ -183,6 +188,8 @@ class FinancialLedgerService {
       ..destinationAccountId = destinationAccountId
       ..notes = notes
       ..timestamp = timestamp ?? DateTime.now()
+      ..foreignAmount = foreignAmount
+      ..foreignCurrency = foreignCurrency
       ..source = 'manual'
       ..confidence = 'observed';
 
@@ -228,6 +235,8 @@ class FinancialLedgerService {
     int? sourceAccountId,
     String? notes,
     DateTime? timestamp,
+    double? Function()? foreignAmount,
+    String? foreignCurrency,
   }) async {
     final event = await isar.financialEvents.get(eventId);
     if (event == null) return;
@@ -294,6 +303,11 @@ class FinancialLedgerService {
       if (sourceAccountId != null) event.sourceAccountId = sourceAccountId;
       if (notes != null) event.notes = notes;
       if (timestamp != null) event.timestamp = timestamp;
+      if (foreignAmount != null) {
+        event
+          ..foreignAmount = foreignAmount()
+          ..foreignCurrency = event.foreignAmount == null ? null : foreignCurrency;
+      }
 
       await isar.financialEvents.put(event);
       await AccountBalanceService.refresh(isar);
@@ -343,8 +357,8 @@ class FinancialLedgerService {
   /// Deterministic Monthly Aggregation strictly separating consumption spending,
   /// capital allocations (investments), inter-account transfers, and inflows.
   Future<MonthlyFinancialSummary> getMonthlySummary(int year, int month) async {
-    final start = DateTime(year, month, 1, 0, 0, 0, 0, 0);
-    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999, 999);
+    final start = MoneyMonth.start(DateTime(year, month));
+    final end = MoneyMonth.end(DateTime(year, month));
 
     final allEvents = await isar.financialEvents
         .where()
@@ -352,7 +366,7 @@ class FinancialLedgerService {
         .findAll();
 
     final monthEvents = allEvents.where((e) {
-      return !e.timestamp.isBefore(start) && !e.timestamp.isAfter(end);
+      return !e.timestamp.isBefore(start) && e.timestamp.isBefore(end);
     }).toList();
 
     if (monthEvents.isEmpty) {
@@ -405,18 +419,15 @@ class FinancialLedgerService {
   /// Returns list of distinct calendar months that contain financial events,
   /// sorted chronologically descending. Always includes current month.
   Future<List<DateTime>> getAvailableMonths() async {
-    final now = DateTime.now();
-    final currentMonth = DateTime(now.year, now.month);
+    final currentMonth = MoneyMonth.of(DateTime.now());
 
     final events = await isar.financialEvents.where().sortByTimestampDesc().findAll();
     final set = <String, DateTime>{};
     set['${currentMonth.year}-${currentMonth.month}'] = currentMonth;
 
     for (final e in events) {
-      final key = '${e.timestamp.year}-${e.timestamp.month}';
-      if (!set.containsKey(key)) {
-        set[key] = DateTime(e.timestamp.year, e.timestamp.month);
-      }
+      final month = MoneyMonth.of(e.timestamp);
+      set['${month.year}-${month.month}'] = month;
     }
 
     final list = set.values.toList();
@@ -482,7 +493,33 @@ class FinancialLedgerService {
 
   Future<List<Account>> getAccounts() async {
     await seedDefaultAccountsIfEmpty();
-    return await isar.accounts.where().findAll();
+    final all = await isar.accounts.where().findAll();
+    int place(Account a) => a.position ?? 1 << 30;
+    return all..sort((a, b) => place(a) != place(b) ? place(a).compareTo(place(b)) : a.id.compareTo(b.id));
+  }
+
+  Future<void> reorderAccounts(List<int> ids) async {
+    await isar.writeTxn(() async {
+      for (final (i, id) in ids.indexed) {
+        final account = await isar.accounts.get(id);
+        if (account != null) await isar.accounts.put(account..position = i);
+      }
+    });
+  }
+
+  /// Removes an account. Its payments stay, without an account.
+  Future<void> deleteAccount(int id) async {
+    await isar.writeTxn(() async {
+      final events = await isar.financialEvents.filter().sourceAccountIdEqualTo(id).or().destinationAccountIdEqualTo(id).findAll();
+      for (final e in events) {
+        if (e.sourceAccountId == id) e.sourceAccountId = null;
+        if (e.destinationAccountId == id) e.destinationAccountId = null;
+      }
+      await isar.financialEvents.putAll(events);
+      final plans = await isar.plannedPayments.filter().accountIdEqualTo(id).findAll();
+      await isar.plannedPayments.putAll([for (final p in plans) p..accountId = null]);
+      await isar.accounts.delete(id);
+    });
   }
 
   /// Pure computation helper for pocket cash reconciliation.
@@ -684,6 +721,7 @@ class FinancialLedgerService {
     String? vpa,
     double? currentBalance,
     int? colorValue,
+    bool? excluded,
   }) async {
     final existing = id != null ? await isar.accounts.get(id) : null;
     final acc = existing ?? Account();
@@ -691,6 +729,7 @@ class FinancialLedgerService {
     final cleanVpa = vpa?.trim().toLowerCase() ?? '';
 
     acc.colorValue = colorValue ?? acc.colorValue;
+    acc.excluded = excluded ?? acc.excluded;
     acc.name = name.trim();
     acc.type = type;
     acc.institution = institution.trim();
@@ -735,6 +774,7 @@ class FinancialLedgerService {
     final result = await adapter.ingest(suppressReviewNotifications: suppressReviewNotifications);
     // Names are a nicety; never let them get in the way of recording a payment.
     await ContactService(isar).sync().catchError((_) => 0);
+    await MoneyPlanService(isar, this).matchPayments().catchError((_) => 0);
     return result;
   }
 
@@ -771,7 +811,7 @@ class FinancialLedgerService {
   }
 
   /// Raise when the reader improves, so messages it skipped before get another look.
-  static const _readerVersion = 4;
+  static const _readerVersion = 5;
   static const _readerVersionKey = 'kairo_sms_reader_version';
 
   /// Catches up on bank SMS since the last look: six months the first time, then only what's new.
@@ -893,7 +933,29 @@ class FinancialLedgerService {
     await resolutionEngine.resolveBatch(raws, sourceName: 'SMS');
     await isar.writeTxn(() => isar.unreadMessages.deleteAll(settled));
     await ContactService(isar).sync().catchError((_) => 0);
+    await MoneyPlanService(isar, this).matchPayments().catchError((_) => 0);
     return settled.length;
+  }
+
+  /// Finishes with a card payment in another currency: [event] is what the user entered for it, or null for "not a payment".
+  /// The message is kept, so reading the inbox again doesn't bring it back.
+  Future<void> settleForeign(UnreadMessage m, {FinancialEvent? event}) async {
+    final hash = PaymentNotificationParser.computeRawHash(
+        packageName: 'sms:${m.title}', title: m.title, body: m.body, timestamp: m.timestamp);
+    await isar.writeTxn(() async {
+      await isar.rawFinancialTransactions.put(RawFinancialTransaction()
+        ..source = 'SMS'
+        ..rawTitle = m.title
+        ..rawBody = m.body
+        ..timestamp = m.timestamp
+        ..amount = event?.amount ?? 0
+        ..rawHash = hash
+        ..ingestedAt = DateTime.now()
+        ..isResolved = event != null
+        ..resolvedFinancialEventId = event?.id);
+      if (event != null) await isar.financialEvents.put(event..rawHash = hash);
+      await isar.unreadMessages.delete(m.id);
+    });
   }
 
   /// The original SMS behind a payment, if it came from one.
@@ -953,8 +1015,7 @@ final recentFinancialEventsProvider = FutureProvider<List<FinancialEvent>>((ref)
 });
 
 final selectedMonthProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month);
+  return MoneyMonth.of(DateTime.now());
 });
 
 final monthlySummaryProvider = FutureProvider.family<MonthlyFinancialSummary, DateTime>((ref, month) async {

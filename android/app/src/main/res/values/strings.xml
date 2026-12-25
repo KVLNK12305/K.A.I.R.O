@@ -5,4 +5,7 @@
     <string name="widget_streak_flame_desc">Consecutive days with both Peaks completed.</string>
     <string name="widget_energy_arc_desc">Monitor your daily energy levels.</string>
     <string name="widget_task_pulse_desc">Quick overview of your active tasks.</string>
+    <string name="widget_money_label">Available</string>
+    <string name="widget_money_add">Add transaction</string>
+    <string name="widget_money_desc">Your balance, and a quick way to add a transaction.</string>
 </resources>

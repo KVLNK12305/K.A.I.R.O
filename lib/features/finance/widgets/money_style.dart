@@ -1,29 +1,40 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../core/services/finance/money_settings.dart';
 import 'category_style.dart';
 
 /// Look of the Money section, in the spirit of Ivy Wallet: near-black pages, solid blocks of
 /// colour, pills, very bold headings and big figures.
 abstract final class Money {
-  static const page = Color(0xFF111114);
-  static const card = Color(0xFF1C1C20);
-  static const raised = Color(0xFF2B2B30);
-  static const hairline = Color(0xFF35353B);
+  static bool get _light => MoneySettings.current.light;
+  static Color _pick(int dark, int light) => Color(_light ? light : dark);
 
-  static const text = Color(0xFFFAFAFA);
-  static const secondary = Color(0xFFB9B8BF);
-  static const muted = Color(0xFF9A99A1);
+  static Color get page => _pick(0xFF111114, 0xFFFAFAFC);
+  static Color get card => _pick(0xFF1C1C20, 0xFFEFEFF3);
+  static Color get raised => _pick(0xFF2B2B30, 0xFFE2E2E8);
+  static Color get hairline => _pick(0xFF35353B, 0xFFCFCFD7);
 
-  static const spent = Color(0xFFF29F30);
-  static const received = Color(0xFF14CC9E);
-  static const saved = Color(0xFF4CC3FF);
-  static const problem = Color(0xFFFF6078);
+  static Color get text => _pick(0xFFFAFAFA, 0xFF111114);
+  static Color get secondary => _pick(0xFFB9B8BF, 0xFF4E4D55);
+  static Color get muted => _pick(0xFF9A99A1, 0xFF65646D);
+
+  static Color get spent => _pick(0xFFF29F30, 0xFF9A5B00);
+  static Color get received => _pick(0xFF14CC9E, 0xFF08785C);
+  static Color get saved => _pick(0xFF4CC3FF, 0xFF0F6AAB);
+  static Color get problem => _pick(0xFFFF6078, 0xFFC81E3A);
   static const accent = Color(0xFF6B4DFF);
+
+  /// Text and icons on bright blocks, in either theme.
+  static const ink = Color(0xFF111114);
 
   static const green = LinearGradient(colors: [Color(0xFF14CC9E), Color(0xFF49F2C8)]);
   static const purple = LinearGradient(colors: [Color(0xFF5B3DF0), Color(0xFF7D62FF)]);
-  static const white = LinearGradient(colors: [Color(0xFFFAFAFA), Color(0xFFA9A8B0)]);
   static const orange = LinearGradient(colors: [Color(0xFFF29F30), Color(0xFFFFC06B)]);
+
+  /// Spending: white on dark pages, black on light ones.
+  static LinearGradient get plain => _light
+      ? const LinearGradient(colors: [Color(0xFF1D1D21), Color(0xFF4A4952)])
+      : const LinearGradient(colors: [Color(0xFFFAFAFA), Color(0xFFA9A8B0)]);
 
   // Both fonts are variable, so the weight goes to the font's own axis. Raleway defaults to
   // old-style digits, and Open Sans has no rupee sign, so it borrows Raleway's.
@@ -37,7 +48,7 @@ abstract final class Money {
         fontFeatures: const [FontFeature.liningFigures()],
         color: color,
       );
-  static TextStyle number(double size, {int weight = 700, Color color = text}) => TextStyle(
+  static TextStyle number(double size, {int weight = 700, Color? color}) => TextStyle(
         fontFamily: 'Open Sans',
         fontFamilyFallback: const ['Raleway'],
         fontSize: size,
@@ -45,19 +56,26 @@ abstract final class Money {
         letterSpacing: 0,
         fontWeight: FontWeight.values[weight ~/ 100 - 1],
         fontVariations: [FontVariation('wght', weight.toDouble())],
-        color: color,
+        color: color ?? text,
       );
 
-  static final title = _sans(24, 32, 800, text);
-  static final heading = _sans(20, 28, 800, text);
-  static final body = _sans(16, 24, 700, text);
-  static final button = _sans(15, 20, 700, text);
-  static final caption = _sans(14, 20, 500, secondary);
-  static final meta = _sans(12, 16, 600, muted);
-  static final figure = number(16);
+  static TextStyle get title => _sans(24, 32, 800, text);
+  static TextStyle get heading => _sans(20, 28, 800, text);
+  static TextStyle get body => _sans(16, 24, 700, text);
+  static TextStyle get button => _sans(15, 20, 700, text);
+  static TextStyle get caption => _sans(14, 20, 500, secondary);
+  static TextStyle get meta => _sans(12, 16, 600, muted);
+  static TextStyle get figure => number(16);
 
   static final _rupees = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
-  static String rupees(double amount) => _rupees.format(amount);
+  /// Shown in place of every amount while the user hides them.
+  static const hiddenAmount = '₹ ••••';
+  static bool get hidden => MoneySettings.current.hidden;
+
+  static String rupees(double amount) => hidden ? hiddenAmount : _rupees.format(amount);
+
+  static final _compact = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+  static String short(double amount) => hidden ? '₹ ••' : _compact.format(amount);
 
   static const maxCategories = 5;
 
@@ -74,11 +92,14 @@ abstract final class Money {
 class BigAmount extends StatelessWidget {
   final double amount;
   final double size;
-  final Color color;
-  const BigAmount(this.amount, {super.key, this.size = 40, this.color = Money.text});
+  final Color? color;
+  const BigAmount(this.amount, {super.key, this.size = 40, this.color});
 
   @override
   Widget build(BuildContext context) {
+    if (Money.hidden) {
+      return Text(Money.hiddenAmount, semanticsLabel: 'Amount hidden', style: Money.number(size, weight: 800, color: color));
+    }
     final paise = ((amount.abs() * 100).round() % 100).toString().padLeft(2, '0');
     final whole = NumberFormat.decimalPattern('en_IN').format((amount.abs() * 100).round() ~/ 100);
     return Semantics(
@@ -117,7 +138,7 @@ class MoneyPill extends StatelessWidget {
     final ink = color == null ? Money.text : inkOn(color!);
     return Material(
       color: color ?? Colors.transparent,
-      shape: StadiumBorder(side: color == null ? const BorderSide(color: Money.hairline, width: 2) : BorderSide.none),
+      shape: StadiumBorder(side: color == null ? BorderSide(color: Money.hairline, width: 2) : BorderSide.none),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -345,7 +366,7 @@ class MoneyChoices<T> extends StatelessWidget {
               selected: value == selected,
               onSelected: onSelected == null ? null : (_) => onSelected!(value),
               showCheckmark: false,
-              labelStyle: Money.button.copyWith(fontSize: 14, color: Money.text),
+              labelStyle: Money.button.copyWith(fontSize: 14, color: value == selected ? Colors.white : Money.text),
               selectedColor: Money.accent,
               backgroundColor: Colors.transparent,
               disabledColor: Money.card,
@@ -375,7 +396,7 @@ Future<T?> showMoneySheet<T>(BuildContext context, {required String title, Strin
               width: 32,
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(color: const Color(0xFF45454A), borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(color: Money.hairline, borderRadius: BorderRadius.circular(2)),
             ),
           ),
           Text(title, style: Money.heading),
@@ -394,4 +415,167 @@ void showMoneyMessage(BuildContext context, String message) {
     backgroundColor: Money.raised,
     content: Text(message, style: Money.body),
   ));
+}
+
+/// A slim list line: a round icon, two lines of text, and a figure.
+class MoneyRow extends StatelessWidget {
+  final Widget leading;
+  final String title;
+  final String? subtitle;
+  final Widget? below;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  const MoneyRow({super.key, required this.leading, required this.title, this.subtitle, this.below, this.trailing, this.onTap});
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                leading,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: Money.button, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      if (subtitle != null) Text(subtitle!, style: Money.meta, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ?below,
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class RoundIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const RoundIcon(this.icon, this.color, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        child: Icon(icon, size: 20, color: inkOn(color)),
+      );
+}
+
+/// Rows that belong together, on one card.
+class MoneyGroup extends StatelessWidget {
+  final List<Widget> children;
+  const MoneyGroup(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      MoneyCard(padding: const EdgeInsets.symmetric(vertical: 4), child: Column(children: children));
+}
+
+/// How far along something is. Colour is backed up by the text beside it.
+class MoneyBar extends StatelessWidget {
+  final double share;
+  final Color color;
+  const MoneyBar(this.share, this.color, {super.key});
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: LinearProgressIndicator(
+          value: share.isFinite ? share.clamp(0, 1).toDouble() : 0,
+          minHeight: 8,
+          color: color,
+          backgroundColor: Money.hairline,
+        ),
+      );
+}
+
+/// One column on a phone. Two on a tablet, or a phone on its side.
+class MoneyColumns extends StatelessWidget {
+  final List<Widget> first;
+  final List<Widget> second;
+  const MoneyColumns({super.key, required this.first, required this.second});
+
+  static const wide = 700.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (_, box) {
+          Widget column(List<Widget> children) =>
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+          if (box.maxWidth < wide || first.isEmpty || second.isEmpty) return column([...first, ...second]);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: column(first)),
+              const SizedBox(width: 24),
+              Expanded(child: column(second)),
+            ],
+          );
+        },
+      );
+}
+
+/// Ask before something that can't be undone.
+Future<bool> confirmMoney(BuildContext context, {required String title, required String note, String action = 'Delete'}) async {
+  final sure = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: Money.raised,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(title, style: Money.heading),
+      content: Text(note, style: Money.caption),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text('Keep it', style: Money.button),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(action, style: Money.button.copyWith(color: Money.problem)),
+        ),
+      ],
+    ),
+  );
+  return sure == true;
+}
+
+PreferredSizeWidget moneyAppBar(String title, {List<Widget>? actions}) => AppBar(
+      backgroundColor: Money.page,
+      foregroundColor: Money.text,
+      iconTheme: IconThemeData(color: Money.text),
+      surfaceTintColor: Colors.transparent,
+      centerTitle: false,
+      title: Text(title, style: Money.title),
+      actions: actions,
+    );
+
+class MoneySwitch extends StatelessWidget {
+  final String label;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+  final String? note;
+  const MoneySwitch(this.label, this.on, this.onChanged, {super.key, this.note});
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+        value: on,
+        onChanged: onChanged,
+        contentPadding: EdgeInsets.zero,
+        title: Text(label, style: Money.button),
+        subtitle: note == null ? null : Text(note!, style: Money.meta),
+        activeThumbColor: Colors.white,
+        activeTrackColor: Money.accent,
+        inactiveThumbColor: Money.muted,
+        inactiveTrackColor: Money.raised,
+      );
 }

@@ -1,5 +1,6 @@
 import '../../models/financial_event.dart';
 import 'contact_service.dart';
+import 'money_settings.dart';
 
 class MonthlyTrendPoint {
   final DateTime month;
@@ -138,14 +139,14 @@ class FinanceAnalyticsService {
     for (int i = safeMonths - 1; i >= 0; i--) {
       months.add(DateTime(normAnchor.year, normAnchor.month - i));
     }
-    final windowStart = DateTime(months.first.year, months.first.month, 1);
-    final windowEnd = DateTime(normAnchor.year, normAnchor.month + 1, 0, 23, 59, 59, 999);
+    final windowStart = MoneyMonth.start(months.first);
+    final windowEnd = MoneyMonth.end(normAnchor);
 
     final monthlyBuckets = <String, _MonthMutable>{
       for (final m in months) _monthKey(m): _MonthMutable(m),
     };
 
-    final daysInAnchor = DateTime(normAnchor.year, normAnchor.month + 1, 0).day;
+    final daysInAnchor = MoneyMonth.days(normAnchor);
     final dailyTotals = List<double>.filled(daysInAnchor + 1, 0.0);
 
     final categoryTotals = <String, double>{};
@@ -158,17 +159,18 @@ class FinanceAnalyticsService {
     int selfTransferCount = 0;
 
     for (final e in allEvents) {
-      if (e.timestamp.isBefore(windowStart) || e.timestamp.isAfter(windowEnd)) {
+      if (e.timestamp.isBefore(windowStart) || !e.timestamp.isBefore(windowEnd)) {
         continue;
       }
 
-      final key = '${e.timestamp.year}-${e.timestamp.month}';
+      final month = MoneyMonth.of(e.timestamp);
+      final key = _monthKey(month);
       final bucket = monthlyBuckets[key];
       if (bucket == null) continue;
 
       bucket.txnCount++;
       final isAnchorMonth =
-          e.timestamp.year == normAnchor.year && e.timestamp.month == normAnchor.month;
+          month.year == normAnchor.year && month.month == normAnchor.month;
 
       if (e.isSelfTransfer || e.type == FinancialEventType.transfer) {
         bucket.transfers += e.amount;
@@ -181,9 +183,7 @@ class FinanceAnalyticsService {
           bucket.outflow += e.amount;
           windowOutflow += e.amount;
 
-          if (isAnchorMonth && e.timestamp.day >= 1 && e.timestamp.day <= daysInAnchor) {
-            dailyTotals[e.timestamp.day] += e.amount;
-          }
+          if (isAnchorMonth) dailyTotals[MoneyMonth.dayNumber(normAnchor, e.timestamp)] += e.amount;
 
           final cat = e.category.trim().isNotEmpty ? e.category.trim() : 'General';
           categoryTotals[cat] = (categoryTotals[cat] ?? 0.0) + e.amount;
@@ -273,9 +273,7 @@ class FinanceAnalyticsService {
       );
     }
 
-    final isCurrentCalendarMonth =
-        normAnchor.year == now.year && normAnchor.month == now.month;
-    final elapsedDays = isCurrentCalendarMonth ? (now.day < 1 ? 1 : now.day) : daysInAnchor;
+    final elapsedDays = MoneyMonth.of(now) == normAnchor ? MoneyMonth.dayNumber(normAnchor, now) : daysInAnchor;
     final dailyRunRate = anchorPoint.outflow / elapsedDays;
 
     // Ranked categories (window)

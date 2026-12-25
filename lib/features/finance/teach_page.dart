@@ -10,10 +10,10 @@ import 'widgets/money_style.dart';
 enum _Kind { spent, received, balance, notPayment }
 
 enum _Part {
-  amount('Amount', Money.received),
+  amount('Amount', Color(0xFF14CC9E)),
   payee('Who', Color(0xFFFF6BD6)),
-  balance('Balance', Money.saved),
-  account('Account', Money.spent);
+  balance('Balance', Color(0xFF4CC3FF)),
+  account('Account', Color(0xFFF29F30));
 
   final String label;
   final Color color;
@@ -136,12 +136,7 @@ class _TeachPageState extends ConsumerState<TeachPage> {
     final marking = _kind != null && _kind != _Kind.notPayment;
     return Scaffold(
       backgroundColor: Money.page,
-      appBar: AppBar(
-        backgroundColor: Money.page,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: false,
-        title: Text('Read this message', style: Money.title),
-      ),
+      appBar: moneyAppBar('Read this message'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
@@ -284,7 +279,7 @@ class _TeachPageState extends ConsumerState<TeachPage> {
                       _active = p;
                     }),
                     tooltip: 'Clear ${p.label.toLowerCase()}',
-                    icon: const Icon(Icons.close_rounded, size: 20, color: Money.muted),
+                    icon: Icon(Icons.close_rounded, size: 20, color: Money.muted),
                   ),
               ],
             ),

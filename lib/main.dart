@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
 import 'Nav/splash_screen.dart';
 import 'core/theme/app_theme.dart';
+import 'core/services/finance/money_plan_service.dart';
+import 'core/services/finance/money_settings.dart';
 import 'core/services/kairo_isar.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/google_api_service.dart';
@@ -25,6 +27,7 @@ Future<void> main() async {
 
   // 2. Open the database (schemas are listed in kairo_isar.dart)
   isar = await openKairoIsar();
+  await MoneySettings.load();
 
   // 3. Sync home screen widgets
   HomeWidgetSyncService.syncAllWidgets().catchError((e) {
@@ -59,6 +62,7 @@ Future<void> _initNotifications() async {
     await NotificationService().init();
     await NotificationService().scheduleContextualNotifications(isar);
     await AccountabilityService(isar).runAccountabilityChecks();
+    await MoneyPlanService(isar, FinancialLedgerService(isar)).updateReminders();
 
     final prefs = await SharedPreferences.getInstance();
     final adaptiveEnabled = prefs.getBool('kairo_adaptive_alarms_enabled') ?? true;

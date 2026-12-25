@@ -9,7 +9,9 @@ import 'package:isar_community/isar.dart';
 import '../models/daily_plan.dart';
 import '../models/decision_log.dart';
 import '../models/financial_event.dart';
+import '../models/money_plan.dart';
 import 'finance/contact_service.dart';
+import 'finance/money_settings.dart';
 import 'finance/review_action_handler.dart';
 import 'kairo_isar.dart';
 
@@ -183,6 +185,41 @@ class NotificationService {
       await schedule(AndroidScheduleMode.exactAllowWhileIdle);
     } catch (_) {
       await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+    }
+  }
+
+  static const _plannedIds = 90000;
+
+  /// One reminder on the morning each planned payment is due. Replaces all earlier ones.
+  Future<void> schedulePlannedReminders(List<PlannedPayment> plans) async {
+    if (!Platform.isAndroid) return;
+    if (!_initialized) await init();
+    for (final waiting in await _notifications.pendingNotificationRequests()) {
+      if (waiting.id >= _plannedIds) await _notifications.cancel(id: waiting.id);
+    }
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'kairo_planned_payment_v1',
+        'Planned payments',
+        channelDescription: 'Reminds you on the day a planned payment is due',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@drawable/ic_notification',
+        visibility: NotificationVisibility.private,
+      ),
+    );
+    for (final p in plans.where((p) => p.remind)) {
+      final at = tz.TZDateTime(tz.local, p.nextDue.year, p.nextDue.month, p.nextDue.day, 9);
+      if (at.isBefore(tz.TZDateTime.now(tz.local))) continue;
+      final incoming = p.type == FinancialEventType.inflow;
+      await _notifications.zonedSchedule(
+        id: _plannedIds + p.id,
+        title: '${p.title} is ${incoming ? 'expected' : 'due'} today',
+        body: MoneySettings.current.hidden || MoneySettings.current.locked ? 'Open Money to see it' : '₹${p.amount.toStringAsFixed(0)}',
+        scheduledDate: at,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
     }
   }
 

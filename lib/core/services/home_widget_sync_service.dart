@@ -3,10 +3,13 @@ import 'package:home_widget/home_widget.dart';
 import 'package:isar_community/isar.dart';
 import 'package:intl/intl.dart';
 import '../../main.dart';
+import '../models/account.dart';
 import '../models/daily_plan.dart';
 import '../models/focus_session.dart';
 import '../models/sleep_log.dart';
 import '../models/gita_shloka.dart';
+import 'finance/account_balance_service.dart';
+import 'finance/money_settings.dart';
 import 'streak_service.dart';
 import 'wellbeing_service.dart';
 import 'time_audit_service.dart';
@@ -22,8 +25,29 @@ class HomeWidgetSyncService {
       await syncEnergyArcData();
       await syncQuotePrismData();
       await syncDailyAuditData();
+      await syncMoneyWidget();
     } catch (e) {
       debugPrint('Error syncing home widgets: $e');
+    }
+  }
+
+  /// Balance and quick add. Shows dots while amounts are hidden or Money is locked.
+  static Future<void> syncMoneyWidget() async {
+    try {
+      final settings = MoneySettings.current;
+      final accounts = (await isar.accounts.where().findAll()).where(isAvailable).toList();
+      final rupees = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+      final text = settings.hidden || settings.locked
+          ? '₹ ••••'
+          : (accounts.isEmpty ? 'No balance yet' : rupees.format(sumOf(accounts)));
+      await HomeWidget.saveWidgetData<String>('money_balance', text);
+      await HomeWidget.updateWidget(
+        name: 'MoneyWidgetProvider',
+        androidName: 'MoneyWidgetProvider',
+        qualifiedAndroidName: 'com.kairo.app.widgets.MoneyWidgetProvider',
+      );
+    } catch (e) {
+      debugPrint('Error syncing Money widget: $e');
     }
   }
 

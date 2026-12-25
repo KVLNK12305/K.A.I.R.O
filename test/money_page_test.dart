@@ -14,7 +14,12 @@ import 'package:kairo/features/finance/finance_page.dart';
 import 'package:kairo/features/finance/teach_page.dart';
 import 'package:kairo/features/finance/transactions_page.dart';
 import 'package:kairo/features/finance/widgets/transaction_card.dart';
-import 'package:kairo/features/finance/trends_page.dart';
+import 'package:kairo/core/models/money_plan.dart';
+import 'package:kairo/core/services/finance/money_plan_service.dart';
+import 'package:kairo/core/services/finance/money_settings.dart';
+import 'package:kairo/features/finance/widgets/money_lock.dart';
+import 'package:kairo/features/finance/widgets/plan_sheets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kairo/features/finance/widgets/money_charts.dart';
 import 'package:kairo/features/finance/widgets/money_sheets.dart';
 import 'package:kairo/features/finance/widgets/money_style.dart';
@@ -72,6 +77,12 @@ Future<void> _addSampleData() async {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    MoneySettings.current = const MoneySettings();
+    MoneyLock.isOpen = false;
+  });
+
   Future<void> settle(WidgetTester t) async {
     for (var i = 0; i < 24; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
@@ -107,13 +118,14 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('shows the month, accounts, tags, categories and transactions', (t) async {
-    await open(t, const FinancePage(), size: const Size(412, 2600), shot: 'money');
-    for (final text in ['Accounts', 'Needs a tag', 'Tags', 'Available', 'Owed', 'Set balance', 'Latest']) {
+  testWidgets('home shows the total split, the month, tags and the latest payments', (t) async {
+    await open(t, const FinancePage(), size: const Size(412, 1500), shot: 'home');
+    for (final text in ['Available', 'Needs a tag', 'Latest', 'Income', 'Expenses']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
-    expect(find.bySemanticsLabel('₹49,560.00'), findsOneWidget, reason: 'bank plus cash, without the card or investments');
-    expect(find.byType(MonthDial), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('₹49,560.00')), findsOneWidget, reason: 'bank plus cash, without the card or investments');
+    expect(find.text('Bank ₹48,210  +  Wallet ₹1,350'), findsOneWidget);
+    expect(find.byType(TransactionCard), findsNWidgets(5));
     await close(t);
   });
 
@@ -138,9 +150,149 @@ void main() {
   Finder field(String label) =>
       find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == label);
 
+  testWidgets('plan: add, pay and skip a payment, set a budget, track a loan', (t) async {
+    await open(t, const FinancePage(tab: MoneyTab.plan), size: const Size(412, 2200));
+    expect(find.textContaining('you’ll have'), findsOneWidget);
+    Future<void> add(String section) => tapOn(
+        t, find.descendant(of: find.ancestor(of: find.text(section), matching: find.byType(MoneyHeading)), matching: find.text('Add')));
+    Finder save() => find.widgetWithText(MoneyButton, 'Save');
+
+    await add('Planned payments');
+    await tapOn(t, save());
+    expect(find.text('Enter a name'), findsOneWidget);
+    await t.enterText(field('Name'), 'Broadband');
+    await t.enterText(field('Amount'), '999');
+    await tapOn(t, save());
+    expect(find.text('Broadband'), findsOneWidget);
+    expect(find.textContaining('Today'), findsOneWidget);
+    await tapOn(t, find.text('Pay'));
+    expect(find.text('Pay'), findsNothing, reason: 'the next one is a month away');
+    final paid = await t.runAsync(() => app.isar.financialEvents.filter().merchantOrEntityEqualTo('Broadband').findAll());
+    expect(paid!.map((e) => (e.amount, e.source)), [(999.0, MoneyPlanService.paidByHand)]);
+
+    await add('Budgets');
+    await t.enterText(field('Limit for the month'), '100');
+    await tapOn(t, find.widgetWithText(MoneyPill, 'Shopping'));
+    await tapOn(t, save());
+    expect(find.text('over'), findsOneWidget);
+
+    await add('Loans');
+    await t.enterText(field('Who owes you'), 'Asha');
+    await t.enterText(field('Amount'), '500');
+    await tapOn(t, save());
+    await tapOn(t, find.text('Asha'));
+    await t.enterText(field('They paid you'), '600');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Add repayment'));
+    expect(find.textContaining('Only ₹500 is left'), findsOneWidget);
+    await t.enterText(field('They paid you'), '200');
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Add repayment'));
+    expect(find.text('₹200 of ₹500 paid back'), findsOneWidget);
+    if (_shots != null) await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_shots/loan.png'));
+    await t.tapAt(const Offset(200, 20));
+    await settle(t);
+
+    await tapOn(t, find.text('Set'));
+    await t.enterText(field('Goal'), '100000');
+    await tapOn(t, save());
+    expect(find.textContaining('to go'), findsOneWidget);
+    if (_shots != null) await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_shots/plan.png'));
+    await close(t);
+  });
+
+  testWidgets('hiding amounts hides all of them, everywhere', (t) async {
+    await open(t, const FinancePage(), size: const Size(412, 1500));
+    await tapOn(t, find.byTooltip('Hide amounts'));
+    for (final tab in ['Home', 'Accounts', 'Plan', 'Stats']) {
+      await tapOn(t, find.text(tab));
+      final shown = [for (final w in t.widgetList<Text>(find.byType(Text))) w.data ?? w.textSpan?.toPlainText() ?? ''];
+      expect(shown.where((s) => RegExp(r'₹\s?\d').hasMatch(s)), isEmpty, reason: tab);
+    }
+    expect(MoneySettings.current.hidden, isTrue);
+    await tapOn(t, find.byTooltip('Show amounts'));
+    await tapOn(t, find.text('Home'));
+    expect(find.textContaining('₹48,210'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a locked page shows nothing until the phone confirms', (t) async {
+    MoneySettings.current = const MoneySettings(locked: true);
+    final answers = [UnlockResult.cancelled, UnlockResult.ok];
+    await open(t, MoneyLock(ask: () async => answers.removeAt(0), child: const Text('Secret')), sample: false);
+    expect(find.text('Secret'), findsNothing);
+    await tapOn(t, find.text('Unlock'));
+    expect(find.text('Secret'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a payment in another currency is saved in rupees', (t) async {
+    const body = 'USD 20.00 spent on Card XX9012 at OPENAI. Avl Lmt Rs 50,000';
+    await open(t, const FinancePage(),
+        size: const Size(412, 1500),
+        seed: () => MessageFormatService(app.isar).saveUnread([MessageFormatService.unreadFrom('VM-ANYBNK-S', body, DateTime.now())]));
+    await tapOn(t, find.text('Paid in another currency'));
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    expect(find.text('Enter how many rupees one USD is'), findsOneWidget);
+    await t.enterText(field('One USD in rupees'), '85.5');
+    await t.pump();
+    expect(find.text('That’s ₹1,710'), findsOneWidget);
+    if (_shots != null) await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_shots/foreign.png'));
+    await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
+    expect(find.text('Paid in another currency'), findsNothing);
+    final e = (await t.runAsync(() => app.isar.financialEvents.filter().merchantOrEntityEqualTo('Openai').findFirst()))!;
+    expect((e.amount, e.foreignAmount), (1710.0, 20.0));
+    expect(MoneySettings.current.rates['USD'], 85.5, reason: 'offered next time');
+    await close(t);
+  });
+
+  Future<void> addPlans() async {
+    final now = DateTime.now();
+    final plans = MoneyPlanService(app.isar, FinancialLedgerService(app.isar));
+    PlannedPayment plan(String title, double amount, int days, String tag, {FinancialEventType type = FinancialEventType.outflow}) {
+      final due = DateTime(now.year, now.month, now.day + days);
+      return PlannedPayment()..title = title..amount = amount..nextDue = due..anchorDay = due.day..category = tag..type = type;
+    }
+
+    await plans.savePlanned(plan('House rent', 12000, -2, 'Bills'));
+    await plans.savePlanned(plan('Spotify', 119, 2, 'Subscriptions'));
+    await plans.savePlanned(plan('Salary', 62000, 12, 'Income', type: FinancialEventType.inflow));
+    await plans.saveBudget(MoneyBudget()..name = 'All spending'..amount = 30000);
+    await plans.saveBudget(MoneyBudget()..name = 'Food'..amount = 2000..tags = ['Food', 'Chai']);
+    await plans.saveLoan(MoneyLoan()..person = 'Asha'..amount = 5000..date = now);
+    await plans.saveLoan(MoneyLoan()..person = 'Ravi'..amount = 1200..lent = false..date = now);
+  }
+
+  testWidgets('every tab fits small phones with large text, tablets, and phones on their side', (t) async {
+    for (final (name, size, scale) in [('small', const Size(320, 2600), 1.6), ('tablet', const Size(1000, 1300), 1.0), ('side', const Size(915, 412), 1.0)]) {
+      for (final tab in MoneyTab.values) {
+        MoneySettings.current = const MoneySettings(goal: 100000);
+        await open(t, FinancePage(tab: tab), seed: addPlans, size: size, textScale: scale, shot: '${name}_${tab.name}');
+        expect(t.takeException(), isNull, reason: '$name ${tab.name}');
+        await close(t);
+      }
+    }
+  });
+
+  testWidgets('sheets fit a small phone with large text', (t) async {
+    for (final Widget sheet in const [PlannedSheet(), BudgetSheet(), LoanSheet(), GoalSheet()]) {
+      await open(t, Scaffold(body: SingleChildScrollView(child: sheet)), sample: false, size: const Size(320, 700), textScale: 1.6);
+      expect(t.takeException(), isNull, reason: '$sheet');
+      await close(t);
+    }
+  });
+
+  testWidgets('works in the light theme', (t) async {
+    MoneySettings.current = const MoneySettings(light: true, goal: 100000);
+    for (final tab in MoneyTab.values) {
+      await open(t, FinancePage(tab: tab), seed: addPlans, size: const Size(412, 1500), shot: 'light_${tab.name}');
+      expect(t.takeException(), isNull);
+      await close(t);
+    }
+  });
+
   testWidgets('a payment can be corrected, then deleted', (t) async {
     await open(t, const FinancePage(), size: const Size(412, 2600));
     final total = await t.runAsync(() => app.isar.financialEvents.count());
+    await tapOn(t, find.text('Search'));
     await tapOn(t, find.descendant(of: find.byType(TransactionCard), matching: find.text('Swiggy')).first);
     expect(find.text('Edit transaction'), findsOneWidget);
     await tapOn(t, find.byKey(const ValueKey('key <')));
@@ -161,7 +313,9 @@ void main() {
   });
 
   testWidgets('an account can be edited, and bad entries are explained', (t) async {
-    await open(t, const FinancePage(), size: const Size(412, 1600));
+    await open(t, const FinancePage(tab: MoneyTab.accounts), size: const Size(412, 1800), shot: 'accounts');
+    expect(find.text('Owed'), findsOneWidget);
+    expect(find.text('Set balance'), findsOneWidget);
     await tapOn(t, find.text('HDFC Bank').first);
     await t.enterText(field('Name'), '');
     await t.enterText(field('Balance right now'), 'lots');
@@ -177,8 +331,9 @@ void main() {
   });
 
   testWidgets('counting cash records the difference', (t) async {
-    await open(t, const FinancePage(), size: const Size(412, 1600));
+    await open(t, const FinancePage(tab: MoneyTab.accounts), size: const Size(412, 1800));
     await tapOn(t, find.text('Cash').first);
+    await tapOn(t, find.text('Count cash'));
     await tapOn(t, find.widgetWithText(MoneyButton, 'Save'));
     expect(find.text('Enter the amount you have'), findsOneWidget);
     await t.enterText(field('What you have now'), '1000');
@@ -194,13 +349,21 @@ void main() {
     await open(t, const TransactionsPage(TransactionFilter()), contacts: true, seed: payPeople, size: const Size(1400, 1200));
     String count() => (t.widgetList<Text>(find.textContaining(RegExp(r'^\d+ transactions?$'))).single).data!;
     Finder pill(String label) => find.widgetWithText(MoneyPill, label);
+    final row = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right).first;
+    Future<void> tapFilter(String label) async {
+      t.state<ScrollableState>(row).position.jumpTo(0);
+      await t.pump();
+      await t.scrollUntilVisible(pill(label), 100, scrollable: row);
+      await tapOn(t, pill(label));
+    }
+
     final all = count();
     Future<void> clear() async {
-      await tapOn(t, pill('Clear'));
+      await tapFilter('Clear');
       expect(count(), all);
     }
 
-    await tapOn(t, pill('Amount'));
+    await tapFilter('Amount');
     await t.enterText(field('From'), '500');
     await t.enterText(field('To'), '100');
     await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
@@ -211,31 +374,31 @@ void main() {
     expect(count(), isNot(all));
     await clear();
 
-    await tapOn(t, pill('Contacts'));
+    await tapFilter('Contacts');
     await tapOn(t, pill('Not in contacts'));
     await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
     expect(count(), '1 transaction');
     await clear();
 
-    await tapOn(t, pill('Account'));
+    await tapFilter('Account');
     await tapOn(t, pill('ICICI card'));
     await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
     expect(find.text('Nothing matches'), findsOneWidget);
     await clear();
 
-    await tapOn(t, pill('Tag'));
+    await tapFilter('Tag');
     await tapOn(t, pill('No tag').last);
     await tapOn(t, find.widgetWithText(MoneyButton, 'Done'));
     expect(count(), '1 transaction');
     expect(find.text('Ramesh K'), findsOneWidget);
     await clear();
 
-    await tapOn(t, pill('All dates'));
+    await tapFilter('All dates');
     await tapOn(t, find.text('This month'));
     expect(count(), isNot(all));
     await clear();
 
-    await tapOn(t, pill('Newest first'));
+    await tapFilter('Newest first');
     expect(t.widget<TransactionCard>(find.byType(TransactionCard).first).event.amount, 62000);
     await close(t);
   });
@@ -291,7 +454,7 @@ void main() {
   });
 
   testWidgets('a tag on the page opens its payments', (t) async {
-    await open(t, const FinancePage(), size: const Size(412, 2600));
+    await open(t, const FinancePage(tab: MoneyTab.stats), size: const Size(412, 2600));
     await t.tap(find.descendant(of: find.byType(CategoryList), matching: find.text('Shopping')));
     await settle(t);
     expect(find.byType(TransactionsPage), findsOneWidget);
@@ -344,7 +507,8 @@ void main() {
   });
 
   testWidgets('trends show the flow and earlier months', (t) async {
-    await open(t, const TrendsPage(), size: const Size(412, 2000), shot: 'trends');
+    await open(t, const FinancePage(tab: MoneyTab.stats), size: const Size(412, 2600), shot: 'stats');
+    expect(find.byType(MonthDial), findsOneWidget);
     expect(find.byType(FlowChart), findsOneWidget);
     expect(find.byType(SpendChart), findsOneWidget);
     expect(find.text('Spending by month'), findsOneWidget);
@@ -369,7 +533,7 @@ void main() {
   });
 
   testWidgets('trends fit a small phone with large text', (t) async {
-    await open(t, const TrendsPage(), size: const Size(320, 3000), textScale: 1.6, shot: 'trends_large_text');
+    await open(t, const FinancePage(tab: MoneyTab.stats), size: const Size(320, 3000), textScale: 1.6, shot: 'trends_large_text');
     expect(t.takeException(), isNull);
     await close(t);
   });
@@ -409,6 +573,7 @@ void main() {
   testWidgets('tags can be made, renamed and used on a waiting payment', (t) async {
     await open(t, const FinancePage(), size: const Size(412, 2600));
     Future<void> tap(Finder f) async {
+      await t.ensureVisible(f);
       await t.tap(f);
       await settle(t);
     }
@@ -424,7 +589,8 @@ void main() {
     await tap(find.widgetWithText(MoneyButton, 'Save'));
     expect(find.text('Needs a tag'), findsNothing, reason: 'the new tag is applied straight away');
 
-    await tap(find.text('Edit'));
+    await tap(find.byTooltip('More'));
+    await tap(find.text('Edit tags'));
     if (_shots != null) await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_shots/tags.png'));
     await tap(find.text('Books').last);
     await t.enterText(find.byType(TextField).first, 'Reading');

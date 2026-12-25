@@ -175,6 +175,24 @@ class PaymentNotificationParser {
   /// Paid in another currency, with no rupee amount given.
   static bool isForeign(String text) => _foreignRegex.hasMatch(text) && !_amountRegex.hasMatch(_withoutBalances(text));
 
+  /// The currency and amount of a payment that [isForeign].
+  static (String, double)? foreignPart(String text) {
+    const symbols = {r'$': 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY'};
+    final m = RegExp(r'(?:\b(USD|EUR|GBP|AED|SGD|AUD|CAD|JPY|CHF|THB|MYR|HKD|SAR|QAR|NZD)|([$€£¥]))\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(USD|EUR|GBP|AED|SGD|AUD|CAD|JPY|CHF|THB|MYR|HKD|SAR|QAR|NZD)\b',
+            caseSensitive: false)
+        .firstMatch(text);
+    if (m == null) return null;
+    final amount = double.tryParse((m.group(3) ?? m.group(4))!.replaceAll(',', ''));
+    final code = (m.group(1) ?? m.group(5))?.toUpperCase() ?? symbols[m.group(2)];
+    return amount == null || code == null ? null : (code, amount);
+  }
+
+  /// Who a foreign payment went to, as far as the message says.
+  static String foreignPayee(String body) {
+    final parser = PaymentNotificationParser();
+    return parser._normalizeMerchant(parser._extractRawMerchant('', body)).replaceFirst(RegExp(r'[.\s]+$'), '');
+  }
+
   static String _withoutBalances(String text) {
     final rest = text.replaceAll(_limitRegex, ' ');
     final balance = _findBalance(rest);
@@ -477,7 +495,7 @@ class PaymentNotificationParser {
     final aboutAccount = _accountHintRegex.hasMatch(text) ||
         _utr12Regex.hasMatch(text) ||
         RegExp(r'(?:[xX]{2,}|\*{2,})\d{3,}').hasMatch(text);
-    return aboutAccount && !isForeign(text) && (_amountRegex.hasMatch(text) || _findBalance(text) != null);
+    return aboutAccount && (isForeign(text) || _amountRegex.hasMatch(text) || _findBalance(text) != null);
   }
 
   /// First guesses at the parts of [body], for the user to confirm.
