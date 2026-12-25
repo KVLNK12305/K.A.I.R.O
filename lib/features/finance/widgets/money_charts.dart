@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import '../../../core/services/finance/paise.dart';
 import '../../../core/models/financial_event.dart';
 import '../../../core/services/finance/finance_analytics_service.dart';
 import '../../../core/services/finance/money_settings.dart';
@@ -28,11 +29,11 @@ class MonthSpending {
     final daily = List.filled(days, 0.0);
     FinancialEvent? pay;
     for (final e in events) {
-      if (isSpending(e)) daily[dayOf(e) - 1] += e.amount;
+      if (isSpending(e)) daily[dayOf(e) - 1] = addMoney(daily[dayOf(e) - 1], e.amount);
       if (e.category == 'Salary' && e.type == FinancialEventType.inflow && e.amount > (pay?.amount ?? 0)) pay = e;
     }
     var sum = 0.0;
-    final running = [for (final d in daily) sum += d];
+    final running = [for (final d in daily) sum = addMoney(sum, d)];
     final isCurrent = MoneyMonth.of(now) == DateTime(month.year, month.month);
     final peak = daily.reduce(math.max);
     return MonthSpending._(
@@ -201,7 +202,7 @@ class MonthDial extends StatelessWidget {
   Widget build(BuildContext context) {
     final days = List.generate(spending.daily.length, (_) => <String, double>{});
     for (final e in events.where(isSpending)) {
-      days[MoneyMonth.dayNumber(spending.month, e.timestamp).clamp(1, days.length) - 1].update(e.category, (v) => v + e.amount, ifAbsent: () => e.amount);
+      days[MoneyMonth.dayNumber(spending.month, e.timestamp).clamp(1, days.length) - 1].update(e.category, (v) => addMoney(v, e.amount), ifAbsent: () => e.amount);
     }
     final total = spending.running.last;
     final peak = spending.biggestDay;
@@ -345,8 +346,8 @@ class MoneyFlow {
 
   factory MoneyFlow.of({required double income, required double invested, required Map<String, double> byCategory, CategoryStyles styles = const CategoryStyles()}) {
     final categories = Money.topCategories(byCategory);
-    final used = categories.fold<double>(invested, (s, c) => s + c.$2);
-    final left = income - used;
+    final used = sumMoney([invested, ...categories.map((c) => c.$2)]);
+    final left = subtractMoney(income, used);
     return MoneyFlow([
       if (income > 0) ('Received', income, Money.received),
       if (left < 0) ('From balance', -left, Money.muted),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../core/services/finance/paise.dart';
 import '../../../core/models/account.dart';
 import '../../../core/models/financial_event.dart';
 import '../../../core/models/message_format.dart';
@@ -793,7 +794,7 @@ class _CountSheetState extends ConsumerState<CountSheet> {
   String get _effect {
     final actual = parseAmount(_actual.text);
     if (actual == null) return 'Any difference is added as a transaction';
-    final gap = actual - widget.wallet.currentBalance;
+    final gap = subtractMoney(actual, widget.wallet.currentBalance);
     if (gap.abs() < 0.005) return 'This matches, so nothing changes';
     return gap < 0 ? 'Adds ${Money.rupees(-gap)} as spent' : 'Adds ${Money.rupees(gap)} as received';
   }

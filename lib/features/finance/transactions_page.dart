@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import '../../core/services/finance/paise.dart';
 import '../../core/models/account.dart';
 import '../../core/models/financial_event.dart';
 import '../../core/services/finance/money_export.dart';
@@ -62,7 +63,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       if (!_filter.largestFirst && date != day) {
         day = date;
         final spent = found.skip(i).takeWhile((x) => DateUtils.isSameDay(x.timestamp, date)).where(isSpending);
-        rows.add(DayHeading(date, spent.fold(0, (s, x) => s + x.amount)));
+        rows.add(DayHeading(date, sumMoney(spent.map((x) => x.amount))));
       }
       rows.add(TransactionCard(
         e,
@@ -148,10 +149,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 
   Widget _summary(List<FinancialEvent> found) {
-    final spent = found.where(isSpending).fold<double>(0, (s, e) => s + e.amount);
-    final received = found
+    final spent = sumMoney(found.where(isSpending).map((e) => e.amount));
+    final received = sumMoney(found
         .where((e) => TransactionFilter.kindOf(e) == FinancialEventType.inflow)
-        .fold<double>(0, (s, e) => s + e.amount);
+        .map((e) => e.amount));
     return Wrap(
       spacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -166,7 +167,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   void _byTag(List<FinancialEvent> found, CategoryStyles styles) {
     final byTag = <String, double>{};
     for (final e in found.where(isSpending)) {
-      byTag.update(e.category, (v) => v + e.amount, ifAbsent: () => e.amount);
+      byTag.update(e.category, (v) => addMoney(v, e.amount), ifAbsent: () => e.amount);
     }
     showMoneySheet<String>(
       context,

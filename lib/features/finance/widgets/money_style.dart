@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../core/services/finance/paise.dart';
 import '../../../core/services/finance/money_settings.dart';
 import 'category_style.dart';
 
@@ -83,7 +84,7 @@ abstract final class Money {
   static List<(String, double)> topCategories(Map<String, double> byCategory) {
     final sorted = byCategory.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
     final named = sorted.where((e) => e.key != 'Other').take(maxCategories).toList();
-    final rest = sorted.where((e) => !named.contains(e)).fold<double>(0, (sum, e) => sum + e.value);
+    final rest = sumMoney(sorted.where((e) => !named.contains(e)).map((e) => e.value));
     return [for (final e in named) (e.key, e.value), if (rest > 0) ('Other', rest)];
   }
 }

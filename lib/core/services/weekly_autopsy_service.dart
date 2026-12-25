@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
+import 'finance/paise.dart';
 import '../models/financial_event.dart';
 import '../models/focus_session.dart';
 import '../models/weekly_autopsy.dart';
@@ -45,7 +46,7 @@ class WeeklyAutopsyService {
         .typeEqualTo(FinancialEventType.outflow)
         .timestampGreaterThan(weekStartDate, include: true)
         .findAll();
-    final burnRate = spending.fold<double>(0, (sum, e) => sum + e.amount);
+    final burnRate = sumMoney(spending.map((e) => e.amount));
 
     // 1. Peak Execution Rate (committed DailyPlan Peaks)
     final dailyPlans = DailyPlanService(isar);

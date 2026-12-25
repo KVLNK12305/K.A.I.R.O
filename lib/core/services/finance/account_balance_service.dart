@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'paise.dart';
 import '../../models/account.dart';
 import '../../models/financial_event.dart';
 
@@ -70,7 +71,7 @@ class AccountBalanceService {
       final at = account.statedBalanceAt;
       if (stated == null || at == null) continue;
       final later = await isar.financialEvents.filter().timestampGreaterThan(at).findAll();
-      account.currentBalance = later.fold(stated, (sum, e) => sum + effectOn(account.id, e));
+      account.currentBalance = sumMoney([stated, ...later.map((e) => effectOn(account.id, e))]);
       await isar.accounts.put(account);
     }
   }
@@ -97,4 +98,4 @@ bool isWallet(Account a) => a.type == AccountType.cash || a.type == AccountType.
 /// Money that can be spent now: banks and wallets the user counts in the total.
 bool isAvailable(Account a) => !a.excluded && !isUnset(a) && (a.type == AccountType.bankSavings || isWallet(a));
 
-double sumOf(Iterable<Account> accounts) => accounts.fold(0, (s, a) => s + a.currentBalance);
+double sumOf(Iterable<Account> accounts) => sumMoney(accounts.map((a) => a.currentBalance));

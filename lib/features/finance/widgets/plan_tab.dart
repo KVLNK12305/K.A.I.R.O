@@ -6,6 +6,7 @@ import '../../../core/models/financial_event.dart';
 import '../../../core/models/money_plan.dart';
 import '../../../core/services/finance/contact_service.dart';
 import '../../../core/services/finance/money_plan_service.dart';
+import '../../../core/services/finance/paise.dart';
 import '../../../core/services/finance/money_settings.dart';
 import '../../../core/services/financial_ledger_service.dart';
 import 'category_style.dart';
@@ -82,7 +83,7 @@ class PlanTab extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('On ${DateFormat('d MMMM').format(MoneyMonth.lastDay(month))} you’ll have', style: Money.caption),
-                BigAmount(available + change, size: 28, color: available + change < 0 ? Money.problem : null),
+                BigAmount(addMoney(available, change), size: 28, color: addMoney(available, change) < 0 ? Money.problem : null),
                 Text(
                   change == 0
                       ? 'Before anything you haven’t planned'

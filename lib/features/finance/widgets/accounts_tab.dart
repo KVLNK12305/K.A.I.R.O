@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import '../../../core/services/finance/paise.dart';
 import '../../../core/models/account.dart';
 import '../../../core/models/financial_event.dart';
 import '../../../core/services/finance/account_balance_service.dart' show AccountBalanceService;
@@ -88,7 +89,7 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
     var income = 0.0, spent = 0.0;
     for (final e in events) {
       final effect = AccountBalanceService.effectOn(a.id, e);
-      effect > 0 ? income += effect : spent -= effect;
+      effect > 0 ? income = addMoney(income, effect) : spent = subtractMoney(spent, effect);
     }
     final owed = a.type == AccountType.creditCard && a.currentBalance < 0;
     final details = [

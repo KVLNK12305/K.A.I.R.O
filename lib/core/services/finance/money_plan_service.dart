@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'paise.dart';
 import '../../models/financial_event.dart';
 import '../../models/money_plan.dart';
 import '../financial_ledger_service.dart';
@@ -15,15 +16,15 @@ class BudgetStatus {
   final int daysLeft;
   const BudgetStatus(this.budget, this.spent, this.daysLeft);
 
-  double get left => budget.amount - spent;
+  double get left => subtractMoney(budget.amount, spent);
   double get share => budget.amount <= 0 ? 0 : spent / budget.amount;
   double? get perDay => left > 0 && daysLeft > 0 ? left / daysLeft : null;
 
   static BudgetStatus of(MoneyBudget b, List<FinancialEvent> monthEvents, DateTime month, DateTime now) {
-    final spent = monthEvents
+    final spent = sumMoney(monthEvents
         .where((e) => e.type == FinancialEventType.outflow && !e.isSelfTransfer)
         .where((e) => b.tags.isEmpty || b.tags.contains(e.category))
-        .fold<double>(0, (s, e) => s + e.amount);
+        .map((e) => e.amount));
     final left = MoneyMonth.daysBetween(now, MoneyMonth.end(month));
     return BudgetStatus(b, spent, left.clamp(0, MoneyMonth.days(month)));
   }
@@ -34,9 +35,9 @@ class LoanStatus {
   final List<LoanRepayment> repayments;
   const LoanStatus(this.loan, this.repayments);
 
-  double get repaid => repayments.where((r) => !r.interest).fold(0, (s, r) => s + r.amount);
-  double get interest => repayments.where((r) => r.interest).fold(0, (s, r) => s + r.amount);
-  double get left => loan.amount - repaid;
+  double get repaid => sumMoney(repayments.where((r) => !r.interest).map((r) => r.amount));
+  double get interest => sumMoney(repayments.where((r) => r.interest).map((r) => r.amount));
+  double get left => subtractMoney(loan.amount, repaid);
   bool get settled => left < 0.005;
 }
 
@@ -90,8 +91,8 @@ class MoneyPlanService {
   }
 
   /// What planned payments add up to before [end]: money in minus money out.
-  static double plannedChange(List<PlannedPayment> plans, DateTime end) => plans.fold(
-      0, (s, p) => s + timesBefore(p, end) * (p.type == FinancialEventType.inflow ? p.amount : -p.amount));
+  static double plannedChange(List<PlannedPayment> plans, DateTime end) => sumMoney(
+      plans.map((p) => timesBefore(p, end) * (p.type == FinancialEventType.inflow ? p.amount : -p.amount)));
 
   static void _advance(PlannedPayment p) {
     if (p.unit == RepeatUnit.once) {

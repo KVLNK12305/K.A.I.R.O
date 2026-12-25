@@ -1,3 +1,4 @@
+import 'paise.dart';
 import '../../models/financial_event.dart';
 import 'contact_service.dart';
 import 'money_settings.dart';
@@ -21,7 +22,7 @@ class MonthlyTrendPoint {
     required this.hasData,
   });
 
-  double get netSavings => inflow - outflow;
+  double get netSavings => subtractMoney(inflow, outflow);
 }
 
 class DailySpendPoint {
@@ -173,20 +174,23 @@ class FinanceAnalyticsService {
           month.year == normAnchor.year && month.month == normAnchor.month;
 
       if (e.isSelfTransfer || e.type == FinancialEventType.transfer) {
-        bucket.transfers += e.amount;
+        bucket.transfers = addMoney(bucket.transfers, e.amount);
         if (e.isSelfTransfer) selfTransferCount++;
         continue;
       }
 
       switch (e.type) {
         case FinancialEventType.outflow:
-          bucket.outflow += e.amount;
-          windowOutflow += e.amount;
+          bucket.outflow = addMoney(bucket.outflow, e.amount);
+          windowOutflow = addMoney(windowOutflow, e.amount);
 
-          if (isAnchorMonth) dailyTotals[MoneyMonth.dayNumber(normAnchor, e.timestamp)] += e.amount;
+          if (isAnchorMonth) {
+            final day = MoneyMonth.dayNumber(normAnchor, e.timestamp);
+            dailyTotals[day] = addMoney(dailyTotals[day], e.amount);
+          }
 
           final cat = e.category.trim().isNotEmpty ? e.category.trim() : 'General';
-          categoryTotals[cat] = (categoryTotals[cat] ?? 0.0) + e.amount;
+          categoryTotals[cat] = addMoney(categoryTotals[cat] ?? 0, e.amount);
 
           final merchName = e.payeeName;
           final mKey = merchName.toLowerCase();
@@ -198,28 +202,28 @@ class FinanceAnalyticsService {
               category: cat,
             ),
           );
-          mb.total += e.amount;
+          mb.total = addMoney(mb.total, e.amount);
           mb.count++;
           if (mb.emoji.isEmpty && e.emoji.isNotEmpty) mb.emoji = e.emoji;
 
           final chLabel = _channelLabel(e.source);
           final cb = channelBuckets.putIfAbsent(chLabel, () => _ChannelMutable(chLabel));
-          cb.amount += e.amount;
+          cb.amount = addMoney(cb.amount, e.amount);
           cb.count++;
           break;
 
         case FinancialEventType.inflow:
-          bucket.inflow += e.amount;
-          windowInflow += e.amount;
+          bucket.inflow = addMoney(bucket.inflow, e.amount);
+          windowInflow = addMoney(windowInflow, e.amount);
           break;
 
         case FinancialEventType.investment:
-          bucket.invested += e.amount;
-          windowInvested += e.amount;
+          bucket.invested = addMoney(bucket.invested, e.amount);
+          windowInvested = addMoney(windowInvested, e.amount);
           break;
 
         case FinancialEventType.transfer:
-          bucket.transfers += e.amount;
+          bucket.transfers = addMoney(bucket.transfers, e.amount);
           break;
       }
     }
@@ -241,7 +245,7 @@ class FinanceAnalyticsService {
     final hasAnyData = activeMonths.isNotEmpty;
     final avgMonthlyBurn = activeMonths.isEmpty
         ? 0.0
-        : activeMonths.fold<double>(0.0, (s, t) => s + t.outflow) / activeMonths.length;
+        : sumMoney(activeMonths.map((t) => t.outflow)) / activeMonths.length;
 
     final anchorPoint = trend.last;
     final prevPoint = trend.length >= 2 ? trend[trend.length - 2] : null;
@@ -263,7 +267,7 @@ class FinanceAnalyticsService {
     double peakAmt = 0.0;
     for (int d = 1; d <= daysInAnchor; d++) {
       final amt = dailyTotals[d];
-      cumulative += amt;
+      cumulative = addMoney(cumulative, amt);
       if (amt > peakAmt) {
         peakAmt = amt;
         peakDay = d;

@@ -32,8 +32,8 @@ CSV statements join at step 3 through `CsvPaymentAdapter`. Shop names and automa
 - Add the message, with invented details, to `test/money_edge_cases_test.dart`. Run `bank_agnostic_test.dart` too.
 
 ## Known limits
-- Amounts are doubles. Compare with a tolerance and don't add new places that depend on exact sums. Moving to whole
-  paise needs a data migration, so agree it with the user first.
+- Amounts are stored as rupees in doubles, which hold whole paise exactly. Adding them is what drifts, so never use
+  `+`, `-`, `+=` or `fold` on money: use `addMoney`, `subtractMoney` and `sumMoney` from `paise.dart`.
 - Foreign-currency card payments are skipped without telling the user.
 
 ## Kite, if it is ever added

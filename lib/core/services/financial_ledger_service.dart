@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:isar_community/isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'finance/paise.dart';
 import '../models/message_format.dart';
 import '../models/money_plan.dart';
 import '../models/raw_financial_transaction.dart';
@@ -105,7 +106,7 @@ class MonthlyFinancialSummary {
     required this.hasData,
   });
 
-  double get netCashFlow => totalInflow - totalOutflow - totalCapitalAllocation;
+  double get netCashFlow => sumMoney([totalInflow, -totalOutflow, -totalCapitalAllocation]);
 
   static MonthlyFinancialSummary empty(int year, int month) {
     return MonthlyFinancialSummary(
@@ -179,6 +180,7 @@ class FinancialLedgerService {
     double? foreignAmount,
     String? foreignCurrency,
   }) async {
+    amount = roundMoney(amount);
     final event = FinancialEvent()
       ..amount = amount
       ..type = type
@@ -203,9 +205,9 @@ class FinancialLedgerService {
           if (type == FinancialEventType.outflow ||
               type == FinancialEventType.transfer ||
               type == FinancialEventType.investment) {
-            source.currentBalance -= amount;
+            source.currentBalance = subtractMoney(source.currentBalance, amount);
           } else if (type == FinancialEventType.inflow) {
-            source.currentBalance += amount;
+            source.currentBalance = addMoney(source.currentBalance, amount);
           }
           await isar.accounts.put(source);
         }
@@ -215,7 +217,7 @@ class FinancialLedgerService {
           (type == FinancialEventType.transfer || type == FinancialEventType.investment)) {
         final dest = await isar.accounts.get(destinationAccountId);
         if (dest != null) {
-          dest.currentBalance += amount;
+          dest.currentBalance = addMoney(dest.currentBalance, amount);
           await isar.accounts.put(dest);
         }
       }
@@ -248,7 +250,7 @@ class FinancialLedgerService {
       final prevType = event.type;
       final prevSourceId = event.sourceAccountId;
 
-      final newAmount = amount ?? prevAmount;
+      final newAmount = amount == null ? prevAmount : roundMoney(amount);
       final newType = type ?? prevType;
       final newSourceId = sourceAccountId ?? prevSourceId;
 
@@ -258,9 +260,9 @@ class FinancialLedgerService {
           if (prevType == FinancialEventType.outflow ||
               prevType == FinancialEventType.transfer ||
               prevType == FinancialEventType.investment) {
-            prevAccount.currentBalance += prevAmount;
+            prevAccount.currentBalance = addMoney(prevAccount.currentBalance, prevAmount);
           } else if (prevType == FinancialEventType.inflow) {
-            prevAccount.currentBalance -= prevAmount;
+            prevAccount.currentBalance = subtractMoney(prevAccount.currentBalance, prevAmount);
           }
           await isar.accounts.put(prevAccount);
         }
@@ -273,9 +275,9 @@ class FinancialLedgerService {
           if (newType == FinancialEventType.outflow ||
               newType == FinancialEventType.transfer ||
               newType == FinancialEventType.investment) {
-            newAccount.currentBalance -= newAmount;
+            newAccount.currentBalance = subtractMoney(newAccount.currentBalance, newAmount);
           } else if (newType == FinancialEventType.inflow) {
-            newAccount.currentBalance += newAmount;
+            newAccount.currentBalance = addMoney(newAccount.currentBalance, newAmount);
           }
           await isar.accounts.put(newAccount);
         }
@@ -285,13 +287,13 @@ class FinancialLedgerService {
       bool lands(FinancialEventType t) => t == FinancialEventType.transfer || t == FinancialEventType.investment;
       final dest = event.destinationAccountId == null ? null : await isar.accounts.get(event.destinationAccountId!);
       if (dest != null) {
-        if (lands(prevType)) dest.currentBalance -= prevAmount;
-        if (lands(newType)) dest.currentBalance += newAmount;
+        if (lands(prevType)) dest.currentBalance = subtractMoney(dest.currentBalance, prevAmount);
+        if (lands(newType)) dest.currentBalance = addMoney(dest.currentBalance, newAmount);
         await isar.accounts.put(dest);
       }
 
       // 3. Update the event fields
-      if (amount != null) event.amount = amount;
+      if (amount != null) event.amount = newAmount;
       if (type != null) event.type = type;
       if (newType != prevType && newType != FinancialEventType.transfer) event.isSelfTransfer = false;
       if (category != null) event.category = category;
@@ -330,9 +332,9 @@ class FinancialLedgerService {
           if (event.type == FinancialEventType.outflow ||
               event.type == FinancialEventType.transfer ||
               event.type == FinancialEventType.investment) {
-            account.currentBalance += event.amount;
+            account.currentBalance = addMoney(account.currentBalance, event.amount);
           } else if (event.type == FinancialEventType.inflow) {
-            account.currentBalance -= event.amount;
+            account.currentBalance = subtractMoney(account.currentBalance, event.amount);
           }
           await isar.accounts.put(account);
         }
@@ -343,7 +345,7 @@ class FinancialLedgerService {
           (event.type == FinancialEventType.transfer || event.type == FinancialEventType.investment)) {
         final dest = await isar.accounts.get(event.destinationAccountId!);
         if (dest != null) {
-          dest.currentBalance -= event.amount;
+          dest.currentBalance = subtractMoney(dest.currentBalance, event.amount);
           await isar.accounts.put(dest);
         }
       }
@@ -381,23 +383,23 @@ class FinancialLedgerService {
 
     for (final e in monthEvents) {
       if (e.isSelfTransfer) {
-        totalTransfers += e.amount;
+        totalTransfers = addMoney(totalTransfers, e.amount);
         continue;
       }
       switch (e.type) {
         case FinancialEventType.outflow:
-          totalOutflow += e.amount;
+          totalOutflow = addMoney(totalOutflow, e.amount);
           final cat = e.category.isNotEmpty ? e.category : 'General';
-          categoryMap[cat] = (categoryMap[cat] ?? 0.0) + e.amount;
+          categoryMap[cat] = addMoney(categoryMap[cat] ?? 0, e.amount);
           break;
         case FinancialEventType.inflow:
-          totalInflow += e.amount;
+          totalInflow = addMoney(totalInflow, e.amount);
           break;
         case FinancialEventType.investment:
-          totalCapitalAllocation += e.amount;
+          totalCapitalAllocation = addMoney(totalCapitalAllocation, e.amount);
           break;
         case FinancialEventType.transfer:
-          totalTransfers += e.amount;
+          totalTransfers = addMoney(totalTransfers, e.amount);
           break;
       }
     }
@@ -453,17 +455,17 @@ class FinancialLedgerService {
       if (e.isSelfTransfer) continue;
       if (e.type == FinancialEventType.outflow) {
         if (!e.timestamp.isBefore(todayStart)) {
-          todayBurn += e.amount;
+          todayBurn = addMoney(todayBurn, e.amount);
         }
         if (!e.timestamp.isBefore(weekStart)) {
-          weekBurn += e.amount;
+          weekBurn = addMoney(weekBurn, e.amount);
         }
         if (!e.timestamp.isBefore(monthStart)) {
-          monthBurn += e.amount;
+          monthBurn = addMoney(monthBurn, e.amount);
         }
       } else if (e.type == FinancialEventType.investment) {
         if (!e.timestamp.isBefore(monthStart)) {
-          monthInvested += e.amount;
+          monthInvested = addMoney(monthInvested, e.amount);
         }
       }
     }
@@ -474,7 +476,7 @@ class FinancialLedgerService {
       if (a.type == AccountType.bankSavings ||
           a.type == AccountType.cash ||
           a.type == AccountType.upiLite) {
-        totalCash += a.currentBalance;
+        totalCash = addMoney(totalCash, a.currentBalance);
       }
     }
 
@@ -527,7 +529,7 @@ class FinancialLedgerService {
     double recordedBalance,
     double actualBalance,
   ) {
-    final delta = actualBalance - recordedBalance;
+    final delta = subtractMoney(actualBalance, recordedBalance);
     return CashReconciliationDelta(
       delta: delta,
       eventType: delta < 0 ? FinancialEventType.outflow : FinancialEventType.inflow,
@@ -582,7 +584,7 @@ class FinancialLedgerService {
 
     await isar.writeTxn(() async {
       await isar.financialEvents.put(event);
-      wallet.currentBalance -= amount;
+      wallet.currentBalance = subtractMoney(wallet.currentBalance, amount);
       wallet.lastReconciled = DateTime.now();
       await isar.accounts.put(wallet);
     });

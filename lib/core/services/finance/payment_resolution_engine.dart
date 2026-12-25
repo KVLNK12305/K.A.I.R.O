@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'paise.dart';
 import '../../models/financial_event.dart';
 import '../../models/raw_financial_transaction.dart';
 import '../../models/account.dart';
@@ -675,7 +676,7 @@ class PaymentResolutionEngine {
     await isar.writeTxn(() async {
       Future<void> move(int? id, double amount) async {
         final account = id == null ? null : await isar.accounts.get(id);
-        if (account != null) await isar.accounts.put(account..currentBalance += amount);
+        if (account != null) await isar.accounts.put(account..currentBalance = addMoney(account.currentBalance, amount));
       }
 
       if (kept.sourceAccountId == null) await move(from, -kept.amount);
@@ -778,13 +779,13 @@ class PaymentResolutionEngine {
       if (type == FinancialEventType.outflow ||
           type == FinancialEventType.investment ||
           type == FinancialEventType.transfer) {
-        account.currentBalance -= amount;
+        account.currentBalance = subtractMoney(account.currentBalance, amount);
       } else if (type == FinancialEventType.inflow) {
-        account.currentBalance += amount;
+        account.currentBalance = addMoney(account.currentBalance, amount);
       }
     } else {
       if (type == FinancialEventType.transfer || type == FinancialEventType.investment) {
-        account.currentBalance += amount;
+        account.currentBalance = addMoney(account.currentBalance, amount);
       }
     }
   }
